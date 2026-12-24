@@ -8,5 +8,6 @@ namespace Daybreak
         public GameObject prefab;
         public int health, armor, bite;
         public float speed, biteDelay;
+        [Min(.1f)] public float reach = 1f;
     }
 }

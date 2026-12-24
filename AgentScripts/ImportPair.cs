@@ -1,0 +1,127 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEditor.SceneManagement;
+using Daybreak;
+using Object=UnityEngine.Object;
+
+// Import the artist's first two FBXs and create their runtime prefabs and review scene.
+public static class ImportPair
+{
+    const string Art = "Assets/Art/";
+    const string Review = "Assets/Scenes/PairReview.unity";
+    static Material MaterialAsset(string name)
+    {
+        string path=Art+name+".mat";
+        var m=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(m) return m;
+        var shader=Shader.Find("Daybreak/"+name);
+        if(!shader || ShaderUtil.ShaderHasError(shader)) throw new Exception(name+" shader failed");
+        m=new Material(shader);
+        AssetDatabase.CreateAsset(m,path);
+        return m;
+    }
+
+    static GameObject Import(string name, Material paint)
+    {
+        var path=Art+"Models/"+name+".fbx";
+        var importer=(ModelImporter)AssetImporter.GetAtPath(path);
+        importer.animationType=ModelImporterAnimationType.Generic;
+        importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
+        importer.animationCompression=ModelImporterAnimationCompression.Off;
+        importer.importNormals=ModelImporterNormals.Import;
+        importer.importTangents=ModelImporterTangents.None;
+        importer.materialImportMode=ModelImporterMaterialImportMode.None;
+        importer.importCameras=false;
+        importer.importLights=false;
+        importer.importAnimation=true;
+        var clips=importer.defaultClipAnimations;
+        foreach(var c in clips)
+        {
+            c.name=c.takeName.Split('|').Last();
+            c.loopTime=c.name=="Idle"||c.name=="Walk";
+            c.keepOriginalOrientation=true;
+            c.keepOriginalPositionY=true;
+            c.keepOriginalPositionXZ=true;
+            c.lockRootHeightY=true;
+            c.lockRootPositionXZ=true;
+            c.lockRootRotation=true;
+        }
+        importer.clipAnimations=clips;
+        importer.SaveAndReimport();
+        var model=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        var motions=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+            .Where(a=>!a.name.StartsWith("__")).ToDictionary(a=>a.name);
+        string controllerPath=Art+name+".controller";
+        var ctrl=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
+        if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+        var sm=ctrl.layers[0].stateMachine;
+        int j=0;
+        foreach(var id in new[]{"Idle","Walk","Attack","Death"})
+        {
+            if(name=="Pod" && id=="Walk") continue;
+            var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
+                sm.AddState(id,new Vector3(300,80*j+50,0));
+            state.motion=motions[id];
+            if(id=="Idle")sm.defaultState=state;
+            j++;
+        }
+        EditorUtility.SetDirty(ctrl);
+        var parent=new GameObject(name+"Actor");
+        var mesh=(GameObject)Object.Instantiate(model,parent.transform);
+        mesh.name="Model";
+        var renderer=mesh.GetComponentInChildren<SkinnedMeshRenderer>();
+        renderer.sharedMaterial=paint;
+        var skin=parent.AddComponent<ActorSkin>();
+        skin.animator=mesh.GetComponent<Animator>();
+        if(!skin.animator) skin.animator=mesh.AddComponent<Animator>();
+        skin.animator.runtimeAnimatorController=ctrl;
+        skin.animator.applyRootMotion=false;
+        skin.deathDuration=motions["Death"].length;
+        string prefabPath=Art+name+"Actor.prefab";
+        var prefab=PrefabUtility.SaveAsPrefabAsset(parent,prefabPath);
+        Object.DestroyImmediate(parent);
+        return prefab;
+    }
+
+    public static string Create()
+    {
+        AssetDatabase.Refresh();
+        var scene=SceneManager.GetActiveScene();
+        if(EditorApplication.isPlaying || scene.isDirty || AssetDatabase.LoadAssetAtPath<SceneAsset>(Review))
+            throw new Exception("Require a clean editor and no existing review scene");
+        scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var material=MaterialAsset("Orchard");
+        var player=new GameObject("CharacterTurntable").AddComponent<PairReview>();
+        player.pod=((GameObject)PrefabUtility.InstantiatePrefab(Import("Pod",material))).GetComponent<ActorSkin>();
+        player.gardener=((GameObject)PrefabUtility.InstantiatePrefab(Import("Gardener",material))).GetComponent<ActorSkin>();
+        player.pod.transform.SetPositionAndRotation(new Vector3(-.88f,0,0),Quaternion.Euler(0,152,0));
+        player.gardener.transform.SetPositionAndRotation(new Vector3(.87f,0,0),Quaternion.Euler(0,198,0));
+        var plane=GameObject.CreatePrimitive(PrimitiveType.Plane);
+        Object.DestroyImmediate(plane.GetComponent<Collider>());
+        plane.name="Studio Floor";
+        plane.transform.localScale=Vector3.one*12;
+        plane.GetComponent<Renderer>().sharedMaterial=MaterialAsset("ReviewStage");
+        var cam=new GameObject("Main Camera").AddComponent<Camera>();
+        cam.tag="MainCamera";
+        cam.orthographic=true;
+        cam.orthographicSize=1.36f;
+        cam.transform.rotation=Quaternion.Euler(8,0,0);
+        cam.transform.position=new Vector3(0,1.083f,0)-cam.transform.forward*6;
+        cam.clearFlags=CameraClearFlags.SolidColor;
+        cam.backgroundColor=new Color(.843f,.926f,.9f);
+        cam.gameObject.AddComponent<AudioListener>();
+        var sun=new GameObject("Key").AddComponent<Light>();
+        sun.type=LightType.Directional;
+        sun.shadows=LightShadows.Soft;
+        sun.transform.eulerAngles=new Vector3(48,29,0);
+        sun.shadowStrength=.64f;
+        RenderSettings.sun=sun;
+        AssetDatabase.SaveAssets();
+        if(!EditorSceneManager.SaveScene(scene,Review)) throw new Exception("Scene save failed");
+        return scene.path;
+    }
+}

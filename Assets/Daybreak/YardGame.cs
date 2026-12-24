@@ -78,6 +78,7 @@ namespace Daybreak
             Cursor.visible = !play;
             view.marker.SetActive(false);
             hud.RenderState(next);
+            view.SetPaused(next == ScreenState.Pause);
         }
 
         void OnDisable()

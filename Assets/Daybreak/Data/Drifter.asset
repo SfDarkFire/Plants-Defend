@@ -12,9 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Drifter
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 4538364906558653567, guid: cc732eb8fe4f6d641a496a9652ad7f84, type: 3}
+  prefab: {fileID: 5336549141329484367, guid: 5c4453a1a0f22c54199184ed41b8f69c, type: 3}
   health: 60
   armor: 0
   bite: 18
   speed: 1.32
   biteDelay: 0.95
+  reach: 1.62

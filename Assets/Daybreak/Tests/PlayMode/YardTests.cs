@@ -117,6 +117,36 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator PairAnimatesInCombatAndCanBeReused()
+        {
+            Assert.True(round.Sow(level.plants[1], 2, 1));
+            var walker = Add(2, 14);
+            yield return new WaitForSeconds(.12f);
+            var shooter = game.transform.Find("PodActor(Clone)").GetComponent<ActorSkin>();
+            var zombie = game.transform.Find("GardenerActor(Clone)").GetComponent<ActorSkin>();
+            Assert.AreEqual(ActorSkin.Attack, shooter.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            Assert.AreEqual(ActorSkin.Walk, zombie.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            Assert.That(zombie.transform.forward.z, Is.LessThan(-.99f));
+            Assert.That(shooter.transform.forward.z, Is.GreaterThan(.99f));
+            walker.z = level.Z(1) + walker.type.reach - .01f;
+            yield return new WaitForSeconds(.08f);
+            Assert.IsTrue(walker.biting);
+            Assert.AreEqual(ActorSkin.Attack, zombie.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            round.enemies.Remove(walker);
+            yield return new WaitForSeconds(.1f);
+            Assert.AreEqual(ActorSkin.Death, zombie.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            yield return new WaitForSeconds(zombie.deathDuration);
+            Assert.IsFalse(zombie.gameObject.activeSelf);
+            Add(3, 18);
+            yield return new WaitForSeconds(.1f);
+            Assert.IsTrue(zombie.gameObject.activeSelf);
+            Assert.AreEqual(ActorSkin.Walk, zombie.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            game.Begin();
+            Assert.IsFalse(zombie.gameObject.activeSelf);
+            Assert.IsFalse(shooter.gameObject.activeSelf);
+        }
+
+        [UnityTest]
         public IEnumerator EmptyLoadoutCannotStartAndOrderIsPreserved()
         {
             game.Menu();

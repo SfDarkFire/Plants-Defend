@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Pod
   m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
   title: "\u0421\u0442\u0440\u0443\u0447\u043E\u043A"
-  prefab: {fileID: 6906101593946433379, guid: b39a2741123c75d4990c81fea9ab4da1, type: 3}
+  prefab: {fileID: 3121009053264504108, guid: 0803945e991c0104b8a2e4e274b8c1f1, type: 3}
   price: 60
   health: 90
   damage: 20

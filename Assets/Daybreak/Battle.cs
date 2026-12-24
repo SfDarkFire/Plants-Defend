@@ -196,7 +196,7 @@ namespace Daybreak
                 e.cooldown -= dt;
                 Plant target = null;
                 foreach (var p in plants)
-                    if (p.lane == e.lane && e.z >= p.z && e.z - p.z <= 1f &&
+                    if (p.lane == e.lane && e.z >= p.z && e.z - p.z <= e.type.reach &&
                         (target == null || p.z > target.z)) target = p;
                 e.biting = target != null;
                 if (!e.biting) e.z -= dt * e.type.speed;

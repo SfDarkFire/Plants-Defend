@@ -11,6 +11,7 @@ namespace Daybreak
         readonly Dictionary<Actor, GameObject> live = new();
         readonly List<Actor> stale = new();
         readonly HashSet<Actor> seen = new();
+        readonly List<(ActorSkin skin, GameObject prefab, float remaining)> fading = new();
         readonly YardLevel level;
         readonly Transform root;
         readonly Transform[] mowers;
@@ -31,6 +32,8 @@ namespace Daybreak
         {
             marker.SetActive(false);
             foreach (var pair in live) pools[pair.Key.Prefab(level)].Release(pair.Value);
+            foreach (var item in fading) pools[item.prefab].Release(item.skin.gameObject);
+            fading.Clear();
             live.Clear();
             seen.Clear();
             stale.Clear();
@@ -39,6 +42,14 @@ namespace Daybreak
                 mowers[i].gameObject.SetActive(true);
                 mowers[i].position = new Vector3(level.X(i), 0, level.mowerAt - .5f);
             }
+        }
+
+        public void SetPaused(bool paused)
+        {
+            float speed = paused ? 0 : 1;
+            foreach (var item in live.Values)
+                if (item.TryGetComponent<ActorSkin>(out var skin)) skin.animator.speed = speed;
+            foreach (var item in fading) item.skin.animator.speed = speed;
         }
 
         GameObject Show(Actor a, float height)
@@ -62,13 +73,30 @@ namespace Daybreak
 
         public void Draw(Battle round)
         {
+            for (int i = fading.Count - 1; i >= 0; --i)
+            {
+                var death = fading[i];
+                death.remaining -= Time.deltaTime;
+                if (death.remaining > 0) { fading[i] = death; continue; }
+                pools[death.prefab].Release(death.skin.gameObject);
+                fading.RemoveAt(i);
+            }
             seen.Clear();
             foreach (var e in round.enemies)
             {
                 // Spawn is fully concealed. The front veil hides the transition into view.
                 if (e.z > level.visibleFrom + 1.6f) continue;
+                var actor = Show(e, 0);
+                if (actor.TryGetComponent<ActorSkin>(out var skin))
+                {
+                    actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
+                    bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
+                    skin.Play(!e.biting ? ActorSkin.Walk : attacking ? ActorSkin.Attack : ActorSkin.Idle);
+                    continue;
+                }
                 float swing = Mathf.Sin(e.age * 7.5f);
-                var t = Show(e, Mathf.Abs(swing) * .06f).transform;
+                var t = actor.transform;
+                t.localPosition += Vector3.up * (Mathf.Abs(swing) * .06f);
                 t.localRotation = Quaternion.Euler(e.hit > 0 ? 13 : e.biting ? -14 : -4, 0, swing * 4);
                 t.Find("LeftFoot").localRotation = Quaternion.Euler(28 * swing, 0, 0);
                 t.Find("RightFoot").localRotation = Quaternion.Euler(-28 * swing, 0, 0);
@@ -78,11 +106,17 @@ namespace Daybreak
             {
                 var t = Show(p, 0).transform;
                 float scale = Mathf.Min(1, .2f + p.age * 4);
+                if (t.TryGetComponent<ActorSkin>(out var skin))
+                {
+                    t.localScale = Vector3.one * scale;
+                    skin.Play(p.timer > p.type.interval - skin.AttackDuration ? ActorSkin.Attack : ActorSkin.Idle);
+                    continue;
+                }
                 float recoil = Mathf.Max(0, p.timer - p.type.interval + .18f);
                 t.localScale = new Vector3(1, 1 + .03f * Mathf.Sin(p.age * 4) - recoil, 1) * scale;
                 t.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(p.age * 3) * 3 + (1f - (float)p.hp / p.type.health) * 24);
             }
-            foreach (var shot in round.shots) Show(shot, 1.15f);
+            foreach (var shot in round.shots) Show(shot, .79f);
             foreach (var s in round.drops)
             {
                 float fall = s.falling ? Mathf.Max(0, 1.2f - s.age) * 5 : 0;
@@ -93,7 +127,14 @@ namespace Daybreak
             foreach (var a in live.Keys) if (!seen.Contains(a)) stale.Add(a);
             foreach (var a in stale)
             {
-                pools[a.Prefab(level)].Release(live[a]);
+                var go = live[a];
+                var prefab = a.Prefab(level);
+                if ((a is Plant || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
+                {
+                    skin.Play(ActorSkin.Death);
+                    fading.Add((skin, prefab, skin.deathDuration));
+                }
+                else pools[prefab].Release(go);
                 live.Remove(a);
             }
             for (int i = 0; i < mowers.Length; i++)
