@@ -120,7 +120,6 @@ namespace Daybreak
                     if (p.type.IsGenerator)
                     {
                         skin.Charge(1 - p.timer / 2f);
-                        t.localRotation = Quaternion.Euler(0, 180, 0);
                     }
                     skin.Play(p.timer > p.type.interval - skin.AttackDuration ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;

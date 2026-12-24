@@ -77,6 +77,7 @@ namespace Daybreak.Tests
             yield return null;
             var actor=game.GetComponentInChildren<ActorSkin>();
             Assert.True(actor.lantern);
+            Assert.Greater(actor.transform.forward.z,.99f,"The lantern should face the cemetery");
             var paint=new MaterialPropertyBlock();
             actor.lantern.GetPropertyBlock(paint);
             Assert.Greater(paint.GetFloat("_Harvest"),.6f);
