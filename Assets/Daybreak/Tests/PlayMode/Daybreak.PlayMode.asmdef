@@ -1,0 +1,13 @@
+{
+    "name": "Daybreak.PlayMode",
+    "references": [
+        "Daybreak",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": []
+}

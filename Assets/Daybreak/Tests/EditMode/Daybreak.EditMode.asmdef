@@ -1,0 +1,15 @@
+{
+    "name": "Daybreak.EditMode",
+    "references": [
+        "Daybreak",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

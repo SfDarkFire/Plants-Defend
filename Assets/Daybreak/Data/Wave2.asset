@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efd76277c47ee3c4a84d7e9ee8884b64, type: 3}
+  m_Name: Wave2
+  m_EditorClassIdentifier: Daybreak::Daybreak.Wave
+  preparation: 7
+  arrivals:
+  - delay: 0
+    lane: 1
+    type: {fileID: 11400000, guid: 96f14991b17df7f4588f443228af8568, type: 2}
+  - delay: 3
+    lane: 3
+    type: {fileID: 11400000, guid: 96f14991b17df7f4588f443228af8568, type: 2}
+  - delay: 6
+    lane: 1
+    type: {fileID: 11400000, guid: 77659107920ac724f95a9adc3124cb4e, type: 2}
+  - delay: 9
+    lane: 3
+    type: {fileID: 11400000, guid: 96f14991b17df7f4588f443228af8568, type: 2}
+  - delay: 12
+    lane: 1
+    type: {fileID: 11400000, guid: 96f14991b17df7f4588f443228af8568, type: 2}
+  - delay: 15
+    lane: 3
+    type: {fileID: 11400000, guid: 77659107920ac724f95a9adc3124cb4e, type: 2}
