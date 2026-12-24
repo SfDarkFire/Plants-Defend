@@ -97,6 +97,7 @@ namespace Daybreak
                 else if (State != ScreenState.Title) Menu();
                 return;
             }
+            if (State == ScreenState.End) view.FinishDeaths();
             if (State != ScreenState.Playing) return;
             if (k != null)
             {

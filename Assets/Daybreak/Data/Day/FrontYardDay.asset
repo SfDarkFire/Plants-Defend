@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92a9b5c7b66c9b048b93afc6c64a034a, type: 3}
+  m_Name: FrontYardDay
+  m_EditorClassIdentifier: Daybreak::Daybreak.YardLevel
+  lanes: 5
+  cells: 8
+  laneWidth: 2.8
+  spacing: 2.45
+  firstRow: 2.6
+  spawn: 34
+  visibleFrom: 30
+  mowerAt: 1
+  home: -0.8
+  startEnergy: 100
+  pickupValue: 20
+  skyPeriod: 4
+  pickupRange: 1.75
+  shotSpeed: 16
+  plants:
+  - {fileID: 11400000, guid: c6860e9c6f9e0d849ba8e714d287dfe3, type: 2}
+  - {fileID: 11400000, guid: 8fc5e17382bc6234ea0e44ac6ce5b997, type: 2}
+  waves:
+  - {fileID: 11400000, guid: 9bab07f7f08bd7440a04b4230a0f89e0, type: 2}
+  - {fileID: 11400000, guid: 35a5c79b3fbb41f428cbe95bcabb5f52, type: 2}
+  - {fileID: 11400000, guid: cb432a50719dd3b42830e970a32ac121, type: 2}
+  mower: {fileID: 1356951595549685294, guid: 8e259ab32c705874ca7628bba83213f7, type: 3}
+  shot: {fileID: 141394102056093244, guid: 87f25f9aaecdc1c44acf50965c559c0e, type: 3}
+  sun: {fileID: 4019170979635276423, guid: 2eaa4647c06ef384ab8edbc391ed1488, type: 3}
+  marker: {fileID: 2541863771231218022, guid: 1509d9c800f754c48a3431a50ab3de0f, type: 3}

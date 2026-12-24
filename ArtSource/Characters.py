@@ -320,9 +320,9 @@ def gardener(s):
     s.orb((-.13,-.452,2.051),(.046,.025,.046),copper,8,4)
     s.orb((-.13,-.471,2.051),(.029,.013,.029),peach,7,3)
 
-def build(name,draw):
+def build(name,draw,sculpt_type=Sculpt):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    s=Sculpt(); draw(s)
+    s=sculpt_type(); draw(s)
     print(name,sum(s.stats.values()),s.stats,flush=True)
     scene=bpy.context.scene
     scene.unit_settings.system='METRIC'
@@ -379,7 +379,7 @@ def build(name,draw):
     bpy.context.view_layer.update()
     return scene,rig,obj
 
-def animate(rig,name):
+def animate(rig,name,plant_motion=None):
     rig.animation_data_create()
     basis={p.name:p.bone.matrix_local.to_quaternion() for p in rig.pose.bones}
     def pose(bone,x=0,y=0,z=0,shift=(0,0,0),scale=(1,1,1)):
@@ -391,14 +391,16 @@ def animate(rig,name):
     def smooth(a,b,t):
         x=clamp((t-a)/(b-a))
         return x*x*(3-2*x)
-    lengths={'Idle':60,'Attack':21,'Death':30} if name=='Pod' else {'Idle':60,'Walk':28,'Attack':28,'Death':33}
+    lengths={'Idle':60,'Attack':21,'Death':30} if name=='Pod' or plant_motion else {'Idle':60,'Walk':28,'Attack':28,'Death':33}
     for clip,duration in lengths.items():
         a=bpy.data.actions.new(name=clip);a.use_fake_user=True
         rig.animation_data.action=a
         for frame in range(duration+1):
             t=frame/duration; w=t*tau
             for b in basis:pose(b)
-            if name=='Pod':
+            if plant_motion:
+                plant_motion(name,pose,clip,t,w,smooth)
+            elif name=='Pod':
                 if clip=='Idle':
                     pose("Stalk",2*sin(w),3*sin(w),0,(0,0,.026*sin(w)))
                     pose("Crown",-3*sin(w),-2*sin(w),5*sin(w))
@@ -477,9 +479,10 @@ def animate(rig,name):
                     p.keyframe_insert(data_path=prop,frame=frame+1,group=p.name)
     rig.animation_data.action=bpy.data.actions["Idle"]
 
-def deliver(name,fn):
-    scene,rig,obj=build(name,fn)
-    animate(rig,name)
+def deliver(name,fn,sculpt_type=Sculpt,plant_motion=None,finish=None):
+    scene,rig,obj=build(name,fn,sculpt_type)
+    if finish: finish(obj)
+    animate(rig,name,plant_motion)
     scene.frame_start=1; scene.frame_end=61
     scene.frame_set(1)
     bpy.context.view_layer.update()
@@ -489,8 +492,9 @@ def deliver(name,fn):
                 space=area.spaces.active
                 space.shading.type='SOLID';space.shading.color_type='VERTEX'
                 space.overlay.show_overlays=False
-                space.region_3d.view_location=(0,0,1 if name=='Gardener' else .75)
-                space.region_3d.view_distance=3.6 if name=='Gardener' else 2.8
+                tall='Pelvis' in rig.pose.bones
+                space.region_3d.view_location=(0,0,1 if tall else .75)
+                space.region_3d.view_distance=3.9 if tall else 3.2
                 space.region_3d.view_rotation=Euler((radians(83),0,radians(13))).to_quaternion()
                 space.region_3d.view_perspective='ORTHO'
     bpy.context.preferences.filepaths.save_version=0

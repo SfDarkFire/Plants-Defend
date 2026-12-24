@@ -71,7 +71,8 @@ namespace Daybreak
             return item;
         }
 
-        public void Draw(Battle round)
+        // The last enemy can fall after the results screen has already opened.
+        public void FinishDeaths()
         {
             for (int i = fading.Count - 1; i >= 0; --i)
             {
@@ -81,6 +82,11 @@ namespace Daybreak
                 pools[death.prefab].Release(death.skin.gameObject);
                 fading.RemoveAt(i);
             }
+        }
+
+        public void Draw(Battle round)
+        {
+            FinishDeaths();
             seen.Clear();
             foreach (var e in round.enemies)
             {
@@ -90,6 +96,8 @@ namespace Daybreak
                 if (actor.TryGetComponent<ActorSkin>(out var skin))
                 {
                     actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
+                    if (skin.plates) skin.plates.enabled = e.armor > 0;
+                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f);
                     bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
                     skin.Play(!e.biting ? ActorSkin.Walk : attacking ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
@@ -109,6 +117,11 @@ namespace Daybreak
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
                     t.localScale = Vector3.one * scale;
+                    if (p.type.IsGenerator)
+                    {
+                        skin.Charge(1 - p.timer / 2f);
+                        t.localRotation = Quaternion.Euler(0, 180, 0);
+                    }
                     skin.Play(p.timer > p.type.interval - skin.AttackDuration ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
                 }

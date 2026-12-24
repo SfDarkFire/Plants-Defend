@@ -25,7 +25,7 @@ public static class ImportPair
         return m;
     }
 
-    static GameObject Import(string name, Material paint)
+    static GameObject Import(string name, Material paint, Scene sandbox = default)
     {
         var path=Art+"Models/"+name+".fbx";
         var importer=(ModelImporter)AssetImporter.GetAtPath(path);
@@ -62,7 +62,7 @@ public static class ImportPair
         int j=0;
         foreach(var id in new[]{"Idle","Walk","Attack","Death"})
         {
-            if(name=="Pod" && id=="Walk") continue;
+            if(id=="Walk" && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
                 sm.AddState(id,new Vector3(300,80*j+50,0));
             state.motion=motions[id];
@@ -71,11 +71,18 @@ public static class ImportPair
         }
         EditorUtility.SetDirty(ctrl);
         var parent=new GameObject(name+"Actor");
+        if(sandbox.IsValid()) SceneManager.MoveGameObjectToScene(parent,sandbox);
         var mesh=(GameObject)Object.Instantiate(model,parent.transform);
         mesh.name="Model";
-        var renderer=mesh.GetComponentInChildren<SkinnedMeshRenderer>();
-        renderer.sharedMaterial=paint;
         var skin=parent.AddComponent<ActorSkin>();
+        foreach (var renderer in mesh.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            renderer.sharedMaterial=paint;
+            if(renderer.name=="Plates") skin.plates=renderer;
+            if(name=="Halo") skin.lantern=renderer;
+        }
+        if((name=="Rivets" || name=="Potter") && !skin.plates)
+            throw new Exception("Missing removable armour in "+name);
         skin.animator=mesh.GetComponent<Animator>();
         if(!skin.animator) skin.animator=mesh.AddComponent<Animator>();
         skin.animator.runtimeAnimatorController=ctrl;
@@ -85,6 +92,29 @@ public static class ImportPair
         var prefab=PrefabUtility.SaveAsPrefabAsset(parent,prefabPath);
         Object.DestroyImmediate(parent);
         return prefab;
+    }
+
+    public static string Cast()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)
+            throw new Exception("Require a clean editor");
+        AssetDatabase.Refresh();
+        var paint=MaterialAsset("Orchard");
+        var summary="";
+        var sandbox=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            foreach(var name in new[]{"Halo","Bastion","Chime","Ember","Thorn","Duet","Rivets","Courier","Apiarist","Potter"})
+            {
+                var p=Import(name,paint,sandbox);
+                var tris=p.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(r=>r.sharedMesh.triangles.Length/3);
+                if(tris<2000 || tris>6000) throw new Exception(name+" "+tris);
+                summary+=name+" "+tris+" / "+p.GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips.Length+"; ";
+            }
+            AssetDatabase.SaveAssets();
+        }
+        finally { EditorSceneManager.ClosePreviewScene(sandbox); }
+        return summary;
     }
 
     public static string Create()
