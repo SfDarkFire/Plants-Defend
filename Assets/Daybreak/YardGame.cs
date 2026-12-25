@@ -9,6 +9,11 @@ namespace Daybreak
     public sealed class YardGame : MonoBehaviour
     {
         public YardLevel level;
+        public GardenCampaign campaign;
+        public GardenProgress Progress { get; private set; }
+        public int LevelIndex { get; private set; }
+        public PlantType Earned { get; private set; }
+        public float NameTime { get; private set; }
         public Camera eye;
         public YardHud hud;
         public ScreenState State { get; private set; }
@@ -29,7 +34,8 @@ namespace Daybreak
             lookAt = eye.transform.rotation;
             view = new YardView(level, transform);
             edges = view.marker.GetComponentsInChildren<Renderer>(true);
-            hand.AddRange(level.plants);
+            if(campaign) OpenProfile(new GardenProgress(campaign,campaign.saveKey));
+            else hand.AddRange(level.plants);
             hud.Bind(this);
             Menu();
         }
@@ -41,19 +47,58 @@ namespace Daybreak
             Change(ScreenState.Title);
         }
 
+        public void OpenProfile(GardenProgress record)
+        {
+            Progress=record;
+            SetLevel(record.Current);
+        }
+
+        void SetLevel(int index)
+        {
+            LevelIndex=index;
+            level=campaign.levels[index];
+            hand.Clear();
+            foreach(var kind in level.plants)
+                if(Progress.Has(kind) && hand.Count<8) hand.Add(kind);
+        }
+
+        public void PickLevel(int index)
+        {
+            if(!Progress.Available(index)) return;
+            view.Reset();
+            Round=null;
+            SetLevel(index);
+            Choose();
+        }
+
         public void Choose() => Change(ScreenState.Loadout);
 
         public void Toggle(PlantType kind)
         {
+            if(campaign && !Progress.Has(kind)) return;
             if (!hand.Remove(kind) && hand.Count < 8) hand.Add(kind);
             hud.Options();
         }
 
+        public bool ValidHand()
+        {
+            if(!campaign) return hand.Count>0;
+            bool damage=false;
+            foreach(var p in hand)
+            {
+                if(!Progress.Has(p) || System.Array.IndexOf(level.plants,p)<0) return false;
+                if(p.damage>0 && p.price<=level.startEnergy) damage=true;
+            }
+            return damage;
+        }
+
         public void Begin()
         {
-            if (hand.Count == 0) return;
-            view.Reset();
+            if (!ValidHand()) return;
+            view.Reset(level);
             Round = new Battle(level);
+            Earned=null;
+            NameTime=0;
             Selected = 0;
             elapsed = yaw = 0;
             pitch = 16;
@@ -63,11 +108,21 @@ namespace Daybreak
             Aim(false);
         }
 
+        public void Pause() => Change(ScreenState.Pause);
         public void Resume() => Change(ScreenState.Playing);
+
+        public void SelectSlot(int slot)
+        {
+            if(slot<0 || slot>=hand.Count) return;
+            Selected=slot;
+            NameTime=1.5f;
+        }
 
         void Change(ScreenState next)
         {
             State = next;
+            if(next==ScreenState.End && campaign && Round.Outcome==Result.Victory &&
+                Progress.Complete(LevelIndex)) Earned=level.reward;
             if (next == ScreenState.Title || next == ScreenState.End)
             {
                 eye.transform.SetPositionAndRotation(panorama, lookAt);
@@ -92,17 +147,19 @@ namespace Daybreak
             var k = Keyboard.current;
             if (k != null && k.escapeKey.wasPressedThisFrame)
             {
-                if (State == ScreenState.Playing) Change(ScreenState.Pause);
+                if (State == ScreenState.Playing) Pause();
                 else if (State == ScreenState.Pause) Resume();
                 else if (State != ScreenState.Title) Menu();
+                else if(hud.day) hud.day.ShowHelp(false);
                 return;
             }
             if (State == ScreenState.End) view.FinishDeaths();
             if (State != ScreenState.Playing) return;
+            NameTime=Mathf.Max(0,NameTime-Time.deltaTime);
             if (k != null)
             {
                 for (int i = 0; i < hand.Count; i++)
-                    if (k[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) Selected = i;
+                    if (k[(Key)((int)Key.Digit1 + i)].wasPressedThisFrame) SelectSlot(i);
                 Vector2 move = new((k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0),
                                    (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0));
                 var delta = Application.isFocused ? Mouse.current?.delta.ReadValue() ?? Vector2.zero : Vector2.zero;

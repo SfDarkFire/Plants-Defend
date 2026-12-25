@@ -17,13 +17,14 @@ namespace Daybreak.Tests
             yield return SceneManager.LoadSceneAsync("FrontYardDay");
             yield return null;
             game = Object.FindAnyObjectByType<YardGame>();
+            game.OpenProfile(new GardenProgress(game.campaign));
             level = game.level;
             game.Begin();
         }
 
         Walker Add(int lane,float z)
         {
-            var type=level.waves[1].arrivals[2].type;
+            var type=game.campaign.enemies[1];
             var e=new Walker {lane=lane, z=z, type=type, hp=type.health, armor=type.armor};
             game.Round.enemies.Add(e);
             return e;
@@ -103,9 +104,9 @@ namespace Daybreak.Tests
             var wave=ScriptableObject.CreateInstance<Wave>();
             try
             {
-                var type=level.waves[0].arrivals[0].type;
+                var type=game.campaign.enemies[0];
                 wave.arrivals=new[]{new Arrival {lane=2,type=type}};
-                one.waves=new[]{wave};
+                one.schedule=wave;
                 one.spawn=12;
                 game.level=one;
                 game.Begin();

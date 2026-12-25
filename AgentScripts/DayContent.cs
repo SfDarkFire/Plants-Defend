@@ -1,0 +1,235 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using Daybreak;
+using Object=UnityEngine.Object;
+
+public static class DayContent
+{
+    const string Data="Assets/Daybreak/Data/Campaign/";
+    const string Icons="Assets/Art/Portraits/";
+    const string Art="Assets/Art/";
+    static T Asset<T>(string path) where T:Object
+    {
+        var a=AssetDatabase.LoadAssetAtPath<T>(path);
+        if(!a)throw new Exception("Missing "+path);
+        return a;
+    }
+    static T Config<T>(string id) where T:ScriptableObject
+    {
+        var path=Data+id+".asset";
+        var value=AssetDatabase.LoadAssetAtPath<T>(path);
+        if(!value)
+        {
+            value=ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(value,path);
+        }
+        EditorUtility.SetDirty(value);
+        return value;
+    }
+    static void Write(Texture2D tex,string name)
+    {
+        var path=Icons+name+".png";
+        File.WriteAllBytes(path,tex.EncodeToPNG());
+        Object.DestroyImmediate(tex);
+        AssetDatabase.ImportAsset(path);
+        var importer=(TextureImporter)AssetImporter.GetAtPath(path);
+        importer.textureType=TextureImporterType.Sprite;
+        importer.spriteImportMode=SpriteImportMode.Single;
+        importer.alphaIsTransparency=true;
+        importer.mipmapEnabled=false;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
+        importer.SaveAndReimport();
+    }
+    static void Icon(string name,Func<float,float,bool> inside)
+    {
+        var tex=new Texture2D(96,96,TextureFormat.RGBA32,false);
+        for(int y=0;y<96;y++)for(int x=0;x<96;x++)
+        {
+            float alpha=0;
+            for(int i=0;i<4;i++)for(int j=0;j<4;j++)
+                if(inside((x+.25f*i)/96,(y+.25f*j)/96)) alpha+=1/16f;
+            tex.SetPixel(x,y,new Color(1,1,1,alpha));
+        }
+        tex.Apply();
+        Write(tex,name);
+    }
+    static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
+    static void Portraits()
+    {
+        if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
+        var tmp=EditorSceneManager.NewPreviewScene();
+        var last=RenderTexture.active;
+        var rt=RenderTexture.GetTemporary(320,320,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB,4);
+        try
+        {
+            var cam=new GameObject("Portrait").AddComponent<Camera>();
+            SceneManager.MoveGameObjectToScene(cam.gameObject,tmp);
+            cam.scene=tmp;
+            cam.enabled=false;
+            cam.orthographic=true;
+            cam.clearFlags=CameraClearFlags.SolidColor;
+            cam.backgroundColor=Color.clear;
+            cam.targetTexture=rt;
+            var key=new GameObject("Key").AddComponent<Light>();
+            SceneManager.MoveGameObjectToScene(key.gameObject,tmp);
+            key.type=LightType.Directional;
+            key.transform.eulerAngles=new Vector3(42,27,0);
+            void Draw(string id,float center,float size,float yaw)
+            {
+                var asset=Asset<GameObject>(Art+id+"Actor.prefab");
+                var actor=(GameObject)PrefabUtility.InstantiatePrefab(asset,tmp);
+                actor.transform.rotation=Quaternion.Euler(0,yaw,0);
+                cam.orthographicSize=size;
+                cam.transform.rotation=Quaternion.Euler(6,0,0);
+                cam.transform.position=new Vector3(0,center,0)-cam.transform.forward*6;
+                cam.Render();
+                RenderTexture.active=rt;
+                var tex=new Texture2D(320,320,TextureFormat.RGBA32,false);
+                tex.ReadPixels(new Rect(0,0,320,320),0,0);
+                tex.Apply();
+                Object.DestroyImmediate(actor);
+                Write(tex,id);
+            }
+            Draw("Halo",1.17f,.8f,164);
+            Draw("Pod",.83f,.79f,145);
+            Draw("Bastion",.717f,.76f,168);
+            Draw("Chime",.934f,.719f,166);
+            Draw("Ember",1.01f,.78f,167);
+            Draw("Thorn",.51f,.769f,163);
+            Draw("Duet",.973f,.78f,172);
+            Draw("Gardener",1.67f,.65f,202);
+            Draw("Rivets",1.593f,.712f,202);
+            Draw("Courier",1.667f,.687f,202);
+            Draw("Apiarist",1.61f,.765f,202);
+            Draw("Potter",1.807f,.82f,202);
+            cam.targetTexture=null;
+        }
+        finally
+        {
+            RenderTexture.active=last;
+            RenderTexture.ReleaseTemporary(rt);
+            EditorSceneManager.ClosePreviewScene(tmp);
+        }
+        Icon("Pennant",(x,y)=>x>.164f && ((x<.277f && y<.95f) || (x<.927f && Math.Abs(y-.674f)<.303f*(.93f-x)/.68f)));
+        Icon("Lock",(x,y)=> (x>.183f && x<.817f && y>.084f && y<.552f) ||
+            y>=.49f && Ring(x,y,.5f,.63f,.253f) && !Ring(x,y,.5f,.63f,.132f));
+        Icon("Check",(x,y)=> x>.053f && x<.964f && Math.Abs(y-.223f-Math.Abs(x-.364f))<.122f);
+        Icon("Dew",(x,y)=>Ring(x,y,.50f,.386f,.334f) ||
+            (y>.4f && y<1 && Math.Abs(.5f-x)<.674f*(1-y)));
+        Icon("Circle",(x,y)=>Ring(x,y,.5f,.5f,.496f));
+    }
+
+    static PlantType Plant(string id,string name,string desc,Botany ability,int cost,int hp,int power,float rate,
+                           float radius=0,float duration=0,float factor=1)
+    {
+        var p=Config<PlantType>(id);
+        p.title=name;p.description=desc;p.ability=ability;
+        p.prefab=Asset<GameObject>(Art+id+"Actor.prefab");
+        p.portrait=Asset<Sprite>(Icons+id+".png");
+        p.price=cost;p.health=hp;p.damage=power;p.interval=rate;
+        p.radius=radius;p.duration=duration;p.factor=factor;p.firstProduction=12;
+        return p;
+    }
+    static EnemyType Enemy(string id,string name,string desc,Trait trait,int hp,int armour,float speed,int bite,
+                            float boost=1,float range=0,int splash=0)
+    {
+        var e=Config<EnemyType>(id);
+        e.title=name;e.description=desc;e.trait=trait;
+        e.prefab=Asset<GameObject>(Art+id+"Actor.prefab");
+        e.portrait=Asset<Sprite>(Icons+id+".png");
+        e.health=hp;e.armor=armour;e.speed=speed;e.bite=bite;e.biteDelay=.95f;e.reach=1.62f;
+        e.boost=boost;e.radius=range;e.splash=splash;
+        return e;
+    }
+
+    // Five columns per event. A star marks a flag. Slash separates ranks in a group.
+    // D gardener, R plated, C courier, A apiarist, P potter.
+    static readonly string[] scores={
+        "12:..D.. 29:..D.. 46:.D... 63*:.DD../..D.. 81:...D. 94:.D... 111*:.DDD./.D.D.",
+        "12:..D.. 28:.D... 44:..R.. 61*:.DDD./..D.. 74:...D. 90:.R... 105:..D.. 122*:.DRD./.D.D.",
+        "12:..D.. 26:.D... 41:...D. 55*:.DRD./.D... 74:D.... 88:....D 104*:DD.DD/..R.. 121:.D... 137*:DRDDD/..D.D",
+        "12:..D.. 25:..C.. 39:...D. 56*:.DCR./..D.. 71:.D... 84:....C 98*:D.RDD/.C.D. 114:D.... 128:..C.. 143*:DRDCD/..R.D",
+        "11:..D.. 23:.D... 37:...C. 51*:.DRD./.D.C. 67:D.... 79:....D 94*:CDRDC/.D.D. 112:..R.. 124:D.... 139*:DRDRD/CD.DC 151:...C. 166*:R.D.R/.DCD.",
+        "11:..D.. 22:.C... 36:...D. 51*:.RCD./..D.D 66:D.... 78:..C.. 91*:RDDCR/.C.D. 104:.D... 119:...R. 132*:DCRCD/RD.DR 149:....C 162:..D.. 177*:CRDRC/DDCDD",
+        "12:..D.. 23:.D... 36:...C. 49*:.DAD./..D.D 64:D.... 76:.R... 89*:CDADR/..DD. 105:...C. 116:....D 132*:ADRDC/DR.CD 144:..R.. 157:.C... 172*:RCAAR/DDDDD/..C..",
+        "11:..D.. 23:...C. 36:.D... 49*:D.RA./.DDC. 63:....C 76:D.... 91*:ADCRD/DD.AR 106:..C.. 118:R.... 133*:CRARC/DDCDD 146:.D... 158:...C. 169:....A 182*:RADAR/DCDCD/.R.R.",
+        "10:..D.. 21:.C... 33:...D. 47*:.RAR./.DDD. 61:....C 73:D.... 86*:ADRDA/DD.CD/.C... 99:..R.. 110:...C. 125*:CCARC/DRDDD/.D.R. 138:....D 149:A.... 162:.C... 176*:RARAR/DDCDD/CR.RC",
+        "11:..D.. 22:...C. 35:.D... 51*:.DPD./.D.C. 67:D.... 78:....C 91*:ADCDA/DRPRD 106:.C... 117:...A. 132*:PRARP/DDDCD/.C.C. 148:..R.. 158:....C 170:A.... 185*:APCPA/DDADD/RDPRD/.C.C."
+    };
+    public static string DataOnly()
+    {
+        Icon("Arrow",(x,y)=> y<.98f && Mathf.Abs(x-.5f)<.54f*(.98f-y) && y>.303f-.57f*Mathf.Abs(x-.5f));
+        if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Campaign"))
+            AssetDatabase.CreateFolder("Assets/Daybreak/Data","Campaign");
+        var c=Config<GardenCampaign>("FrontYard");
+        c.saveKey="Daybreak.FrontYard.1";
+        var plants=new[]{
+            Plant("Halo","Златоцвет","Даёт 20 энергии каждые 18 с",Botany.Light,40,65,0,18),
+            Plant("Pod","Стручок","Стреляет раз в 2 с",Botany.Seed,60,90,20,2),
+            Plant("Bastion","Каштан-страж","Сдерживает врагов на линии",Botany.Guard,40,420,0,1),
+            Plant("Chime","Звонница","Замедляет цель на 3 с",Botany.Frost,80,85,18,2.4f,0,3,.48f),
+            Plant("Ember","Искринка","Бьёт по группе на линии",Botany.Flare,100,80,36,3.2f,3.8f),
+            Plant("Thorn","Колючник","Колет всех вблизи",Botany.Thorns,60,170,26,1.05f,3.35f),
+            Plant("Duet","Сливовая пара","Два семени за залп",Botany.Twins,100,100,20,1.8f)
+        };
+        c.starters=plants.Take(2).ToArray();
+        c.enemies=new[]{
+            Enemy("Gardener","Садовник","Идёт по прямой",Trait.Gardener,60,0,1.32f,18),
+            Enemy("Rivets","Латник","Сначала теряет броню",Trait.Armour,60,80,1.12f,18),
+            Enemy("Courier","Почтальон","Бежит до попадания",Trait.Courier,55,0,1.74f,14,1.49f),
+            Enemy("Apiarist","Пасечник","Ускоряет соседей",Trait.Apiarist,90,0,1.19f,20,1.34f,4.6f),
+            Enemy("Potter","Гончар","Бьёт по двум клеткам",Trait.Potter,135,125,.93f,34,1,0,16)
+        };
+        var titles=new[]{"Первая грядка","Железный жилет","От края до края","Срочная почта","С двух сторон",
+            "Двойная смена","Гул за оградой","Рой на дороге","Час пик","Глиняная гвардия"};
+        var kit=Asset<YardLevel>("Assets/Daybreak/Data/Day/FrontYardDay.asset");
+        c.levels=new YardLevel[10];
+        for(int i=0;i<10;i++)
+        {
+            string key=(i+1).ToString("00");
+            var l=c.levels[i]=Config<YardLevel>("Day"+key);
+            l.title=titles[i];l.plants=plants;l.mower=kit.mower;l.sun=kit.sun;l.shot=kit.shot;
+            l.marker=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"Brackets.prefab") ?? kit.marker;
+            l.startEnergy=100;l.firstSky=10;l.skyPeriod=12;l.lifetime=10;
+            l.reward=i%2==1?plants[2+i/2]:null;
+            var schedule=l.schedule=Config<Wave>("Spawns"+key);
+            var events=new List<Arrival>();
+            var flags=new List<float>();
+            foreach(string item in scores[i].Split(' '))
+            {
+                var parts=item.Split(':');
+                int time=int.Parse(parts[0].TrimEnd('*'));
+                // Leave room to cover the outer lanes before the first boosted group.
+                if(i>=6 && time>=38) time+=6;
+                if(parts[0].EndsWith("*")) flags.Add(time);
+                int rank=0;
+                foreach(var formation in parts[1].Split('/'))
+                {
+                    if(formation.Length!=5)throw new Exception(item);
+                    for(int j=0;j<5;j++)
+                    {
+                        if(formation[j]=='.') continue;
+                        var type=c.enemies["DRCAP".IndexOf(formation[j])];
+                        events.Add(new Arrival{delay=time+rank*2.85f,lane=j,type=type,count=1});
+                    }
+                    rank++;
+                }
+            }
+            schedule.arrivals=events.ToArray();schedule.flags=flags.ToArray();
+        }
+        AssetDatabase.SaveAssets();
+        return string.Join(", ",c.levels.Select(l=>l.title+" "+l.schedule.arrivals.Length));
+    }
+    public static string Bake()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) throw new Exception("Clean editor required");
+        Portraits();
+        return DataOnly();
+    }
+}

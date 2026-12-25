@@ -15,6 +15,7 @@ namespace Daybreak
         public Image[] borders, lines;
         public TMP_Text wave, energy, hint, warning, heading, stats, outcome, countdown;
         public Material free, blocked;
+        public DayHud day;
 
         static readonly Color Ink = new Color32(18, 46, 49, 255);
         static readonly Color Gold = new Color32(255, 202, 71, 255);
@@ -25,6 +26,7 @@ namespace Daybreak
         public void Bind(YardGame owner)
         {
             game = owner;
+            if(day) { day.Bind(game,this); return; }
             start.onClick.AddListener(game.Choose);
             deploy.onClick.AddListener(game.Begin);
             back.onClick.AddListener(game.Menu);
@@ -41,6 +43,7 @@ namespace Daybreak
 
         public void Options()
         {
+            if(day) { day.Options(); return; }
             for (int i = 0; i < numbers.Length; i++)
             {
                 int slot = game.hand.IndexOf(game.level.plants[i]);
@@ -52,6 +55,7 @@ namespace Daybreak
 
         public void RenderState(ScreenState state)
         {
+            if(day) { day.RenderState(state); return; }
             title.SetActive(state == ScreenState.Title);
             choices.SetActive(state == ScreenState.Loadout);
             play.SetActive(state == ScreenState.Playing);
@@ -80,6 +84,7 @@ namespace Daybreak
 
         public void Refresh(string reason, int aimLane)
         {
+            if(day) { day.Refresh(reason,aimLane); return; }
             var b = game.Round;
             energy.SetText("{0}", b.Energy);
             wave.SetText("ВОЛНА   {0} / {1}", b.WaveIndex + 1, game.level.waves.Length);

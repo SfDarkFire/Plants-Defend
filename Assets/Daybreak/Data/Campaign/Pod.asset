@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Pod
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0421\u0442\u0440\u0443\u0447\u043E\u043A"
+  description: "\u0421\u0442\u0440\u0435\u043B\u044F\u0435\u0442 \u0440\u0430\u0437 \u0432 2 \u0441"
+  portrait: {fileID: 21300000, guid: 16fc1db5edd68044eb3faf40a8d5a753, type: 3}
+  ability: 0
+  firstProduction: 12
+  radius: 0
+  duration: 0
+  factor: 1
+  secondDelay: 0.28
+  prefab: {fileID: 3121009053264504108, guid: 0803945e991c0104b8a2e4e274b8c1f1, type: 3}
+  price: 60
+  health: 90
+  damage: 20
+  interval: 2

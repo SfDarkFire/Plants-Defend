@@ -11,18 +11,23 @@ namespace Daybreak
         MaterialPropertyBlock paint;
         SkinnedMeshRenderer[] pieces;
         float visibility = 1;
+        int tint;
+        static readonly int Pigment=Shader.PropertyToID("_BaseColor");
         static readonly int Arrival = Shader.PropertyToID("_Arrival");
-        public void Emerge(float progress)
+        public void Emerge(float progress,int effect=0)
         {
             progress = Mathf.Clamp01(progress);
-            if (progress == visibility) return;
+            if (progress == visibility && tint==effect) return;
+            tint=effect;
             visibility = progress;
             pieces ??= GetComponentsInChildren<SkinnedMeshRenderer>(true);
             paint ??= new MaterialPropertyBlock();
             paint.SetFloat(Arrival, progress);
+            paint.SetColor(Pigment,tint==1 ? new Color(.32f,1.52f,2.4f) :
+                tint==2 ? new Color(1.7f,1.24f,.56f) : Color.white);
             foreach (var piece in pieces)
             {
-                piece.SetPropertyBlock(progress == 1 ? null : paint);
+                piece.SetPropertyBlock(progress == 1 && effect==0 ? null : paint);
                 piece.shadowCastingMode = progress < .5f ? UnityEngine.Rendering.ShadowCastingMode.Off :
                     UnityEngine.Rendering.ShadowCastingMode.On;
             }

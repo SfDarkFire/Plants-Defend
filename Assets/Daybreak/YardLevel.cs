@@ -12,6 +12,10 @@ namespace Daybreak
         public float skyPeriod = 4, pickupRange = 1.75f, shotSpeed = 16;
         public PlantType[] plants;
         public Wave[] waves;
+        public Wave schedule;
+        public string title;
+        public PlantType reward;
+        public float firstSky = 1, lifetime = 10;
         public GameObject mower, shot, sun, marker;
         public float X(int lane) => (lane - (lanes - 1) * .5f) * laneWidth;
         public float Z(int row) => firstRow + row * spacing;

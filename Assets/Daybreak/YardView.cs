@@ -12,7 +12,9 @@ namespace Daybreak
         readonly List<Actor> stale = new();
         readonly HashSet<Actor> seen = new();
         readonly List<(ActorSkin skin, GameObject prefab, float remaining)> fading = new();
-        readonly YardLevel level;
+        YardLevel level;
+        readonly MaterialPropertyBlock pelletColor=new();
+        static readonly int Pigment=Shader.PropertyToID("_BaseColor");
         readonly Transform root;
         readonly Transform[] mowers;
         public readonly GameObject marker;
@@ -28,7 +30,7 @@ namespace Daybreak
             Reset();
         }
 
-        public void Reset()
+        public void Reset(YardLevel next=null)
         {
             marker.SetActive(false);
             foreach (var pair in live) pools[pair.Key.Prefab(level)].Release(pair.Value);
@@ -37,6 +39,7 @@ namespace Daybreak
             live.Clear();
             seen.Clear();
             stale.Clear();
+            if(next) level=next;
             for (int i = 0; i < level.lanes; ++i)
             {
                 mowers[i].gameObject.SetActive(true);
@@ -61,7 +64,11 @@ namespace Daybreak
                 if (!pools.TryGetValue(prefab, out var pool))
                 {
                     pool = new ObjectPool<GameObject>(() => Object.Instantiate(prefab, root),
-                        go => go.SetActive(true), go => go.SetActive(false), go => Object.Destroy(go));
+                        go => go.SetActive(true), go => go.SetActive(false), go =>
+                        {
+                            // Unity also clears pools after leaving Play Mode. Scene teardown owns those children.
+                            if (Application.isPlaying && go) Object.Destroy(go);
+                        });
                     pools.Add(prefab, pool);
                 }
                 live.Add(a, item = pool.Get());
@@ -97,7 +104,8 @@ namespace Daybreak
                 {
                     actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
                     if (skin.plates) skin.plates.enabled = e.armor > 0;
-                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f);
+                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f,e.frost>0 ? 1 : e.haste>1 ? 2 : 0);
+                    skin.animator.speed=e.biting ? 1 : e.type.speed*e.stride/1.32f;
                     bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
                     skin.Play(!e.biting ? ActorSkin.Walk : attacking ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
@@ -121,14 +129,31 @@ namespace Daybreak
                     {
                         skin.Charge(1 - p.timer / 2f);
                     }
-                    skin.Play(p.timer > p.type.interval - skin.AttackDuration ? ActorSkin.Attack : ActorSkin.Idle);
+                    bool action=p.type.ability==Botany.Guard ? p.recoil>0 :
+                        p.timer>p.type.interval-skin.AttackDuration;
+                    skin.Play(action ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
                 }
                 float recoil = Mathf.Max(0, p.timer - p.type.interval + .18f);
                 t.localScale = new Vector3(1, 1 + .03f * Mathf.Sin(p.age * 4) - recoil, 1) * scale;
                 t.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(p.age * 3) * 3 + (1f - (float)p.hp / p.type.health) * 24);
             }
-            foreach (var shot in round.shots) Show(shot, .79f);
+            foreach (var shot in round.shots)
+            {
+                var kind=shot.source ? shot.source.ability : Botany.Seed;
+                var go=Show(shot,kind==Botany.Twins ? 1.04f : .79f);
+                if(!level.schedule) continue;
+                go.transform.position+=Vector3.right*shot.offset;
+                Color pigment=kind switch
+                {
+                    Botany.Frost => new Color(.06f,.94f,13),
+                    Botany.Flare => new Color(3,.19f,.04f),
+                    Botany.Twins => new Color(1.31f,.08f,12),
+                    _ => Color.white
+                };
+                pelletColor.SetColor(Pigment,pigment);
+                go.GetComponent<Renderer>().SetPropertyBlock(pelletColor);
+            }
             foreach (var s in round.drops)
             {
                 float fall = s.falling ? Mathf.Max(0, 1.2f - s.age) * 5 : 0;
@@ -144,6 +169,7 @@ namespace Daybreak
                 if ((a is Plant || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
                 {
                     skin.Play(ActorSkin.Death);
+                    skin.animator.speed=1;
                     fading.Add((skin, prefab, skin.deathDuration));
                 }
                 else pools[prefab].Release(go);

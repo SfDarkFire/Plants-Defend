@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a151ad4f189ad50438e8b690da20b27c, type: 3}
+  m_Name: FrontYard
+  m_EditorClassIdentifier: Daybreak::Daybreak.GardenCampaign
+  saveKey: Daybreak.FrontYard.1
+  levels:
+  - {fileID: 11400000, guid: 6cb2362207c6d304ca24fd38c43c9009, type: 2}
+  - {fileID: 11400000, guid: e2efde7c776ebb94fa4d3b9dac8ec8aa, type: 2}
+  - {fileID: 11400000, guid: db4a0c0e3c319a449bcb69797cc505fd, type: 2}
+  - {fileID: 11400000, guid: 0aedb15bb48d89541af43f9b4fabd64f, type: 2}
+  - {fileID: 11400000, guid: 07e550b7b739e1f48affcc30533dfc7e, type: 2}
+  - {fileID: 11400000, guid: 9c13ff53bdfd2154d9d5bb466fcdb93d, type: 2}
+  - {fileID: 11400000, guid: 8ac32b32998794648a320a95482682f2, type: 2}
+  - {fileID: 11400000, guid: 4676591ddf8a6e6468648fa65f9facbd, type: 2}
+  - {fileID: 11400000, guid: aa1f68d9667c2d84f816f592f448fc35, type: 2}
+  - {fileID: 11400000, guid: add3630c0aacd934a8a3e26e997f100d, type: 2}
+  enemies:
+  - {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+  - {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+  - {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+  - {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+  - {fileID: 11400000, guid: a4e3145ce54525c449f8497644fa58fa, type: 2}
+  starters:
+  - {fileID: 11400000, guid: 6a3fa10bacc3531408efa7b76840cfa4, type: 2}
+  - {fileID: 11400000, guid: 6e3a50ce6f7771144b69bedf5883e383, type: 2}

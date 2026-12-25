@@ -15,7 +15,7 @@ namespace Daybreak
     public sealed class Plant : Actor
     {
         public int hp, row;
-        public float timer;
+        public float timer, echo, recoil;
         public PlantType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
     }
@@ -23,7 +23,7 @@ namespace Daybreak
     public sealed class Walker : Actor
     {
         public int hp, armor;
-        public float cooldown, hit;
+        public float cooldown, hit, frost, haste, slowFactor=1, stride=1;
         public bool biting;
         public EnemyType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
@@ -32,6 +32,8 @@ namespace Daybreak
     public sealed class Pellet : Actor
     {
         public int damage;
+        public PlantType source;
+        public float offset;
         public override GameObject Prefab(YardLevel level) => level.shot;
     }
 
@@ -58,8 +60,16 @@ namespace Daybreak
         public float TimeInWave { get; private set; }
         public Result Outcome { get; private set; }
         public int LostLane { get; private set; } = -1;
-        public int NextLane => arrival < Current.arrivals.Length ? Current.arrivals[arrival].lane : -1;
-        Wave Current => level.waves[WaveIndex];
+        readonly Arrival[] timed;
+        Arrival[] Queue => timed ?? level.waves[WaveIndex].arrivals;
+        public int NextLane => arrival < Queue.Length ? Queue[arrival].lane : -1;
+        public float NextAt => arrival < Queue.Length ? Queue[arrival].delay : float.PositiveInfinity;
+        public int Sent => arrival;
+        public int Total => Queue.Length;
+        public float EndAt => Queue.Length>0 ? Queue[Queue.Length-1].delay : 0;
+        public int FlagsPassed { get; private set; }
+        public float Progress => arrival==Queue.Length ? 1 :
+            Mathf.Clamp01(TimeInWave / Mathf.Max(.001f,Queue[Queue.Length-1].delay));
         int arrival, skyIndex;
         float skyTimer = 1;
 
@@ -70,7 +80,9 @@ namespace Daybreak
             grid = new Plant[level.lanes, level.cells];
             spent = new bool[level.lanes];
             mowerTime = new float[level.lanes];
-            TimeInWave = -Current.preparation;
+            if (level.schedule) timed=level.schedule.Timeline();
+            else TimeInWave=-level.waves[0].preparation;
+            skyTimer=level.firstSky;
         }
 
         public string Blocked(PlantType kind, int lane, int row)
@@ -88,7 +100,7 @@ namespace Daybreak
         {
             if (Blocked(kind, lane, row) != null) return false;
             var p = new Plant { type = kind, hp = kind.health, lane = lane, row = row,
-                z = level.Z(row), timer = kind.IsGenerator ? 3f : 0 };
+                z = level.Z(row), timer = kind.IsGenerator ? kind.firstProduction : 0 };
             grid[lane, row] = p;
             plants.Add(p);
             Energy -= kind.price;
@@ -102,9 +114,15 @@ namespace Daybreak
             for (int i = 0; i < mowerTime.Length; i++)
                 mowerTime[i] = Mathf.Max(0, mowerTime[i] - dt);
 
-            while (arrival < Current.arrivals.Length && TimeInWave >= Current.arrivals[arrival].delay)
+            if (timed!=null)
             {
-                Arrival a = Current.arrivals[arrival++];
+                var flags=level.schedule.flags;
+                while(FlagsPassed<flags.Length && TimeInWave>=flags[FlagsPassed]) FlagsPassed++;
+                WaveIndex=Mathf.Max(0,FlagsPassed-1);
+            }
+            while (arrival < Queue.Length && TimeInWave >= Queue[arrival].delay)
+            {
+                Arrival a = Queue[arrival++];
                 enemies.Add(new Walker { lane = a.lane, z = level.spawn, type = a.type,
                     hp = a.type.health, armor = a.type.armor });
             }
@@ -112,13 +130,13 @@ namespace Daybreak
             Produce(dt, player);
             Fire(dt);
             Advance(dt);
-            if (Outcome != Result.Playing || enemies.Count != 0 || arrival < Current.arrivals.Length) return;
-            if (WaveIndex + 1 == level.waves.Length) Outcome = Result.Victory;
+            if (Outcome != Result.Playing || enemies.Count != 0 || arrival < Queue.Length) return;
+            if (timed!=null || WaveIndex + 1 == level.waves.Length) Outcome = Result.Victory;
             else
             {
                 WaveIndex++;
                 arrival = 0;
-                TimeInWave = -Current.preparation;
+                TimeInWave = -level.waves[WaveIndex].preparation;
             }
         }
 
@@ -137,11 +155,17 @@ namespace Daybreak
             {
                 var s = drops[i];
                 s.age += dt;
-                if (s.falling && s.age < 1.2f) continue;
+                float ready=s.falling ? 1.2f : 0;
+                if (s.age < ready) continue;
+                if (s.age >= (timed==null ? 24 : level.lifetime+ready))
+                {
+                    drops.RemoveAt(i);
+                    continue;
+                }
                 float dx = level.X(s.lane) - player.x, dz = s.z - player.z;
                 if (dx * dx + dz * dz < level.pickupRange * level.pickupRange)
                     Energy += level.pickupValue;
-                else if (s.age < 24) continue;
+                else continue;
                 drops.RemoveAt(i);
             }
         }
@@ -155,63 +179,123 @@ namespace Daybreak
             return first;
         }
 
+        void Damage(Walker e,int amount,PlantType source)
+        {
+            int absorbed=Mathf.Min(e.armor,amount);
+            e.armor-=absorbed;
+            e.hp-=amount-absorbed;
+            e.hit=.12f;
+            if(source && source.ability==Botany.Frost)
+            {
+                e.frost=source.duration;
+                e.slowFactor=source.factor;
+            }
+            if(e.hp<=0 && enemies.Remove(e)) Kills++;
+        }
+
+        void Burst(int lane,float center,float radius,PlantType source)
+        {
+            for(int j=enemies.Count-1;j>=0;j--)
+            {
+                var other=enemies[j];
+                if(other.lane==lane && other.z<=level.visibleFrom && Mathf.Abs(other.z-center)<=radius)
+                    Damage(other,source.damage,source);
+            }
+        }
+
+        void Launch(Plant p,float offset)
+        {
+            shots.Add(new Pellet{lane=p.lane,z=p.z,damage=p.type.damage,source=p.type,offset=offset});
+        }
+
         void Fire(float dt)
         {
-            foreach (var p in plants)
+            foreach(var p in plants)
             {
-                p.age += dt;
-                if ((p.timer -= dt) > 0) continue;
-                if (p.type.IsGenerator)
-                    drops.Add(new Spark { lane = p.lane, z = p.z + .45f });
-                else if (First(p.lane, p.z) != null)
-                    shots.Add(new Pellet { lane = p.lane, z = p.z, damage = p.type.damage });
-                else continue;
-                p.timer = p.type.interval;
-            }
-            for (int i = shots.Count - 1; i >= 0; --i)
-            {
-                var s = shots[i];
-                s.age += dt;
-                Walker e = First(s.lane, s.z - .35f);
-                s.z += dt * level.shotSpeed;
-                if (e != null && s.z >= e.z - .35f)
+                p.age+=dt;
+                p.recoil=Mathf.Max(0,p.recoil-dt);
+                if(p.echo>0 && (p.echo-=dt)<=0) Launch(p,.32f);
+                if(p.type.ability==Botany.Guard || (p.timer-=dt)>0) continue;
+                if(p.type.IsGenerator)
+                    drops.Add(new Spark {lane=p.lane,z=p.z+.45f});
+                else
                 {
-                    int absorbed = Mathf.Min(e.armor, s.damage);
-                    e.armor -= absorbed;
-                    e.hp -= s.damage - absorbed;
-                    e.hit = .12f;
-                    if (e.hp <= 0) { enemies.Remove(e); Kills++; }
+                    var first=First(p.lane,p.z);
+                    if(first==null) continue;
+                    if(p.type.ability==Botany.Thorns)
+                    {
+                        if(first.z-p.z>p.type.radius) continue;
+                        Burst(p.lane,p.z,p.type.radius,p.type);
+                    }
+                    else if(p.type.ability==Botany.Twins)
+                    {
+                        Launch(p,-.32f);
+                        p.echo=p.type.secondDelay;
+                    }
+                    else Launch(p,0);
                 }
-                else if (s.z <= level.visibleFrom) continue;
+                p.timer=p.type.interval;
+            }
+            for(int i=shots.Count-1;i>=0;i--)
+            {
+                var s=shots[i];
+                s.age+=dt;
+                Walker e=First(s.lane,s.z-.35f);
+                s.z+=dt*level.shotSpeed;
+                if(e!=null && s.z>=e.z-.35f)
+                {
+                    if(s.source && s.source.ability==Botany.Flare)
+                        Burst(s.lane,e.z,s.source.radius,s.source);
+                    else Damage(e,s.damage,s.source);
+                }
+                else if(s.z<=level.visibleFrom) continue;
                 shots.RemoveAt(i);
             }
         }
 
+        void Bite(Plant target,int damage)
+        {
+            target.hp-=damage;
+            if(target.type.ability==Botany.Guard) target.recoil=.62f;
+            if(target.hp>0) return;
+            grid[target.lane,target.row]=null;
+            plants.Remove(target);
+        }
+
         void Advance(float dt)
         {
-            foreach (var e in enemies)
+            foreach(var e in enemies) e.haste=1;
+            foreach(var keeper in enemies)
             {
-                e.age += dt;
-                e.hit = Mathf.Max(0, e.hit - dt);
-                e.cooldown -= dt;
-                Plant target = null;
-                foreach (var p in plants)
-                    if (p.lane == e.lane && e.z >= p.z && e.z - p.z <= e.type.reach &&
-                        (target == null || p.z > target.z)) target = p;
-                e.biting = target != null;
-                if (!e.biting) e.z -= dt * e.type.speed;
-                else if (e.cooldown <= 0)
+                if(keeper.type.trait!=Trait.Apiarist || keeper.z>level.visibleFrom) continue;
+                foreach(var e in enemies)
+                    if(e!=keeper && e.lane==keeper.lane && e.z<=level.visibleFrom &&
+                       Mathf.Abs(e.z-keeper.z)<=keeper.type.radius)
+                        e.haste=Mathf.Max(e.haste,keeper.type.boost);
+            }
+            foreach(var e in enemies)
+            {
+                e.age+=dt;
+                e.hit=Mathf.Max(0,e.hit-dt);
+                e.frost=Mathf.Max(0,e.frost-dt);
+                e.cooldown-=dt;
+                e.stride=e.haste*(e.frost>0 ? e.slowFactor : 1);
+                if(e.type.trait==Trait.Courier && e.hp==e.type.health) e.stride*=e.type.boost;
+                Plant target=null;
+                foreach(var p in plants)
+                    if(p.lane==e.lane && e.z>=p.z && e.z-p.z<=e.type.reach &&
+                       (target==null || p.z>target.z)) target=p;
+                e.biting=target!=null;
+                if(!e.biting) e.z-=dt*e.type.speed*e.stride;
+                else if(e.cooldown<=0)
                 {
-                    target.hp -= e.type.bite;
-                    e.cooldown = e.type.biteDelay;
-                    if (target.hp <= 0)
-                    {
-                        grid[target.lane, target.row] = null;
-                        plants.Remove(target);
-                    }
+                    Bite(target,e.type.bite);
+                    if(e.type.trait==Trait.Potter && target.row>0 &&
+                       grid[target.lane,target.row-1] is Plant behind)
+                        Bite(behind,e.type.splash);
+                    e.cooldown=e.type.biteDelay;
                 }
             }
-
             for (int lane = 0; lane < level.lanes; lane++)
             {
                 if (spent[lane]) continue;
