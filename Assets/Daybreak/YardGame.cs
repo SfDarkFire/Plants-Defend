@@ -19,6 +19,7 @@ namespace Daybreak
         public ScreenState State { get; private set; }
         public Battle Round { get; private set; }
         public readonly List<PlantType> hand = new();
+        readonly Dictionary<YardLevel, IReadOnlyList<int>> lastLanes = new();
         public int Selected { get; private set; }
         public float sensitivity = .125f;
         YardView view;
@@ -96,7 +97,9 @@ namespace Daybreak
         {
             if (!ValidHand()) return;
             view.Reset(level);
-            Round = new Battle(level);
+            lastLanes.TryGetValue(level, out var previous);
+            Round = new Battle(level, previous);
+            if (level.schedule) lastLanes[level] = Round.LaneOrder;
             Earned=null;
             NameTime=0;
             Selected = 0;
@@ -179,28 +182,32 @@ namespace Daybreak
                 Round.Step(tick, eye.transform.position);
                 elapsed -= tick;
             }
-            if (Round.Outcome == Result.Playing) Aim(k != null && k.eKey.wasPressedThisFrame);
+            if (Round.Outcome == Result.Playing)
+                Aim(k != null && k.eKey.wasPressedThisFrame, campaign && k != null && k.fKey.wasPressedThisFrame);
             else Change(ScreenState.End);
             view.Draw(Round);
         }
 
-        void Aim(bool sow)
+        void Aim(bool sow, bool dig = false)
         {
             Ray ray = new(eye.transform.position, eye.transform.forward);
             var kind = hand[Selected];
             string reason = "Наведите на грядку";
             int aimLane = -1;
+            bool canDig = false;
             view.marker.SetActive(false);
             if (Soil.Raycast(ray, out float distance) && level.Cell(ray.GetPoint(distance), out int lane, out int row))
             {
                 aimLane = lane;
-                if (sow) Round.Sow(kind, lane, row);
+                if (dig) Round.Dig(lane, row);
+                else if (sow) Round.Sow(kind, lane, row);
+                canDig = campaign && Round.grid[lane, row] != null;
                 reason = Round.Blocked(kind, lane, row);
                 view.marker.transform.position = level.Position(lane, row);
                 view.marker.SetActive(true);
                 foreach (var edge in edges) edge.sharedMaterial = reason == null ? hud.free : hud.blocked;
             }
-            hud.Refresh(reason, aimLane);
+            hud.Refresh(reason, aimLane, canDig);
         }
     }
 }

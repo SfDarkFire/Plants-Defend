@@ -166,7 +166,8 @@ namespace Daybreak
             {
                 var go = live[a];
                 var prefab = a.Prefab(level);
-                if ((a is Plant || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
+                // A dug-up plant leaves its cell immediately, even when replanted next frame.
+                if ((a is Plant { hp: <= 0 } || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
                 {
                     skin.Play(ActorSkin.Death);
                     skin.animator.speed=1;

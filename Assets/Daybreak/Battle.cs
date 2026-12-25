@@ -60,6 +60,7 @@ namespace Daybreak
         public float TimeInWave { get; private set; }
         public Result Outcome { get; private set; }
         public int LostLane { get; private set; } = -1;
+        public IReadOnlyList<int> LaneOrder { get; }
         readonly Arrival[] timed;
         Arrival[] Queue => timed ?? level.waves[WaveIndex].arrivals;
         public int NextLane => arrival < Queue.Length ? Queue[arrival].lane : -1;
@@ -73,14 +74,34 @@ namespace Daybreak
         int arrival, skyIndex;
         float skyTimer = 1;
 
-        public Battle(YardLevel level)
+        // Keep simultaneous groups spread across distinct lanes. On a retry, a single
+        // random cycle of the last layout moves every formation to a different lane.
+        static int[] ShuffleLanes(int count, IReadOnlyList<int> previous)
+        {
+            bool retry = previous != null && previous.Count == count;
+            var lanes = new int[count];
+            for (int i = 0; i < count; i++) lanes[i] = retry ? previous[i] : i;
+            for (int i = count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, retry ? i : i + 1);
+                (lanes[i], lanes[j]) = (lanes[j], lanes[i]);
+            }
+            return lanes;
+        }
+
+        public Battle(YardLevel level, IReadOnlyList<int> previousLanes = null)
         {
             this.level = level;
             Energy = level.startEnergy;
             grid = new Plant[level.lanes, level.cells];
             spent = new bool[level.lanes];
             mowerTime = new float[level.lanes];
-            if (level.schedule) timed=level.schedule.Timeline();
+            if (level.schedule)
+            {
+                LaneOrder = ShuffleLanes(level.lanes, previousLanes);
+                timed = level.schedule.Timeline();
+                for (int i = 0; i < timed.Length; i++) timed[i].lane = LaneOrder[timed[i].lane];
+            }
             else TimeInWave=-level.waves[0].preparation;
             skyTimer=level.firstSky;
         }
@@ -105,6 +126,20 @@ namespace Daybreak
             plants.Add(p);
             Energy -= kind.price;
             return true;
+        }
+
+        public bool Dig(int lane, int row)
+        {
+            if (Outcome != Result.Playing || lane < 0 || lane >= level.lanes ||
+                row < 0 || row >= level.cells || grid[lane, row] == null) return false;
+            RemovePlant(grid[lane, row]);
+            return true;
+        }
+
+        void RemovePlant(Plant plant)
+        {
+            grid[plant.lane, plant.row] = null;
+            plants.Remove(plant);
         }
 
         public void Step(float dt, Vector3 player)
@@ -257,9 +292,7 @@ namespace Daybreak
         {
             target.hp-=damage;
             if(target.type.ability==Botany.Guard) target.recoil=.62f;
-            if(target.hp>0) return;
-            grid[target.lane,target.row]=null;
-            plants.Remove(target);
+            if(target.hp<=0) RemovePlant(target);
         }
 
         void Advance(float dt)

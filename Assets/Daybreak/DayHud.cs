@@ -157,7 +157,7 @@ namespace Daybreak
             plan.gameObject.SetActive(!won||last);
         }
 
-        public void Refresh(string reason,int lane)
+        public void Refresh(string reason,bool canDig)
         {
             var b=game.Round;
             ui.energy.SetText("{0}",b.Energy);
@@ -174,8 +174,8 @@ namespace Daybreak
             }
             label.SetActive(game.NameTime>0);
             if(game.NameTime>0) caption.text=game.hand[game.Selected].title;
-            ui.hint.text=reason==null?"E   Посадить":"×   "+reason;
-            ui.hint.color=reason==null?Color.white:coral;
+            ui.hint.text=canDig?"F   Выкопать":reason==null?"E   Посадить":"×   "+reason;
+            ui.hint.color=canDig?amber:reason==null?Color.white:coral;
             int danger=-1;
             float closest=game.level.Z(2);
             for(int i=0;i<ui.lines.Length;i++)

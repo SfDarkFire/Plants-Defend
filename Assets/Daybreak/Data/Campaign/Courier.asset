@@ -23,6 +23,6 @@ MonoBehaviour:
   health: 55
   armor: 0
   bite: 14
-  speed: 1.74
+  speed: 1.86
   biteDelay: 0.95
   reach: 1.62

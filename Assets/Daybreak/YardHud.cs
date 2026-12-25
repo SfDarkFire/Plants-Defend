@@ -82,9 +82,9 @@ namespace Daybreak
             stats.text = $"Волна  {battle.WaveIndex + 1} / {game.level.waves.Length}      Отбито  {battle.Kills}";
         }
 
-        public void Refresh(string reason, int aimLane)
+        public void Refresh(string reason, int aimLane, bool canDig)
         {
-            if(day) { day.Refresh(reason,aimLane); return; }
+            if(day) { day.Refresh(reason,canDig); return; }
             var b = game.Round;
             energy.SetText("{0}", b.Energy);
             wave.SetText("ВОЛНА   {0} / {1}", b.WaveIndex + 1, game.level.waves.Length);

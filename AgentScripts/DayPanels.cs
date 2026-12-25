@@ -110,16 +110,16 @@ public static class DayPanels
         var guide=Sheet(canvas,"Help",343,570,488,Left);
         d.controls=guide.gameObject;
         Text(guide,"Как играть",0,185,470,36,Mint,true);
-        string[] labels={"WASD","Мышь","1–8","E","Esc"};
-        string[] descriptions={"Двигаться между грядками","Осмотреться и навести прицел","Выбрать растение","Посадить в выбранную клетку","Пауза или возврат"};
-        for(int i=0;i<5;i++)
+        string[] labels={"WASD","Мышь","1–8","E","F","Esc"};
+        string[] descriptions={"Двигаться между грядками","Осмотреться и навести прицел","Выбрать растение","Посадить в выбранную клетку","Выкопать без возврата энергии","Пауза или возврат"};
+        for(int i=0;i<labels.Length;i++)
         {
-            int y=123-i*45;
+            int y=130-i*40;
             var key=Tile(guide,"Key",-191,y,94,34,Pine);
             Text(key.transform,labels[i],0,0,91,17,Amber);
             Text(guide,descriptions[i],62,y,380,18,White,true,false);
         }
-        Text(guide,"Подойдите к солнцу, чтобы собрать энергию.\nФлаги отмечают волны. Косилка спасает линию один раз.",0,-119,502,16,Soft,false,false,54);
+        Text(guide,"Подойдите к солнцу, чтобы собрать энергию.\nФлаги отмечают волны. Косилка спасает линию один раз.",0,-124,502,16,Soft,false,false,54);
         d.closeHelp=Action(guide,"Close","К уровням",0,-192,490,Amber,true);
         guide.gameObject.SetActive(false);
     }

@@ -181,8 +181,8 @@ public static class DayContent
         c.starters=plants.Take(2).ToArray();
         c.enemies=new[]{
             Enemy("Gardener","Садовник","Идёт по прямой",Trait.Gardener,60,0,1.32f,18),
-            Enemy("Rivets","Латник","Сначала теряет броню",Trait.Armour,60,80,1.12f,18),
-            Enemy("Courier","Почтальон","Бежит до попадания",Trait.Courier,55,0,1.74f,14,1.49f),
+            Enemy("Rivets","Латник","Сначала теряет броню",Trait.Armour,60,90,1.12f,18),
+            Enemy("Courier","Почтальон","Бежит до попадания",Trait.Courier,55,0,1.86f,14,1.49f),
             Enemy("Apiarist","Пасечник","Ускоряет соседей",Trait.Apiarist,90,0,1.19f,20,1.34f,4.6f),
             Enemy("Potter","Гончар","Бьёт по двум клеткам",Trait.Potter,135,125,.93f,34,1,0,16)
         };
@@ -201,12 +201,15 @@ public static class DayContent
             var schedule=l.schedule=Config<Wave>("Spawns"+key);
             var events=new List<Arrival>();
             var flags=new List<float>();
+            // Double the opening wait without compressing the rest of the encounter.
+            int extraSetup=int.Parse(scores[i].Split(':')[0]);
             foreach(string item in scores[i].Split(' '))
             {
                 var parts=item.Split(':');
                 int time=int.Parse(parts[0].TrimEnd('*'));
                 // Leave room to cover the outer lanes before the first boosted group.
                 if(i>=6 && time>=38) time+=6;
+                time+=extraSetup;
                 if(parts[0].EndsWith("*")) flags.Add(time);
                 int rank=0;
                 foreach(var formation in parts[1].Split('/'))

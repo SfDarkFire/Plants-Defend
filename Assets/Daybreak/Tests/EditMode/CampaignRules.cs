@@ -36,6 +36,8 @@ namespace Daybreak.Tests
         public void TenOrderedLevelsWithMassAttacksAndPatrols()
         {
             Assert.AreEqual(10,campaign.levels.Distinct().Count());
+            CollectionAssert.AreEqual(new[]{24f,24f,24f,24f,22f,22f,24f,22f,20f,22f},
+                campaign.levels.Select(l=>l.schedule.Timeline()[0].delay));
             int prev=0;
             foreach(var l in campaign.levels)
             {
@@ -58,6 +60,62 @@ namespace Daybreak.Tests
             }
             CollectionAssert.AreEqual(new[]{1,2,4,7,10},campaign.enemies.Select(e=>
                 System.Array.FindIndex(campaign.levels,l=>l.schedule.arrivals.Any(a=>a.type==e))+1));
+        }
+
+        [Test]
+        public void RerollMovesEveryLaneAndLeavesAuthoredFormationsUntouched()
+        {
+            var map=campaign.levels[3];
+            var authored=map.schedule.arrivals.ToArray();
+            var prior=new Battle(map);
+            for(int i=0;i<20;i++)
+            {
+                var next=new Battle(map,prior.LaneOrder);
+                CollectionAssert.AreEquivalent(Enumerable.Range(0,map.lanes),next.LaneOrder);
+                for(int lane=0;lane<map.lanes;lane++)
+                    Assert.AreNotEqual(prior.LaneOrder[lane],next.LaneOrder[lane]);
+                Assert.AreEqual(prior.EndAt,next.EndAt);
+                Assert.AreEqual(prior.Total,next.Total);
+                prior=next;
+            }
+            CollectionAssert.AreEqual(authored,map.schedule.arrivals);
+        }
+
+        [Test]
+        public void DigCostsNothingAndDoesNotRefundOrProduceAfterRemoval()
+        {
+            Assert.False(round.Dig(-1,0));
+            Assert.False(round.Dig(0,level.cells));
+            Assert.False(round.Dig(1,1));
+            Assert.True(round.Sow(level.plants[0],1,1));
+            Steps(710);
+            Assert.True(round.Dig(1,1));
+            Assert.IsNull(round.grid[1,1]);
+            Assert.IsEmpty(round.plants);
+            Assert.False(round.Dig(1,1));
+            Steps(30);
+            Assert.False(round.drops.Any(d=>!d.falling));
+            Assert.AreEqual(60,round.Energy);
+            Assert.True(round.Sow(level.plants[1],1,1));
+            Assert.True(round.Dig(1,1));
+            Assert.AreEqual(0,round.Energy);
+        }
+
+        [Test]
+        public void DigReleasesBitingWalkerOnItsOriginalLane()
+        {
+            Assert.True(round.Sow(level.plants[2],3,1));
+            Assert.True(round.Sow(level.plants[2],2,1));
+            var walker=Add(1,3,level.Z(1)+1);
+            Steps(1);
+            Assert.IsTrue(walker.biting);
+            float start=walker.z;
+            Assert.True(round.Dig(3,1));
+            Steps(8,level.Position(3,1));
+            Assert.False(walker.biting);
+            Assert.AreEqual(3,walker.lane);
+            Assert.Less(walker.z,start);
+            Assert.AreEqual(level.plants[2].health,round.grid[2,1].hp);
         }
 
         [Test]
@@ -117,6 +175,7 @@ namespace Daybreak.Tests
         {
             round.Sow(level.plants[3],2,1);
             var courier=Add(2);
+            Assert.AreEqual(1.86f,courier.type.speed);
             Steps(1);
             Assert.Greater(courier.stride,1);
             Steps(22);
@@ -153,7 +212,8 @@ namespace Daybreak.Tests
             Steps(20);
             Assert.AreEqual(2,round.shots.Count);
             Steps(69);
-            Assert.AreEqual(40,unit.armor);
+            Assert.AreEqual(90,unit.type.armor);
+            Assert.AreEqual(50,unit.armor);
             Assert.AreEqual(0,round.Energy);
         }
 

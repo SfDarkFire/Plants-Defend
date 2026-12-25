@@ -74,6 +74,36 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator RetryChangesFirstCourierAndMatchesLaneWarning()
+        {
+            Time.timeScale=0;
+            for(int i=0;i<3;i++) game.Progress.Complete(i);
+            game.PickLevel(3);
+            game.Begin();
+            int previous=-1;
+            for(int attempt=0;attempt<2;attempt++)
+            {
+                var b=game.Round;
+                Assert.AreEqual(24,b.NextAt);
+                var lane=b.NextLane;
+                for(int tick=0;tick<23*60;tick++) b.Step(1f/60,Vector3.zero);
+                Assert.IsEmpty(b.enemies);
+                for(int tick=0;tick<60*11;tick++) b.Step(1f/60,Vector3.zero);
+                yield return null;
+                Assert.AreEqual(lane,b.enemies.Single().lane);
+                int forecast=b.NextLane;
+                Assert.AreNotEqual(previous,forecast);
+                StringAssert.Contains($"Линия {forecast+1}",game.hud.day.imminent.text);
+                for(int tick=0;tick<60*4;tick++) b.Step(1f/60,Vector3.zero);
+                var courier=b.enemies.Single(e=>e.type.trait==Trait.Courier);
+                Assert.AreEqual(forecast,courier.lane);
+                Assert.AreEqual(1.86f*1.49f,(game.level.spawn-courier.z)/(courier.age),.001f);
+                previous=courier.lane;
+                if(attempt==0) game.Begin();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator NoPlantsLosesWithoutUnlocking()
         {
             game.PickLevel(0);
@@ -108,14 +138,14 @@ namespace Daybreak.Tests
                 var b=game.Round;
                 var l=game.level;
                 Vector3 player=new Vector3(0,1.82f,-.55f);
-                var order=l.schedule.Timeline().Select(a=>a.lane).Distinct().ToArray();
+                var order=l.schedule.Timeline().Select(a=>b.LaneOrder[a.lane]).Distinct().ToArray();
                 var plan=new Queue<(int plant,int lane,int row)>();
                 plan.Enqueue((0,2,0));
-                plan.Enqueue((1,2,1));
+                plan.Enqueue((1,order[0],1));
                 plan.Enqueue((0,3,0));
                 // In the two densest encounters, protect the outer lanes before adding more income.
                 if(id<8) plan.Enqueue((0,1,0));
-                foreach(var lane in order) if(lane!=2) plan.Enqueue((1,lane,1));
+                foreach(var lane in order.Skip(1)) plan.Enqueue((1,lane,1));
                 foreach(var lane in order)
                     plan.Enqueue((id>=8?5:game.hand.Count>3?3:1,lane,2));
                 foreach(var lane in order)

@@ -113,7 +113,8 @@ namespace Daybreak.Tests
                 yield return new WaitForSeconds(.1f);
                 var actor=game.GetComponentInChildren<ActorSkin>();
                 Assert.IsTrue(actor);
-                game.Round.shots.Add(new Pellet{lane=2,z=game.Round.enemies[0].z-.2f,damage=type.health});
+                var target=game.Round.enemies[0];
+                game.Round.shots.Add(new Pellet{lane=target.lane,z=target.z-.2f,damage=type.health});
                 yield return new WaitForSeconds(.15f);
                 Assert.AreEqual(Result.Victory,game.Round.Outcome);
                 Assert.AreEqual(ScreenState.End,game.State);
