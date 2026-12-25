@@ -9,6 +9,7 @@ namespace Daybreak
         public YardLevel[] levels;
         public EnemyType[] enemies;
         public PlantType[] starters;
+        public PlantType[] catalog;
     }
 
     // One bit per completed garden. Plant access is derived from rewards, including replays.

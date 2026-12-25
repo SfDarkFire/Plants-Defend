@@ -191,11 +191,14 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.End,game.State);
                 if(id<9)game.hud.day.next.onClick.Invoke();
             }
-            game.hud.day.plan.onClick.Invoke();
+            Assert.True(game.hud.day.next.gameObject.activeSelf);
+            game.hud.day.next.onClick.Invoke();
+            Assert.AreEqual(10,game.LevelIndex);
+            Assert.True(game.level.night);
             Assert.AreEqual(7,game.hand.Count);
             Assert.IsTrue(game.hud.options[6].interactable);
             game.hud.deploy.onClick.Invoke();
-            Assert.True(game.Round.Sow(game.hand[6],2,1));
+            Assert.True(game.Round.Sow(game.hand.Single(p=>p.ability==Botany.Twins),2,1));
             yield return null;
             Assert.IsTrue(game.transform.Find("DuetActor(Clone)").gameObject.activeSelf);
         }

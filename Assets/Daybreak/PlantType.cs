@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Daybreak
 {
-    public enum Botany { Seed, Light, Guard, Frost, Flare, Thorns, Twins }
+    public enum Botany { Seed, Light, Guard, Frost, Flare, Thorns, Twins, Spore, Ink, Shield, Float }
     [CreateAssetMenu(menuName = "Daybreak/Plant")]
     public sealed class PlantType : ScriptableObject
     {

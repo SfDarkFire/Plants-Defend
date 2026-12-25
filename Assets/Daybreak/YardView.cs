@@ -18,12 +18,14 @@ namespace Daybreak
         readonly Transform root;
         readonly Transform[] mowers;
         public readonly GameObject marker;
+        readonly Material signalPaint;
 
         public YardView(YardLevel level, Transform root)
         {
             this.root = root;
             this.level = level;
             marker = Object.Instantiate(level.marker, root);
+            signalPaint=marker.GetComponentInChildren<Renderer>(true).sharedMaterial;
             mowers = new Transform[level.lanes];
             for (int i = 0; i < level.lanes; ++i)
                 mowers[i] = Object.Instantiate(level.mower, root).transform;
@@ -104,10 +106,18 @@ namespace Daybreak
                 {
                     actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
                     if (skin.plates) skin.plates.enabled = e.armor > 0;
-                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f,e.frost>0 ? 1 : e.haste>1 ? 2 : 0);
-                    skin.animator.speed=e.biting ? 1 : e.type.speed*e.stride/1.32f;
+                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f,e.mark>0 ? 3 :
+                        e.frost>0 ? 1 : e.haste>1 || e.dash>0 ? 2 : 0);
+                    if(e.type.trait==Trait.Lamp) skin.Lamp(!e.extinguished);
+                    bool toll=e.ringTime>0;
+                    if(toll && e.windup<=0)
+                        skin.Signal(signalPaint,1.7f,.28f+(.48f-e.ringTime)*2);
+                    else if(e.mark>0) skin.Signal(signalPaint,2.52f,.14f,true);
+                    else skin.Signal(null);
+                    skin.animator.speed=e.biting || toll ? 1 : e.type.speed*e.stride/(e.dash>0 ? 2.31f : 1.32f);
                     bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
-                    skin.Play(!e.biting ? ActorSkin.Walk : attacking ? ActorSkin.Attack : ActorSkin.Idle);
+                    skin.Play(toll ? ActorSkin.Attack : !e.biting ? (e.dash>0 ? ActorSkin.Dash : ActorSkin.Walk)
+                        : attacking ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
                 }
                 float swing = Mathf.Sin(e.age * 7.5f);
@@ -120,7 +130,7 @@ namespace Daybreak
             }
             foreach (var p in round.plants)
             {
-                var t = Show(p, 0).transform;
+                var t = Show(p, round.OnPad(p) ? .34f : 0).transform;
                 float scale = Mathf.Min(1, .2f + p.age * 4) * p.type.SizeAt(p.age);
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
@@ -129,9 +139,18 @@ namespace Daybreak
                     {
                         skin.Charge(1 - p.timer / 2f);
                     }
-                    bool action=p.type.ability==Botany.Guard ? p.recoil>0 :
+                    skin.Emerge(1,p.silenced>0 ? 4 : p.shield>0 ? 5 : 0);
+                    if(p.silenced>0) skin.Signal(signalPaint,1.58f,.33f+.07f*Mathf.Sin(10*p.silenced));
+                    else skin.Signal(null);
+                    if(p.shield>0)
+                    {
+                        skin.Guard(p.shield,p.type.duration);
+                        continue;
+                    }
+                    skin.animator.speed=1;
+                    bool action=p.type.ability is Botany.Guard or Botany.Float ? p.recoil>0 :
                         p.timer>p.type.interval-skin.AttackDuration;
-                    skin.Play(action ? ActorSkin.Attack : ActorSkin.Idle);
+                    skin.Play(action && p.silenced<=0 ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
                 }
                 float recoil = Mathf.Max(0, p.timer - p.type.interval + .18f);
@@ -141,7 +160,7 @@ namespace Daybreak
             foreach (var shot in round.shots)
             {
                 var kind=shot.source ? shot.source.ability : Botany.Seed;
-                var go=Show(shot,kind==Botany.Twins ? 1.04f : .79f);
+                var go=Show(shot,kind==Botany.Twins ? 1.04f : kind==Botany.Spore ? .61f : .79f);
                 if(!level.schedule) continue;
                 go.transform.position+=Vector3.right*shot.offset;
                 Color pigment=kind switch
@@ -149,6 +168,8 @@ namespace Daybreak
                     Botany.Frost => new Color(.06f,.94f,13),
                     Botany.Flare => new Color(3,.19f,.04f),
                     Botany.Twins => new Color(1.31f,.08f,12),
+                    Botany.Spore => new Color(.025f,3.5f,5.4f),
+                    Botany.Ink => new Color(3.9f,.06f,8),
                     _ => Color.white
                 };
                 pelletColor.SetColor(Pigment,pigment);
@@ -158,6 +179,7 @@ namespace Daybreak
             {
                 float fall = s.falling ? Mathf.Max(0, 1.2f - s.age) * 5 : 0;
                 var t = Show(s, 1.13f + fall + .14f * Mathf.Sin(3 * s.age)).transform;
+                t.localScale=Vector3.one*(s.value<level.pickupValue ? .78f : s.value>level.pickupValue ? 1.2f : 1);
                 t.localRotation = Quaternion.Euler(0, 60 * s.age, 45);
             }
             stale.Clear();
@@ -169,6 +191,8 @@ namespace Daybreak
                 // A dug-up plant leaves its cell immediately, even when replanted next frame.
                 if ((a is Plant { hp: <= 0 } || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
                 {
+                    if(a is Walker dead && dead.type.trait==Trait.Lamp) skin.Lamp(false);
+                    skin.Signal(null);
                     skin.Play(ActorSkin.Death);
                     skin.animator.speed=1;
                     fading.Add((skin, prefab, skin.deathDuration));

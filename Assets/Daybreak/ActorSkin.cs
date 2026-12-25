@@ -10,6 +10,9 @@ namespace Daybreak
         public SkinnedMeshRenderer lantern;
         MaterialPropertyBlock paint;
         SkinnedMeshRenderer[] pieces;
+        SkinnedMeshRenderer glass;
+        Light flame;
+        LineRenderer signal;
         float visibility = 1;
         int tint;
         static readonly int Pigment=Shader.PropertyToID("_BaseColor");
@@ -22,9 +25,13 @@ namespace Daybreak
             visibility = progress;
             pieces ??= GetComponentsInChildren<SkinnedMeshRenderer>(true);
             paint ??= new MaterialPropertyBlock();
+            paint.Clear();
             paint.SetFloat(Arrival, progress);
             paint.SetColor(Pigment,tint==1 ? new Color(.32f,1.52f,2.4f) :
-                tint==2 ? new Color(1.7f,1.24f,.56f) : Color.white);
+                tint==2 ? new Color(1.7f,1.24f,.56f) :
+                tint==3 ? new Color(1.25f,.68f,1.55f) :
+                tint==4 ? new Color(.52f,.42f,.5f) :
+                tint==5 ? new Color(1.5f,1.4f,.55f) : Color.white);
             foreach (var piece in pieces)
             {
                 piece.SetPropertyBlock(progress == 1 && effect==0 ? null : paint);
@@ -33,11 +40,78 @@ namespace Daybreak
             }
         }
         static readonly int Glow = Shader.PropertyToID("_Harvest");
+        static readonly int Wick = Shader.PropertyToID("_Glow");
+
+        public void Lamp(bool burning)
+        {
+            if(!glass)
+            {
+                pieces ??= GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                glass=System.Array.Find(pieces,p=>p.name=="Glass");
+                glass.updateWhenOffscreen=true;
+                flame=new GameObject("Jade flame").AddComponent<Light>();
+                flame.transform.SetParent(transform,false);
+                flame.color=new Color(.12f,1,.91f);
+                flame.range=2.15f;
+                flame.intensity=.59f;
+            }
+            paint ??= new MaterialPropertyBlock();
+            glass.GetPropertyBlock(paint);
+            paint.SetFloat(Wick,burning ? 1 : 0);
+            glass.SetPropertyBlock(paint);
+            flame.enabled=burning && visibility>=.9f;
+        }
+
+        void LateUpdate()
+        {
+            if(flame && flame.enabled) flame.transform.position=glass.bounds.center;
+        }
+
+        // A violet diamond follows marked targets. The bell pulse and the
+        // smaller halo over an interrupted attacker share the same pooled line.
+        public void Signal(Material material,float height=0,float radius=0,bool mark=false)
+        {
+            if(radius<=0)
+            {
+                if(signal) signal.enabled=false;
+                return;
+            }
+            if(!signal)
+            {
+                signal=new GameObject("Status").AddComponent<LineRenderer>();
+                signal.transform.SetParent(transform,false);
+                signal.sharedMaterial=material;
+                signal.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                signal.receiveShadows=false;
+                signal.useWorldSpace=false;
+                signal.loop=true;
+                signal.numCornerVertices=3;
+            }
+            if(signal.positionCount!=(mark ? 4 : 28))
+            {
+                signal.positionCount=mark ? 4 : 28;
+                for(int i=0;i<signal.positionCount;i++)
+                {
+                    float a=2*Mathf.PI*i/signal.positionCount;
+                    signal.SetPosition(i,new Vector3(Mathf.Sin(a),0,Mathf.Cos(a)));
+                }
+            }
+            signal.enabled=true;
+            signal.transform.localPosition=Vector3.up*height;
+            signal.transform.localScale=Vector3.one*radius;
+            signal.transform.localRotation=mark ? Quaternion.Euler(90,0,0) : Quaternion.identity;
+            signal.widthMultiplier=.036f;
+            paint ??= new MaterialPropertyBlock();
+            paint.Clear();
+            paint.SetColor(Pigment,mark ? new Color(1.48f,.29f,2) : new Color(3f,1.1f,.12f));
+            signal.SetPropertyBlock(paint);
+        }
 
         public void Charge(float value)
         {
             if (!lantern) return;
             paint ??= new MaterialPropertyBlock();
+            paint.Clear();
             paint.SetFloat(Glow, Mathf.Clamp01(value));
             lantern.SetPropertyBlock(paint);
         }
@@ -47,6 +121,7 @@ namespace Daybreak
         public static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
         public static readonly int Attack = Animator.StringToHash("Base Layer.Attack");
         public static readonly int Walk = Animator.StringToHash("Base Layer.Walk");
+        public static readonly int Dash = Animator.StringToHash("Base Layer.Dash");
         public static readonly int Death = Animator.StringToHash("Base Layer.Death");
 
         void Awake()
@@ -60,6 +135,8 @@ namespace Daybreak
             current = 0;
             animator.speed = 1;
             if (plates) plates.enabled = true;
+            if(flame) flame.enabled=false;
+            if(signal) signal.enabled=false;
             Emerge(1);
             Charge(0);
         }
@@ -69,6 +146,16 @@ namespace Daybreak
             if (state == current && !restart) return;
             current = state;
             animator.Play(state, 0, 0);
+        }
+
+        public void Guard(float remaining,float duration)
+        {
+            current=Attack;
+            float phase=Mathf.Clamp01((duration-remaining)/AttackDuration);
+            if(remaining<AttackDuration*.28f) phase=1-remaining/AttackDuration;
+            else phase=Mathf.Min(.5f,phase);
+            animator.speed=0;
+            animator.Play(Attack,0,phase);
         }
     }
 }

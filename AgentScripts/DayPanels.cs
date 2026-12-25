@@ -263,6 +263,147 @@ public static class DayPanels
         }
     }
 
+    static void Fit(Transform t,float x,float y,float width,float height)
+    {
+        var box=(RectTransform)t;
+        box.anchoredPosition=new Vector2(x,y);
+        box.sizeDelta=new Vector2(width,height);
+    }
+
+    // Expand the two existing uGUI panels without replacing their controls or the HUD.
+    static void Chapters(YardGame game)
+    {
+        var map=h.title.transform;
+        var panel=h.choices.transform;
+        if(!map.Find("Bloom") || !panel.Find("Divider") || !panel.Find("Foe0") || !h.options[0])
+            throw new System.Exception("Unexpected campaign panels");
+        var lighting=game.GetComponent<YardLighting>() ?? game.gameObject.AddComponent<YardLighting>();
+        lighting.garden=GameObject.Find("GardenBlock").transform;
+        lighting.sun=RenderSettings.sun;
+        Material Paint(string key)=>AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/"+key+".mat");
+        lighting.moonSky=Paint("MoonSky"); lighting.moonGrass=Paint("MoonTurf");
+        lighting.windows=Paint("LitWindows"); lighting.moonTown=Paint("MoonTown");
+        game.lighting=lighting;
+        d.bloom=map.Find("Bloom").GetComponent<Image>();
+        d.shooter=map.Find("Shooter").GetComponent<Image>();
+        var label=map.GetChild(8).GetComponent<TMP_Text>();
+        label.text="Передний двор";
+        label.fontSize=18;
+        Fit(label.transform,-170,45,158,36);
+        Fit(d.cleared.transform,174,45,160,40);
+        d.cleared.fontSize=16;
+        d.cleared.alignment=TextAlignmentOptions.MidlineRight;
+        Fit(d.shooter.transform,106,148,112,112);
+        Button Tab(string id,string title,int x)
+        {
+            var a=Tile(map,id,x,45,87,38,Pine);
+            Text(a.transform,title,0,0,86,17,White);
+            return Click(a);
+        }
+        if(!d.dayTab) d.dayTab=Tab("Day","День",-53);
+        if(!d.nightTab) d.nightTab=Tab("Night","Ночь",40);
+        Fit(d.dayTab.transform,-56,45,82,38);
+        Fit(d.nightTab.transform,34,45,82,38);
+        int start=d.levels.Length;
+        System.Array.Resize(ref d.levels,20);
+        System.Array.Resize(ref d.levelMarks,20);
+        System.Array.Resize(ref d.levelState,20);
+        System.Array.Resize(ref d.levelNumbers,20);
+        for(int i=start;i<20;i++)
+        {
+            var obj=Object.Instantiate(d.levels[i-10],map,false);
+            obj.name="Night"+(i+1);
+            d.levels[i]=obj;
+            d.levelNumbers[i]=obj.transform.GetChild(0).GetComponent<TMP_Text>();
+            d.levelNumbers[i].text=(i+1).ToString();
+            d.levelState[i]=obj.transform.GetChild(1).GetComponent<TMP_Text>();
+            d.levelMarks[i]=obj.transform.GetChild(2).GetComponent<Image>();
+            obj.gameObject.SetActive(false);
+        }
+
+        Fit(panel,0,0,1144,686);
+        Fit(panel.Find("Shadow"),0,-6,1148,689);
+        Fit(panel.Find("Binding"),0,0,1144,686);
+        Fit(panel.Find("Panel"),0,0,1140,682);
+        Fit(d.loadTitle.transform,-284,289,500,49);
+        Fit(d.loadInfo.transform,297,289,484,36);
+        d.collection=panel.GetChild(5).GetComponent<TMP_Text>();
+        Fit(d.collection.transform,-390,235,284,32);
+        Fit(panel.GetChild(6),407,235,270,32);
+        Fit(panel.Find("Divider"),242,0,2,492);
+        if(!d.conditions) d.conditions=Text(panel,"",-10,235,440,17,Amber);
+        start=h.options.Length;
+        int n=game.campaign.catalog.Length;
+        System.Array.Resize(ref h.options,n);
+        System.Array.Resize(ref h.numbers,n);
+        System.Array.Resize(ref d.portraits,n);
+        System.Array.Resize(ref d.rosterText,n);
+        System.Array.Resize(ref d.costs,n);
+        for(int i=0;i<n;i++)
+        {
+            if(i>=start)
+            {
+                var obj=Object.Instantiate(h.options[0],panel,false);
+                obj.name="Plant"+i;
+                var row=obj.transform;
+                h.options[i]=obj;
+                h.numbers[i]=row.GetChild(1).GetComponent<TMP_Text>();
+                d.portraits[i]=row.Find("Portrait").GetComponent<Image>();
+                d.rosterText[i]=row.GetChild(3).GetComponent<TMP_Text>();
+                d.costs[i]=row.GetChild(4).GetComponent<TMP_Text>();
+            }
+            var t=h.options[i].transform;
+            Fit(t,-347+i/6*383,168-i%6*70,371,63);
+            Fit(t.Find("Inside"),16,0,335,59);
+            Fit(h.numbers[i].transform,-169,0,30,30);
+            Fit(d.portraits[i].transform,-121,0,55,55);
+            Fit(d.rosterText[i].transform,24,0,227,53);
+            d.rosterText[i].fontSize=15;
+            Fit(d.costs[i].transform,158,0,47,29);
+            d.costs[i].fontSize=18;
+        }
+        start=d.enemies.Length;
+        System.Array.Resize(ref d.enemies,8);
+        System.Array.Resize(ref d.risks,8);
+        for(int i=0;i<8;i++)
+        {
+            if(i>=start)
+            {
+                var row=Object.Instantiate(panel.Find("Foe0"),panel,false);
+                row.name="Foe"+i;
+                d.enemies[i]=row.Find("Portrait").GetComponent<Image>();
+                d.risks[i]=row.GetChild(1).GetComponent<TMP_Text>();
+            }
+            Fit(d.enemies[i].transform.parent,404,174-54*i,269,53);
+            Fit(d.enemies[i].transform,-109,0,50,50);
+            Fit(d.risks[i].transform,32,1,206,49);
+        }
+        Fit(d.help.transform,-156,-244,760,28);
+        Fit(h.back.transform,-433,-292,199,49);
+        Fit(h.deploy.transform,383,-292,312,49);
+        if(!d.clear) d.clear=Action(panel,"Clear","Сбросить набор",-208,-292,218,Pine);
+        EditorUtility.SetDirty(lighting);
+        EditorUtility.SetDirty(game);
+        EditorUtility.SetDirty(h);
+        EditorUtility.SetDirty(d);
+    }
+
+    public static string Extend()
+    {
+        var scene=SceneManager.GetActiveScene();
+        if(scene.path!="Assets/Scenes/FrontYardDay.unity" || scene.isDirty || EditorApplication.isPlaying)
+            throw new System.Exception("Open the clean campaign scene");
+        var game=Object.FindAnyObjectByType<YardGame>();
+        h=game.hud;
+        d=h.day;
+        corner=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Daybreak/Paint/Corner.png");
+        font=d.help.font;
+        Chapters(game);
+        EditorSceneManager.MarkSceneDirty(scene);
+        if(!EditorSceneManager.SaveScene(scene)) throw new System.Exception("Save failed");
+        return $"{d.levels.Length} levels, {h.options.Length} plants, {d.enemies.Length} enemies";
+    }
+
     public static string Build()
     {
         var scene=SceneManager.GetActiveScene();
@@ -291,6 +432,7 @@ public static class DayPanels
         scaler.screenMatchMode=UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
         Map(c);Loadout(c);BattleHud(c);Overlay(c);Brackets(campaign);
         foreach(var old in previous) if(old)Object.DestroyImmediate(old);
+        if(campaign.levels.Length==20) Chapters(game);
         h.cardLabels=new TMP_Text[0];
         EditorUtility.SetDirty(game);
         EditorUtility.SetDirty(h);

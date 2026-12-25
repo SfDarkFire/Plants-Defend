@@ -14,6 +14,9 @@ namespace Daybreak
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
         public Button next, plan, helpButton, closeHelp;
+        public Button dayTab, nightTab, clear;
+        public Image bloom, shooter;
+        public TMP_Text collection, conditions;
         public GameObject controls, label, tip, alert;
         public RectTransform rack;
         public Sprite lockIcon, checkIcon;
@@ -33,8 +36,11 @@ namespace Daybreak
             for(int i=0;i<ui.options.Length;i++)
             {
                 int index=i;
-                ui.options[i].onClick.AddListener(()=>game.Toggle(game.level.plants[index]));
+                ui.options[i].onClick.AddListener(()=>game.Toggle(game.Roster[index]));
             }
+            dayTab.onClick.AddListener(()=>Map(0));
+            nightTab.onClick.AddListener(()=>Map(1));
+            clear.onClick.AddListener(()=>{ game.hand.Clear(); Options(); });
             ui.deploy.onClick.AddListener(game.Begin);
             ui.back.onClick.AddListener(game.Menu);
             ui.resume.onClick.AddListener(game.Resume);
@@ -53,14 +59,23 @@ namespace Daybreak
             controls.SetActive(open);
         }
 
-        void Map()
+        void Map(int page)
         {
+            bool night=page==1;
+            if(game.lighting) game.lighting.SetNight(night);
+            bloom.sprite=game.Roster[night?7:0].portrait;
+            shooter.sprite=game.Roster[night?8:1].portrait;
+            dayTab.image.color=night ? baseColor : mint;
+            nightTab.image.color=night ? new Color32(138,216,255,255) : baseColor;
+            dayTab.GetComponentInChildren<TMP_Text>().color=night?Color.white:ink;
+            nightTab.GetComponentInChildren<TMP_Text>().color=night?ink:Color.white;
             int won=0;
             for(int i=0;i<levels.Length;i++)
             {
+                levels[i].gameObject.SetActive(i/10==page);
                 bool active=game.Progress.Available(i);
                 bool complete=game.Progress.Cleared(i);
-                if(complete) won++;
+                if(complete && i/10==page) won++;
                 levels[i].interactable=active;
                 levels[i].image.color=complete?mint:active?amber:baseColor;
                 levelNumbers[i].color=active?ink:muted;
@@ -70,20 +85,24 @@ namespace Daybreak
                 levelMarks[i].sprite=complete?checkIcon:lockIcon;
                 levelMarks[i].color=complete?ink:muted;
             }
-            cleared.text=$"Пройдено  {won} / {levels.Length}";
+            cleared.text=night && !game.Progress.Available(10) ? "После уровня 10" : $"Пройдено  {won} / 10";
         }
 
         public void Options()
         {
             var l=game.level;
+            collection.text=$"ВАШИ РАСТЕНИЯ    {game.hand.Count} / 8";
+            conditions.text=l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
+            conditions.color=l.night ? new Color32(138,216,255,255) : amber;
+            clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
             loadInfo.text=$"Энергия {l.startEnergy}  •  Флагов {l.schedule.flags.Length}  •  Врагов {l.schedule.Timeline().Length}";
             for(int i=0;i<ui.options.Length;i++)
             {
-                var plant=l.plants[i];
+                var plant=game.Roster[i];
                 bool available=game.Progress.Has(plant);
                 int number=game.hand.IndexOf(plant);
-                ui.options[i].interactable=available;
+                ui.options[i].interactable=available && (number>=0 || game.hand.Count<8);
                 ui.options[i].image.color=number<0 ? baseColor : mint;
                 ui.numbers[i].color=number<0?muted:ink;
                 ui.numbers[i].text=number>=0?(number+1).ToString():available?"+":"";
@@ -91,7 +110,7 @@ namespace Daybreak
                 portraits[i].color=available?Color.white:muted;
                 costs[i].text=available?plant.price.ToString():"";
                 var unlock=System.Array.FindIndex(game.campaign.levels,v=>v.reward==plant)+1;
-                rosterText[i].text=available?$"<b>{plant.title}</b>     <color=#B2D7CE>{plant.description}</color>":
+                rosterText[i].text=available?$"<b>{plant.title}</b>\n<color=#B2D7CE>{plant.description}</color>":
                     $"<color=#97BDB8>После уровня {unlock}</color>";
             }
             int slot=0;
@@ -103,8 +122,13 @@ namespace Daybreak
             }
             for(int i=0;i<enemies.Length;i++) enemies[i].transform.parent.gameObject.SetActive(i<slot);
             ui.deploy.interactable=game.ValidHand();
-            help.color=ui.deploy.interactable?muted:coral;
-            help.text=ui.deploy.interactable?"Выберите растения по порядку. Повторный клик убирает вид.":"Нужен атакующий вид по стартовой цене.";
+            bool starved=l.night && !game.hand.Exists(p=>p.IsGenerator);
+            help.color=!ui.deploy.interactable ? coral : starved ? amber : muted;
+            help.text=!ui.deploy.interactable ? "Нужен атакующий вид по стартовой цене." :
+                starved ? (game.Progress.Has(game.Roster[7]) ? "Без Златоцвета или Лунника запас энергии не пополнится." :
+                    "Без Златоцвета запас энергии не пополнится.") :
+                game.hand.Count==8 ? "Набор полон. Нажмите на выбранное растение, чтобы заменить его." :
+                "Порядок выбора задаёт клавиши 1–8. Повторный клик убирает вид.";
         }
 
         void PrepareHud()
@@ -137,14 +161,14 @@ namespace Daybreak
             ui.pause.SetActive(state==ScreenState.Pause);
             ui.play.SetActive(state==ScreenState.Playing);
             ui.result.SetActive(state==ScreenState.End);
-            if(state==ScreenState.Title) Map();
+            if(state==ScreenState.Title) Map(game.LevelIndex/10);
             if(state==ScreenState.Loadout) Options();
             if(state==ScreenState.Playing) PrepareHud();
             if(state==ScreenState.Pause) pausedAt.text=$"Уровень {game.LevelIndex+1}     •     {game.level.title}";
             if(state!=ScreenState.End) return;
             var b=game.Round;
             bool won=b.Outcome==Result.Victory;
-            bool last=game.LevelIndex==levels.Length-1;
+            bool last=game.LevelIndex==game.campaign.levels.Length-1;
             ui.heading.text=won?(last?"Двор защищён!":"Победа!"):"Прорыв!";
             ui.heading.color=won?mint:coral;
             ui.outcome.text=won?$"Уровень {game.LevelIndex+1} пройден":$"Потеряна линия {b.LostLane+1}";
@@ -152,7 +176,7 @@ namespace Daybreak
             prize.enabled=game.Earned!=null;
             if(game.Earned) prize.sprite=game.Earned.portrait;
             reward.text=game.Earned?$"Новое растение\n<b>{game.Earned.title}</b>":
-                !won?"Измените набор и попробуйте снова":last?"Все десять уровней пройдены":"Дом в безопасности";
+                !won?"Измените набор и попробуйте снова":last?"Все уровни пройдены":"Дом в безопасности";
             next.gameObject.SetActive(won&&!last);
             plan.gameObject.SetActive(!won||last);
         }

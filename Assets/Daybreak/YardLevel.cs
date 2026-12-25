@@ -16,6 +16,9 @@ namespace Daybreak
         public string title;
         public PlantType reward;
         public float firstSky = 1, lifetime = 10;
+        public bool night;
+        public int[] waterLanes = new int[0];
+        public bool IsWater(int lane) => waterLanes!=null && System.Array.IndexOf(waterLanes,lane)>=0;
         public GameObject mower, shot, sun, marker;
         public float X(int lane) => (lane - (lanes - 1) * .5f) * laneWidth;
         public float Z(int row) => firstRow + row * spacing;

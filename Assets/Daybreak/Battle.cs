@@ -16,6 +16,8 @@ namespace Daybreak
     {
         public int hp, row;
         public float timer, echo, recoil;
+        public int remaining;
+        public float silenced, shield;
         public PlantType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
     }
@@ -24,6 +26,8 @@ namespace Daybreak
     {
         public int hp, armor;
         public float cooldown, hit, frost, haste, slowFactor=1, stride=1;
+        public float mark, multiplier, dash, ringDelay, ringTime, windup;
+        public bool extinguished;
         public bool biting;
         public EnemyType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
@@ -34,6 +38,7 @@ namespace Daybreak
         public int damage;
         public PlantType source;
         public float offset;
+        public float limit;
         public override GameObject Prefab(YardLevel level) => level.shot;
     }
 
@@ -53,6 +58,9 @@ namespace Daybreak
         public readonly List<Pellet> shots = new();
         public readonly List<Spark> drops = new();
         public readonly Plant[,] grid;
+        // A pad occupies the cell until another plant is placed on top.
+        readonly Plant[,] pads;
+        public bool OnPad(Plant p) => pads[p.lane,p.row]!=null && pads[p.lane,p.row]!=p;
         public readonly bool[] spent;
         public readonly float[] mowerTime;
         public int Energy { get; private set; }
@@ -95,6 +103,7 @@ namespace Daybreak
             this.level = level;
             Energy = level.startEnergy;
             grid = new Plant[level.lanes, level.cells];
+            pads = new Plant[level.lanes, level.cells];
             spent = new bool[level.lanes];
             mowerTime = new float[level.lanes];
             if (level.schedule)
@@ -111,7 +120,11 @@ namespace Daybreak
         {
             if (Outcome != Result.Playing || lane < 0 || lane >= level.lanes ||
                 row < 0 || row >= level.cells) return "Наведите на грядку";
-            if (grid[lane, row] != null) return "Клетка занята";
+            bool pad=kind.ability==Botany.Float;
+            bool water=level.IsWater(lane);
+            if(pad && !water) return "Нужна вода";
+            if(!pad && water && pads[lane,row]==null) return "Нужен Плавунок";
+            if(grid[lane,row]!=null && (pad || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
             if (kind.price > Energy) return "Соберите энергию";
             foreach (var e in enemies)
                 if (e.lane == lane && Mathf.Abs(e.z - level.Z(row)) < .7f) return "Путь занят";
@@ -124,6 +137,8 @@ namespace Daybreak
             var p = new Plant { type = kind, hp = kind.health, lane = lane, row = row,
                 z = level.Z(row), timer = kind.IsGenerator ? kind.firstProduction : 0 };
             grid[lane, row] = p;
+            if(kind.ability==Botany.Float) pads[lane,row]=p;
+            else if(OnPad(p)) pads[lane,row].recoil=.7f;
             plants.Add(p);
             Energy -= kind.price;
             return true;
@@ -139,7 +154,8 @@ namespace Daybreak
 
         void RemovePlant(Plant plant)
         {
-            grid[plant.lane, plant.row] = null;
+            if(pads[plant.lane,plant.row]==plant) pads[plant.lane,plant.row]=null;
+            grid[plant.lane,plant.row]=pads[plant.lane,plant.row];
             plants.Remove(plant);
         }
 
@@ -217,10 +233,23 @@ namespace Daybreak
 
         void Damage(Walker e,int amount,PlantType source)
         {
+            e.hit=.12f;
+            if(e.type.trait==Trait.Lamp && !e.extinguished)
+            {
+                e.extinguished=true;
+                return;
+            }
+            if(e.mark>0) amount=Mathf.RoundToInt(amount*e.multiplier);
             int absorbed=Mathf.Min(e.armor,amount);
             e.armor-=absorbed;
             e.hp-=amount-absorbed;
-            e.hit=.12f;
+            if(absorbed>0 && e.armor==0 && e.type.trait==Trait.Sleeper)
+                e.dash=e.type.duration;
+            if(source && source.ability==Botany.Ink)
+            {
+                e.mark=source.duration;
+                e.multiplier=source.factor;
+            }
             if(source && source.ability==Botany.Frost)
             {
                 e.frost=source.duration;
@@ -241,7 +270,8 @@ namespace Daybreak
 
         void Launch(Plant p,float offset)
         {
-            shots.Add(new Pellet{lane=p.lane,z=p.z,damage=p.type.damage,source=p.type,offset=offset});
+            float limit=p.type.ability==Botany.Spore ? Mathf.Min(level.visibleFrom,p.z+p.type.radius) : level.visibleFrom;
+            shots.Add(new Pellet{lane=p.lane,z=p.z,damage=p.type.damage,source=p.type,offset=offset,limit=limit});
         }
 
         void Fire(float dt)
@@ -250,8 +280,17 @@ namespace Daybreak
             {
                 p.age+=dt;
                 p.recoil=Mathf.Max(0,p.recoil-dt);
-                if(p.echo>0 && (p.echo-=dt)<=0) Launch(p,.32f);
-                if(p.type.ability==Botany.Guard || (p.timer-=dt)>0) continue;
+                p.shield=Mathf.Max(0,p.shield-dt);
+                p.silenced=Mathf.Max(0,p.silenced-dt);
+                if(p.silenced>0) continue;
+                if(p.remaining>0 && (p.echo-=dt)<=0)
+                {
+                    Launch(p,p.type.ability==Botany.Twins ? .32f : 0);
+                    p.remaining--;
+                    p.echo=p.remaining>0 ? p.type.secondDelay : 0;
+                }
+                p.timer=Mathf.Max(0,p.timer-dt);
+                if(p.timer>0 || p.type.ability is Botany.Guard or Botany.Shield or Botany.Float) continue;
                 if(p.type.IsGenerator)
                     drops.Add(new Spark {lane=p.lane,z=p.z+.45f,value=p.type.YieldAt(p.age,level.pickupValue)});
                 else
@@ -263,9 +302,12 @@ namespace Daybreak
                         if(first.z-p.z>p.type.radius) continue;
                         Burst(p.lane,p.z,p.type.radius,p.type);
                     }
-                    else if(p.type.ability==Botany.Twins)
+                    else if(p.type.ability is Botany.Twins or Botany.Spore)
                     {
-                        Launch(p,-.32f);
+                        bool spores=p.type.ability==Botany.Spore;
+                        if(spores && first.z-p.z>p.type.radius) continue;
+                        Launch(p,spores ? 0 : -.32f);
+                        p.remaining=spores ? 2 : 1;
                         p.echo=p.type.secondDelay;
                     }
                     else Launch(p,0);
@@ -278,22 +320,47 @@ namespace Daybreak
                 s.age+=dt;
                 Walker e=First(s.lane,s.z-.35f);
                 s.z+=dt*level.shotSpeed;
-                if(e!=null && s.z>=e.z-.35f)
+                float limit=s.limit>0 ? s.limit : level.visibleFrom;
+                if(e!=null && e.z<=limit && s.z>=e.z-.35f)
                 {
                     if(s.source && s.source.ability==Botany.Flare)
                         Burst(s.lane,e.z,s.source.radius,s.source);
                     else Damage(e,s.damage,s.source);
                 }
-                else if(s.z<=level.visibleFrom) continue;
+                else if(s.z<=limit) continue;
                 shots.RemoveAt(i);
             }
         }
 
         void Bite(Plant target,int damage)
         {
+            if(target.type.ability==Botany.Shield)
+            {
+                if(target.shield>0) return;
+                if(target.timer<=0)
+                {
+                    target.shield=target.type.duration;
+                    target.timer=target.type.interval;
+                    return;
+                }
+            }
             target.hp-=damage;
             if(target.type.ability==Botany.Guard) target.recoil=.62f;
             if(target.hp<=0) RemovePlant(target);
+        }
+
+        // The clapper hits halfway through the attack clip. Resolve the closest
+        // surviving attacker at contact so digging during the wind-up is safe.
+        void Ring(Walker bell)
+        {
+            Plant nearest=null;
+            foreach(var p in plants)
+                if(p.lane==bell.lane && p.type.damage>0 && p.z<=bell.z &&
+                    bell.z-p.z<=bell.type.radius && (nearest==null || p.z>nearest.z)) nearest=p;
+            if(nearest==null) return;
+            nearest.silenced=Mathf.Max(nearest.silenced,bell.type.duration);
+            nearest.remaining=0;
+            nearest.echo=0;
         }
 
         void Advance(float dt)
@@ -311,15 +378,32 @@ namespace Daybreak
             {
                 e.age+=dt;
                 e.hit=Mathf.Max(0,e.hit-dt);
+                e.mark=Mathf.Max(0,e.mark-dt);
+                e.dash=Mathf.Max(0,e.dash-dt);
+                if(e.type.trait==Trait.Bell)
+                {
+                    e.ringTime=Mathf.Max(0,e.ringTime-dt);
+                    e.ringDelay-=dt;
+                    if(e.windup>0 && (e.windup-=dt)<=0) Ring(e);
+                    if(e.ringDelay<=0 && e.z<=level.visibleFrom && plants.Exists(p=>p.lane==e.lane &&
+                        p.z<=e.z && e.z-p.z<=e.type.radius))
+                    {
+                        e.ringTime=.94f;
+                        e.windup=.46f;
+                        e.ringDelay=e.type.ringInterval;
+                    }
+                }
                 e.frost=Mathf.Max(0,e.frost-dt);
                 e.cooldown-=dt;
                 e.stride=e.haste*(e.frost>0 ? e.slowFactor : 1);
                 if(e.type.trait==Trait.Courier && e.hp==e.type.health) e.stride*=e.type.boost;
+                if(e.dash>0) e.stride*=e.type.boost;
                 Plant target=null;
                 foreach(var p in plants)
-                    if(p.lane==e.lane && e.z>=p.z && e.z-p.z<=e.type.reach &&
+                    if(p.lane==e.lane && grid[p.lane,p.row]==p && e.z>=p.z && e.z-p.z<=e.type.reach &&
                        (target==null || p.z>target.z)) target=p;
                 e.biting=target!=null;
+                if(e.ringTime>0) continue;
                 if(!e.biting) e.z-=dt*e.type.speed*e.stride;
                 else if(e.cooldown<=0)
                 {

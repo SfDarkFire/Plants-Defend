@@ -12,6 +12,7 @@ using Object=UnityEngine.Object;
 public static class DayContent
 {
     const string Data="Assets/Daybreak/Data/Campaign/";
+    static string folder=Data;
     const string Icons="Assets/Art/Portraits/";
     const string Art="Assets/Art/";
     static T Asset<T>(string path) where T:Object
@@ -22,7 +23,7 @@ public static class DayContent
     }
     static T Config<T>(string id) where T:ScriptableObject
     {
-        var path=Data+id+".asset";
+        var path=folder+id+".asset";
         var value=AssetDatabase.LoadAssetAtPath<T>(path);
         if(!value)
         {
@@ -60,7 +61,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits()
+    static void Portraits(bool night=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -95,6 +96,19 @@ public static class DayContent
                 tex.Apply();
                 Object.DestroyImmediate(actor);
                 Write(tex,id);
+            }
+            if(night)
+            {
+                Draw("Mooncap",.78f,.828f,172);
+                Draw("Spore",.723f,.744f,162);
+                Draw("Inkcap",.751f,.781f,169);
+                Draw("Shieldcap",.693f,.77f,167);
+                Draw("Floatbud",.313f,.79f,166);
+                Draw("Lamplighter",1.635f,.729f,198);
+                Draw("Sleepwalker",1.598f,.776f,195);
+                Draw("Bellringer",1.578f,.832f,206);
+                cam.targetTexture=null;
+                return;
             }
             Draw("Halo",1.17f,.8f,164);
             Draw("Pod",.83f,.79f,145);
@@ -168,6 +182,7 @@ public static class DayContent
         if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Campaign"))
             AssetDatabase.CreateFolder("Assets/Daybreak/Data","Campaign");
         var c=Config<GardenCampaign>("FrontYard");
+        var nightsInstalled=c.levels!=null && c.levels.Length==20;
         c.saveKey="Daybreak.FrontYard.1";
         var plants=new[]{
             Plant("Halo","Златоцвет","Даёт 20 энергии каждые 18 с",Botany.Light,40,65,0,18),
@@ -226,9 +241,96 @@ public static class DayContent
             }
             schedule.arrivals=events.ToArray();schedule.flags=flags.ToArray();
         }
+        if(nightsInstalled) return NightData();
         AssetDatabase.SaveAssets();
         return string.Join(", ",c.levels.Select(l=>l.title+" "+l.schedule.arrivals.Length));
     }
+    // Each column is a formation lane. The five lanes are remapped independently
+    // of the asset on each attempt. L lamp, S sleeper, B bell.
+    static readonly string[] nights={
+        "26:..D.. 42:.D... 56:...D. 70*:.DRD./..D.. 84:D.... 97:....D 111*:DDDDD/.C.D. 128:..R.. 144*:RCDDR/D.D.D",
+        "26:..D.. 41:...D. 55:.D... 69*:.RCD./.D.D. 86:....D 99:D.... 113*:DRDRD/.DCD. 128:....C 140:.R... 153*:RDRCR/CD.DD",
+        "25:..D.. 39:.D... 53:...C. 68*:.DRR./.DCD. 83:D.... 96:....D 111*:DRARD/DCD.D 125:.C... 137:..R.. 149:....C 164*:RDACR/DRDRD/.C.D.",
+        "26:..L.. 40:...D. 54:.D... 68*:.RLD./.D.C. 81:....C 94:D.... 108*:LRDCL/DR.DD 121:..R.. 134:.L... 149*:DCLRD/RDDLD 161:....C 175*:RLRDL/DCCDD",
+        "25:..D.. 39:.L... 53:...C. 67*:.LDR./.RCD. 81:D.... 93:....L 107*:RLDRL/DACDD 119:..C.. 131:.R... 145*:DALRD/RC.DL/..C.. 158:....A 171*:LRARL/DDCCD/.L.R.",
+        "25:..D.. 38:...C. 51:.L... 65*:.RLR./.CDC. 79:D.... 92:....L 105*:LDRCL/RADDD/.D.C. 117:.L... 130:..P.. 144*:RLDPR/DCRDD/..L.. 158:A.... 172:....C 186*:LRAPL/RDRDR/D.C.D",
+        "24:..D.. 38:.S... 51:...D. 65*:.LSD./.DCR. 77:....C 90:S.... 103*:SRDCL/DRLDS/.D.D. 116:..R.. 129:.S... 142*:LSDRS/RDALD/.DCD. 155:....L 167:A.... 180*:LSRSL/DRLRD/CCDCC",
+        "24:..L.. 37:...D. 49:.C... 64*:.SLR./.DRS. 77:....S 89:D.... 103*:DLSRA/SRDLD/D.C.C 115:.R... 127:..P.. 141*:SPARS/RDCLD/C.D.C 153:L.... 166:....S 179*:ALSLP/RDSDR/DDADD/.C.C.",
+        "24:..D.. 37:.L... 49:...S. 63*:.RSL./.LDC./..D.. 76:C.... 88:....S 104*:LRASR/DLSRD/.D.D. 118:..P.. 131:.A... 145*:SPRPL/RALAS/DS.DD 158:....C 170:S.... 182:...L. 196*:PSLSP/RARAR/SLDLS/CC.CC",
+        "26:..B.. 39:...L. 52:.S... 66*:.LBR./.DSC./.D.D. 79:D.... 91:....S 106*:RBSBL/DRALD/.C.C. 120:..P.. 133:....B 147*:SPLPR/BLADD/RDSRD/.C.C. 161:....S 174:A.... 185:..B.. 201*:BLPLB/RSASR/SLBLS/DRDRD/.C.C."
+    };
+    public static string NightData()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) throw new Exception("Clean editor required");
+        Portraits(true);
+        var c=Config<GardenCampaign>("FrontYard");
+        var day=c.levels.Take(10).ToArray();
+        var kit=day[0];
+        folder="Assets/Daybreak/Data/Night/";
+        try
+        {
+            var moon=Plant("Mooncap","Лунник","10 энергии, через 50 с даёт 30",Botany.Light,40,65,0,18);
+            moon.matureAfter=50;
+            var spore=Plant("Spore","Споромёт","Три споры в пределах 8 м",Botany.Spore,50,80,16,2.1f,8);
+            spore.secondDelay=.15f;
+            var ink=Plant("Inkcap","Чернильник","Метка на 5 с, урон +50%",Botany.Ink,70,80,12,2.75f,0,5,1.5f);
+            var shield=Plant("Shieldcap","Щитовик","Щит на 3 с каждые 9 с",Botany.Shield,60,345,0,9,0,3);
+            var pad=Plant("Floatbud","Плавунок","Опора для посадки на воде",Botany.Float,20,110,0,1);
+            var rewards=new[]{moon,spore,ink,shield,pad};
+            c.catalog=kit.plants.Concat(rewards).ToArray();
+            var lamp=Enemy("Lamplighter","Фонарщик","Гасит первый удар",Trait.Lamp,95,0,1.34f,19);
+            var sleeper=Enemy("Sleepwalker","Лунатик","Рывок без подушки",Trait.Sleeper,90,60,1.12f,22,2.65f);
+            sleeper.duration=2.2f;
+            var bell=Enemy("Bellringer","Звонарь","Прерывает атаку",Trait.Bell,245,0,.98f,26,1,7.5f);
+            bell.duration=2.1f;
+            bell.ringInterval=6;
+            c.enemies=c.enemies.Take(5).Concat(new[]{lamp,sleeper,bell}).ToArray();
+            var titles=new[]{"Первые сумерки","Лунная роса","Бархатная тропа","Огонёк за оградой","Цепочка огней",
+                "Тени на траве","Сонный гость","Тихий час","До рассвета","Последний звон"};
+            var levels=new List<YardLevel>(day);
+            for(int i=0;i<10;i++)
+            {
+                var l=Config<YardLevel>("Night"+(11+i));
+                levels.Add(l);
+                l.night=true;
+                l.title=titles[i];
+                l.mower=kit.mower;l.shot=kit.shot;l.marker=kit.marker;l.sun=kit.sun;
+                l.skyPeriod=0;l.firstSky=0;l.lifetime=10;
+                l.startEnergy=i<2 ? 180 : i<6 ? 200 : i<8 ? 220 : i==8 ? 240 : 260;
+                l.reward=i%2==1 ? rewards[i/2] : null;
+                // Keep both generators and a long-range starter in the suggested hand.
+                l.plants=new[]{0,1,7,8,9,10,6,3,2,4,5}.Select(j=>c.catalog[j]).ToArray();
+                var table=l.schedule=Config<Wave>("Spawns"+(11+i));
+                var list=new List<Arrival>();
+                var flags=new List<float>();
+                foreach(string entry in nights[i].Split(' '))
+                {
+                    var pair=entry.Split(':');
+                    int at=int.Parse(pair[0].TrimEnd('*'));
+                    if(pair[0].EndsWith("*")) flags.Add(at);
+                    int rank=0;
+                    foreach(string line in pair[1].Split('/'))
+                    {
+                        if(line.Length!=5)throw new Exception(entry);
+                        for(int lane=0;lane<5;lane++)
+                        {
+                            if(line[lane]=='.') continue;
+                            var foe=c.enemies["DRCAPLSB".IndexOf(line[lane])];
+                            list.Add(new Arrival{delay=at+2.85f*rank,lane=lane,type=foe,count=1});
+                        }
+                        rank++;
+                    }
+                }
+                table.flags=flags.ToArray();
+                table.arrivals=list.ToArray();
+            }
+            c.levels=levels.ToArray();
+            AssetDatabase.SaveAssets();
+            return string.Join(", ",c.levels.Skip(10).Select(l=>l.title+" "+l.schedule.arrivals.Length));
+        }
+        finally { folder=Data; }
+    }
+
     public static string Bake()
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) throw new Exception("Clean editor required");

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
+  m_Name: Lamplighter
+  m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
+  prefab: {fileID: 3207558841106215904, guid: 6a9355045b4b0954bada35df18eeee23, type: 3}
+  trait: 5
+  title: "\u0424\u043E\u043D\u0430\u0440\u0449\u0438\u043A"
+  description: "\u0413\u0430\u0441\u0438\u0442 \u043F\u0435\u0440\u0432\u044B\u0439 \u0443\u0434\u0430\u0440"
+  portrait: {fileID: 21300000, guid: a832d09ad9f705840b65987d0173e15e, type: 3}
+  boost: 1
+  radius: 0
+  duration: 0
+  ringInterval: 0
+  splash: 0
+  health: 95
+  armor: 0
+  bite: 19
+  speed: 1.34
+  biteDelay: 0.95
+  reach: 1.62

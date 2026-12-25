@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92a9b5c7b66c9b048b93afc6c64a034a, type: 3}
+  m_Name: Night16
+  m_EditorClassIdentifier: Daybreak::Daybreak.YardLevel
+  lanes: 5
+  cells: 8
+  laneWidth: 2.8
+  spacing: 2.45
+  firstRow: 2.6
+  spawn: 34
+  visibleFrom: 30
+  mowerAt: 1
+  home: -0.8
+  startEnergy: 200
+  pickupValue: 20
+  skyPeriod: 0
+  pickupRange: 1.75
+  shotSpeed: 16
+  plants:
+  - {fileID: 11400000, guid: 6a3fa10bacc3531408efa7b76840cfa4, type: 2}
+  - {fileID: 11400000, guid: 6e3a50ce6f7771144b69bedf5883e383, type: 2}
+  - {fileID: 11400000, guid: 5582987e5b0edf048828ee9f39d1c92c, type: 2}
+  - {fileID: 11400000, guid: ef360645f8c50e64a944c3c05da6e71a, type: 2}
+  - {fileID: 11400000, guid: d4757b1d105dd20448c79eba67f76ef1, type: 2}
+  - {fileID: 11400000, guid: 5596110efe44ed9488a33c221714d7bd, type: 2}
+  - {fileID: 11400000, guid: fd7318539957c8944b50da5a06cf07f6, type: 2}
+  - {fileID: 11400000, guid: 7f2f086f076981a4ca5776e6470e6719, type: 2}
+  - {fileID: 11400000, guid: e946831e163fb9d4183172e23a188aae, type: 2}
+  - {fileID: 11400000, guid: 59b419f63b7033e4bb91a32714139951, type: 2}
+  - {fileID: 11400000, guid: f72bf72b0b6fccc4296225ac99bb6b8a, type: 2}
+  waves: []
+  schedule: {fileID: 11400000, guid: ad535de21902f6440b3787ef61fa4473, type: 2}
+  title: "\u0422\u0435\u043D\u0438 \u043D\u0430 \u0442\u0440\u0430\u0432\u0435"
+  reward: {fileID: 11400000, guid: d4757b1d105dd20448c79eba67f76ef1, type: 2}
+  firstSky: 0
+  lifetime: 10
+  night: 1
+  waterLanes: 
+  mower: {fileID: 1356951595549685294, guid: 8e259ab32c705874ca7628bba83213f7, type: 3}
+  shot: {fileID: 141394102056093244, guid: 87f25f9aaecdc1c44acf50965c559c0e, type: 3}
+  sun: {fileID: 4019170979635276423, guid: 2eaa4647c06ef384ab8edbc391ed1488, type: 3}
+  marker: {fileID: 1045632885810445835, guid: 1d2f96423bc66fc4fb3cec39d97fcbb2, type: 3}

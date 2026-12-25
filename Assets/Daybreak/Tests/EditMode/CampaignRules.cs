@@ -35,11 +35,11 @@ namespace Daybreak.Tests
         [Test]
         public void TenOrderedLevelsWithMassAttacksAndPatrols()
         {
-            Assert.AreEqual(10,campaign.levels.Distinct().Count());
+            Assert.AreEqual(20,campaign.levels.Distinct().Count());
             CollectionAssert.AreEqual(new[]{24f,24f,24f,24f,22f,22f,24f,22f,20f,22f},
-                campaign.levels.Select(l=>l.schedule.Timeline()[0].delay));
+                campaign.levels.Take(10).Select(l=>l.schedule.Timeline()[0].delay));
             int prev=0;
-            foreach(var l in campaign.levels)
+            foreach(var l in campaign.levels.Take(10))
             {
                 var t=l.schedule.Timeline();
                 Assert.Greater(t.Length,prev);
@@ -58,7 +58,7 @@ namespace Daybreak.Tests
                 Assert.AreEqual(18,l.plants[0].interval);
                 Assert.AreEqual(12,l.plants[0].firstProduction);
             }
-            CollectionAssert.AreEqual(new[]{1,2,4,7,10},campaign.enemies.Select(e=>
+            CollectionAssert.AreEqual(new[]{1,2,4,7,10,14,17,20},campaign.enemies.Select(e=>
                 System.Array.FindIndex(campaign.levels,l=>l.schedule.arrivals.Any(a=>a.type==e))+1));
         }
 
@@ -249,7 +249,7 @@ namespace Daybreak.Tests
             {
                 var p=new GardenProgress(campaign,key);
                 Assert.False(p.Complete(2));
-                for(int i=0;i<10;i++)
+                for(int i=0;i<campaign.levels.Length;i++)
                 {
                     var reward=campaign.levels[i].reward;
                     Assert.AreEqual(i%2==1,reward!=null);
@@ -260,7 +260,7 @@ namespace Daybreak.Tests
                     Assert.False(p.Complete(i));
                     if(reward)Assert.True(p.Has(reward));
                 }
-                Assert.IsTrue(level.plants.All(p.Has));
+                Assert.IsTrue(campaign.catalog.All(p.Has));
             }
             finally { PlayerPrefs.DeleteKey(key);PlayerPrefs.Save(); }
         }

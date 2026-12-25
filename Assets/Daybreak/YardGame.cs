@@ -10,6 +10,8 @@ namespace Daybreak
     {
         public YardLevel level;
         public GardenCampaign campaign;
+        public YardLighting lighting;
+        public PlantType[] Roster => campaign && campaign.catalog is {Length:>0} ? campaign.catalog : level.plants;
         public GardenProgress Progress { get; private set; }
         public int LevelIndex { get; private set; }
         public PlantType Earned { get; private set; }
@@ -58,7 +60,10 @@ namespace Daybreak
         {
             LevelIndex=index;
             level=campaign.levels[index];
+            if(lighting) lighting.SetNight(level.night);
             hand.Clear();
+            // The suggested hand may vary by chapter. The player can always
+            // replace it from the campaign-wide collection.
             foreach(var kind in level.plants)
                 if(Progress.Has(kind) && hand.Count<8) hand.Add(kind);
         }
@@ -76,7 +81,7 @@ namespace Daybreak
 
         public void Toggle(PlantType kind)
         {
-            if(campaign && !Progress.Has(kind)) return;
+            if(campaign && (!Progress.Has(kind) || System.Array.IndexOf(Roster,kind)<0)) return;
             if (!hand.Remove(kind) && hand.Count < 8) hand.Add(kind);
             hud.Options();
         }
@@ -84,10 +89,11 @@ namespace Daybreak
         public bool ValidHand()
         {
             if(!campaign) return hand.Count>0;
+            if(hand.Count>8) return false;
             bool damage=false;
             foreach(var p in hand)
             {
-                if(!Progress.Has(p) || System.Array.IndexOf(level.plants,p)<0) return false;
+                if(!Progress.Has(p) || System.Array.IndexOf(Roster,p)<0) return false;
                 if(p.damage>0 && p.price<=level.startEnergy) damage=true;
             }
             return damage;
@@ -201,8 +207,8 @@ namespace Daybreak
                 aimLane = lane;
                 if (dig) Round.Dig(lane, row);
                 else if (sow) Round.Sow(kind, lane, row);
-                canDig = campaign && Round.grid[lane, row] != null;
                 reason = Round.Blocked(kind, lane, row);
+                canDig = campaign && Round.grid[lane,row] != null && reason!=null;
                 view.marker.transform.position = level.Position(lane, row);
                 view.marker.SetActive(true);
                 foreach (var edge in edges) edge.sharedMaterial = reason == null ? hud.free : hud.blocked;
