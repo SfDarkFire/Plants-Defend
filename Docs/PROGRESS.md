@@ -1,10 +1,16 @@
 # Ростки рассвета
 
+## Этап 2. Передний двор ночью
+
+**Концепты на утверждении.** [Пять иллюстраций, палитра и предлагаемые роли](Concepts/Stage-2/README.md) для уровней 11–20. Дневная геометрия сохраняется. На листах показаны пять новых растений и три зомби спереди и в профиль. [Тексты запросов ImageGen](Concepts/Stage-2/Prompts.md) сохранены вместе с изображениями.
+
+Проверены сами изображения и ссылки. В этом шаге файлы игры не менялись, моделирование и тесты Unity не проводились. После утверждения концептов предлагается сначала показать Споромёт и Фонарщика вместе в Unity.
+
 ## Этап 1. Передний двор днём
 
-**Готов к приёмке.** Открыть [FrontYardDay.unity](../Assets/Scenes/FrontYardDay.unity) в Unity 6000.7.1f1, нажать Play и выбрать уровень. Сцена стоит первой в [списке сборки](../ProjectSettings/EditorBuildSettings.asset). Для запуска достаточно сохранённой сцены и [данных кампании](../Assets/Daybreak/Data/Campaign/). Daybreak, PairReview и SampleScene не менялись при подключении кампании.
+**Утверждён и опубликован.** Открыть [FrontYardDay.unity](../Assets/Scenes/FrontYardDay.unity) в Unity 6000.7.1f1, нажать Play и выбрать уровень. Сцена стоит первой в [списке сборки](../ProjectSettings/EditorBuildSettings.asset). Для запуска достаточно сохранённой сцены и [данных кампании](../Assets/Daybreak/Data/Campaign/). Daybreak, PairReview и SampleScene не менялись при подключении кампании.
 
-В [Plants-Defend](https://github.com/SfDarkFire/Plants-Defend/commit/a849b589c16bd611453bf5735fb9fed49f8e372b) опубликованы модели, двор и исправление ориентации Златоцвета. На [кадре со стороны кладбища](Screenshots/Stage-1/27-Orientation.png) оба растения смотрят в камеру, за ними виден дом. Следующая часть этапа с игровыми правилами и десятью уровнями сохранена локально.
+В [Plants-Defend](https://github.com/SfDarkFire/Plants-Defend/commit/a849b589c16bd611453bf5735fb9fed49f8e372b) опубликованы модели, двор и исправление ориентации Златоцвета. На [кадре со стороны кладбища](Screenshots/Stage-1/27-Orientation.png) оба растения смотрят в камеру, за ними виден дом. Ветка main включает кампанию `7993cdf` и [утверждённые правки 4e26d0a](https://github.com/SfDarkFire/Plants-Defend/commit/4e26d0ae99825836f174738892a490e6406ec553).
 
 ### Правки перед приёмкой
 
