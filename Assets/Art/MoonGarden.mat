@@ -28,6 +28,7 @@ Material:
     - _Actor: 1
     - _Arrival: 1
     - _Glow: -1
+    - _Harvest: 0
     - _Turf: 0
     - _Windows: 0
     m_Colors:

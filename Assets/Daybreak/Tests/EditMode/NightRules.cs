@@ -9,6 +9,12 @@ namespace Daybreak.Tests
     {
         [TestCase("Spore", 3)]
         [TestCase("Lamplighter", 4)]
+        [TestCase("Mooncap", 3)]
+        [TestCase("Inkcap", 3)]
+        [TestCase("Shieldcap", 3)]
+        [TestCase("Floatbud", 3)]
+        [TestCase("Sleepwalker", 5)]
+        [TestCase("Bellringer", 4)]
         public void NightRigHasPaintBonesAndCompleteClips(string id,int count)
         {
             var actor=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+id+"Actor.prefab").GetComponent<ActorSkin>();
@@ -19,6 +25,15 @@ namespace Daybreak.Tests
             Assert.False(actor.animator.applyRootMotion);
             var pieces=actor.GetComponentsInChildren<SkinnedMeshRenderer>();
             Assert.AreEqual(id=="Lamplighter",pieces.Any(p=>p.name=="Glass"));
+            Assert.AreEqual(id=="Sleepwalker",actor.plates!=null);
+            Assert.AreEqual(id=="Mooncap",actor.lantern!=null);
+            if(id=="Mooncap")
+            {
+                var plant=AssetDatabase.LoadAssetAtPath<PlantType>("Assets/Daybreak/Data/Night/Mooncap.asset");
+                Assert.AreSame(actor.gameObject,plant.prefab);
+                Assert.AreEqual("Dew",actor.lantern.name);
+                Assert.True(material.HasProperty("_Harvest"));
+            }
             int tris=0;
             foreach(var p in pieces)
             {
@@ -34,8 +49,9 @@ namespace Daybreak.Tests
             var clips=actor.animator.runtimeAnimatorController.animationClips;
             Assert.AreEqual(count,clips.Length);
             CollectionAssert.AreEquivalent(count==3 ? new[]{"Idle","Attack","Death"} :
+                count==5 ? new[]{"Idle","Walk","Attack","Death","Dash"} :
                 new[]{"Idle","Walk","Attack","Death"},clips.Select(c=>c.name));
-            Assert.True(clips.All(c=>c.isLooping==(c.name=="Idle"||c.name=="Walk")));
+            Assert.True(clips.All(c=>c.isLooping==(c.name=="Idle"||c.name=="Walk"||c.name=="Dash")));
         }
 
         [TestCase(false)]

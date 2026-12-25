@@ -22,7 +22,7 @@ MonoBehaviour:
   factor: 1
   secondDelay: 0.28
   matureAfter: 50
-  prefab: {fileID: 0}
+  prefab: {fileID: 5462233800891900149, guid: 98d02df4dabd33a449e992de27d2b63a, type: 3}
   price: 40
   health: 65
   damage: 0

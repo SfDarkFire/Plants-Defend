@@ -66,6 +66,135 @@ namespace Daybreak.Tests
             finally { Object.Destroy(mesh); }
         }
 
+        static T Load<T>(string path) where T : Object =>
+            UnityEditor.AssetDatabase.LoadAssetAtPath<T>("Assets/"+path);
+
+        [UnityTest]
+        public IEnumerator NightCastClipsStayGrounded()
+        {
+            var mesh=new Mesh();
+            try
+            {
+                foreach(string id in new[]{"Mooncap","Inkcap","Shieldcap","Floatbud","Sleepwalker","Bellringer"})
+                {
+                    var prefab=Load<GameObject>("Art/"+id+"Actor.prefab");
+                    var skin=Object.Instantiate(prefab,new Vector3(0,0,15),Quaternion.identity).GetComponent<ActorSkin>();
+                    var animator=skin.animator;
+                    animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+                    var body=skin.GetComponentsInChildren<SkinnedMeshRenderer>()
+                        .Single(r=>r!=skin.plates && r!=skin.lantern);
+                    yield return null;
+                    animator.speed=0;
+                    foreach(var clip in animator.runtimeAnimatorController.animationClips)
+                    {
+                        string label=id+" "+clip.name;
+                        Vector3[] start=null;
+                        float displacement=0;
+                        foreach(var time in new[]{0f,.23f,.48f,.78f,.98f})
+                        {
+                            animator.Play("Base Layer."+clip.name,0,time);
+                            animator.Update(0);
+                            body.BakeMesh(mesh);
+                            var vertices=mesh.vertices;
+                            start??=vertices;
+                            float min=float.PositiveInfinity,max=float.NegativeInfinity;
+                            for(int i=0;i<vertices.Length;i++)
+                            {
+                                float y=body.transform.TransformPoint(vertices[i]).y;
+                                min=Mathf.Min(y,min);
+                                max=Mathf.Max(y,max);
+                                displacement=Mathf.Max(displacement,(vertices[i]-start[i]).sqrMagnitude);
+                            }
+                            Assert.That(min,Is.InRange(-.03f,.03f),label+" at "+time);
+                            if(clip.name=="Idle")
+                            {
+                                var range=id=="Floatbud" ? Is.InRange(.53f,.82f) :
+                                    skin.animator.HasState(0,ActorSkin.Walk) ? Is.InRange(2.1f,2.55f) : Is.InRange(1.16f,1.76f);
+                                Assert.That(max,range,label);
+                            }
+                            Assert.AreEqual(Vector3.zero,animator.transform.localPosition,label);
+                        }
+                        Assert.Greater(displacement,.000025f,label);
+                    }
+                    Object.Destroy(skin.gameObject);
+                    yield return null;
+                }
+            }
+            finally { Object.Destroy(mesh); }
+        }
+
+        [UnityTest]
+        public IEnumerator WakingAndReusingSleepwalker()
+        {
+            var prefab=Load<GameObject>("Art/SleepwalkerActor.prefab");
+            var skin=Object.Instantiate(prefab,new Vector3(0,0,15),Quaternion.identity).GetComponent<ActorSkin>();
+            skin.Play(ActorSkin.Walk);
+            yield return null;
+            Assert.True(skin.plates.enabled);
+            skin.plates.enabled=false;
+            int dash=Animator.StringToHash("Base Layer.Dash");
+            skin.Play(dash);
+            yield return null;
+            yield return null;
+            var state=skin.animator.GetCurrentAnimatorStateInfo(0);
+            Assert.AreEqual(dash,state.fullPathHash);
+            Assert.False(skin.plates.enabled);
+            yield return new WaitForSeconds(.1f);
+            Assert.Greater(skin.animator.GetCurrentAnimatorStateInfo(0).normalizedTime,state.normalizedTime);
+            skin.gameObject.SetActive(false);
+            skin.gameObject.SetActive(true);
+            skin.Play(ActorSkin.Walk);
+            yield return null;
+            yield return null;
+            Assert.True(skin.plates.enabled);
+            Assert.AreEqual(ActorSkin.Walk,skin.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            Object.Destroy(skin.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator MooncapChargesAndGrowsOnTheBoard()
+        {
+            var plant=Load<PlantType>("Daybreak/Data/Night/Mooncap.asset");
+            var level=Object.Instantiate(Load<YardLevel>("Daybreak/Data/Campaign/Day01.asset"));
+            var root=new GameObject("Mooncap planting test");
+            try
+            {
+                level.skyPeriod=0;
+                var battle=new Battle(level);
+                var view=new YardView(level,root.transform);
+                Assert.True(battle.Sow(plant,2,2));
+                var p=battle.grid[2,2];
+                p.age=1;
+                p.timer=.24f;
+                view.Draw(battle);
+                yield return null;
+                var model=root.GetComponentInChildren<ActorSkin>();
+                Assert.That(model.transform.localScale.x,Is.EqualTo(.6f).Within(.001f));
+                Assert.Greater(model.transform.forward.z,.99f);
+                var block=new MaterialPropertyBlock();
+                model.lantern.GetPropertyBlock(block);
+                Assert.Greater(block.GetFloat("_Harvest"),.8f);
+                p.age=49.95f;
+                battle.Step(.1f,Vector3.one*100);
+                view.Draw(battle);
+                yield return null;
+                Assert.AreEqual(Vector3.one,model.transform.localScale);
+                battle.Step(.17f,Vector3.one*100);
+                view.Draw(battle);
+                yield return null;
+                Assert.AreEqual(30,battle.drops.Single().value);
+                model.lantern.GetPropertyBlock(block);
+                Assert.Zero(block.GetFloat("_Harvest"));
+                view.Reset();
+                Assert.False(model.gameObject.activeSelf);
+            }
+            finally
+            {
+                Object.Destroy(root);
+                Object.Destroy(level);
+            }
+        }
+
         [UnityTest]
         public IEnumerator ThreeSporesExtinguishLampOnFirstImpact()
         {

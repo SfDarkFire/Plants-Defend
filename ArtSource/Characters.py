@@ -379,7 +379,7 @@ def build(name,draw,sculpt_type=Sculpt):
     bpy.context.view_layer.update()
     return scene,rig,obj
 
-def animate(rig,name,plant_motion=None,pose_hook=None):
+def animate(rig,name,plant_motion=None,pose_hook=None,dash_frames=0):
     rig.animation_data_create()
     basis={p.name:p.bone.matrix_local.to_quaternion() for p in rig.pose.bones}
     def pose(bone,x=0,y=0,z=0,shift=(0,0,0),scale=(1,1,1)):
@@ -392,6 +392,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None):
         x=clamp((t-a)/(b-a))
         return x*x*(3-2*x)
     lengths={'Idle':60,'Attack':21,'Death':30} if name=='Pod' or plant_motion else {'Idle':60,'Walk':28,'Attack':28,'Death':33}
+    if dash_frames: lengths["Dash"]=dash_frames
     for clip,duration in lengths.items():
         a=bpy.data.actions.new(name=clip);a.use_fake_user=True
         rig.animation_data.action=a
@@ -421,7 +422,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None):
                     pose("Crown",22*wilt,-17*wilt)
                     pose("Lip",24*wilt)
                     pose("Root",scale=(1-.92*smooth(.6,1,t),)*3)
-            elif clip=='Walk':
+            elif clip in ('Walk','Dash'):
                 bob=sin(w)**2
                 height=.691+.062*bob
                 pose("Pelvis",shift=(.026*sin(w),0,height-.757))
@@ -430,7 +431,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None):
                 for k,side in ((1,'L'),(-1,'R')):
                     u=(t+(0 if k==1 else .5))%1
                     moving=clamp((u-.5)*2)
-                    stride=1.32*duration/30*.5
+                    stride=1.32*(28 if clip=='Dash' else duration)/30*.5
                     ankle=.044+stride*(u*2-.5 if u<.5 else .5-smooth(0,1,moving))
                     lift=.105*sin(pi*moving)**2
                     ay=ankle-.066; az=height-.159-lift
@@ -481,10 +482,11 @@ def animate(rig,name,plant_motion=None,pose_hook=None):
                     p.keyframe_insert(data_path=prop,frame=frame+1,group=p.name)
     rig.animation_data.action=bpy.data.actions["Idle"]
 
-def deliver(name,fn,sculpt_type=Sculpt,plant_motion=None,finish=None,pose_hook=None):
+def deliver(name,fn,sculpt_type=Sculpt,plant_motion=None,finish=None,pose_hook=None,dash_frames=0,post_animate=None):
     scene,rig,obj=build(name,fn,sculpt_type)
     if finish: finish(obj)
-    animate(rig,name,plant_motion,pose_hook)
+    animate(rig,name,plant_motion,pose_hook,dash_frames)
+    if post_animate: post_animate(scene,rig,obj)
     scene.frame_start=1; scene.frame_end=61
     scene.frame_set(1)
     bpy.context.view_layer.update()

@@ -8,6 +8,7 @@ Shader "Daybreak/MoonGarden"
         _Turf("Lawn",Float)=0
         _Windows("Window lights",Float)=0
         _Glow("Lantern charge",Float)=-1
+        _Harvest("Amber dew",Range(0,1))=0
     }
     SubShader
     {
@@ -29,7 +30,7 @@ Shader "Daybreak/MoonGarden"
             struct Data { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; half3 n : TEXCOORD1; half3 paint : TEXCOORD2; };
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseColor;
-                float _Actor, _Turf, _Glow, _Windows, _Arrival;
+                float _Actor, _Turf, _Glow, _Windows, _Arrival, _Harvest;
             CBUFFER_END
             Data vert(App v)
             {
@@ -78,6 +79,7 @@ Shader "Daybreak/MoonGarden"
                     color=lerp(float3(.008,.04,.067)+rim*.09,float3(.006,.65,.64)+c*.24+pow(facing,9)*.26,_Glow);
                 if(_Actor>.5)
                 {
+                    color+=_Harvest*float3(1.38,.64,.035)*(.38+.62*facing);
                     color+=smoothstep(.72,.93,c.g)*smoothstep(.4,.55,c.b)*(1-smoothstep(.15,.43,c.r))*float3(.015,.38,.34);
                     color+=smoothstep(.61,.86,c.r)*smoothstep(.38,.51,c.g)*(1-smoothstep(.02,.08,c.b))*float3(.36,.19,.01);
                 }

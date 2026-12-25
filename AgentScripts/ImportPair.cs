@@ -42,7 +42,7 @@ public static class ImportPair
         foreach(var c in clips)
         {
             c.name=c.takeName.Split('|').Last();
-            c.loopTime=c.name=="Idle"||c.name=="Walk";
+            c.loopTime=c.name=="Idle"||c.name=="Walk"||c.name=="Dash";
             c.keepOriginalOrientation=true;
             c.keepOriginalPositionY=true;
             c.keepOriginalPositionXZ=true;
@@ -60,9 +60,9 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash"})
         {
-            if(id=="Walk" && !motions.ContainsKey(id)) continue;
+            if((id=="Walk" || id=="Dash") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
                 sm.AddState(id,new Vector3(300,80*j+50,0));
             state.motion=motions[id];
@@ -79,9 +79,9 @@ public static class ImportPair
         {
             renderer.sharedMaterial=paint;
             if(renderer.name=="Plates") skin.plates=renderer;
-            if(name=="Halo") skin.lantern=renderer;
+            if(name=="Halo" || renderer.name=="Dew") skin.lantern=renderer;
         }
-        if((name=="Rivets" || name=="Potter") && !skin.plates)
+        if((name=="Rivets" || name=="Potter" || name=="Sleepwalker") && !skin.plates)
             throw new Exception("Missing removable armour in "+name);
         skin.animator=mesh.GetComponent<Animator>();
         if(!skin.animator) skin.animator=mesh.AddComponent<Animator>();
@@ -94,7 +94,11 @@ public static class ImportPair
         return prefab;
     }
 
-    public static string NightCast()
+    public static string NightCast() => ImportNight("Spore","Lamplighter");
+    public static string NightPlants() => ImportNight("Mooncap","Inkcap","Shieldcap","Floatbud");
+    public static string NightZombies() => ImportNight("Sleepwalker","Bellringer");
+
+    static string ImportNight(params string[] names)
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)
             throw new Exception("Clean editor required");
@@ -106,9 +110,16 @@ public static class ImportPair
         try
         {
             string summary="";
-            foreach(var name in new[]{"Spore","Lamplighter"})
+            foreach(var name in names)
             {
                 var p=Import(name,paint,sandbox);
+                if(name=="Mooncap")
+                {
+                    var moon=AssetDatabase.LoadAssetAtPath<PlantType>("Assets/Daybreak/Data/Night/Mooncap.asset");
+                    if(!moon || !p.GetComponent<ActorSkin>().lantern) throw new Exception("Missing Mooncap or its dew");
+                    moon.prefab=p;
+                    EditorUtility.SetDirty(moon);
+                }
                 var tris=p.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(r=>r.sharedMesh.triangles.Length/3);
                 if(tris<2000 || tris>6000) throw new Exception(name+" "+tris);
                 summary+=name+" "+tris+" / "+string.Join(",",p.GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips.Select(c=>c.name))+" ";
