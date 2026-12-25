@@ -40,6 +40,7 @@ namespace Daybreak
     public sealed class Spark : Actor
     {
         public bool falling;
+        public int value;
         public override GameObject Prefab(YardLevel level) => level.sun;
     }
 
@@ -183,7 +184,7 @@ namespace Daybreak
                 // Distribute daylight across the yard, starting near the porch.
                 int lane = (level.lanes / 2 + skyIndex * 3) % level.lanes;
                 int row = (skyIndex * 3) % level.cells;
-                drops.Add(new Spark { lane = lane, z = level.Z(row), falling = true });
+                drops.Add(new Spark { lane = lane, z = level.Z(row), falling = true, value = level.pickupValue });
                 skyIndex++;
             }
             for (int i = drops.Count - 1; i >= 0; --i)
@@ -199,7 +200,7 @@ namespace Daybreak
                 }
                 float dx = level.X(s.lane) - player.x, dz = s.z - player.z;
                 if (dx * dx + dz * dz < level.pickupRange * level.pickupRange)
-                    Energy += level.pickupValue;
+                    Energy += s.value;
                 else continue;
                 drops.RemoveAt(i);
             }
@@ -252,7 +253,7 @@ namespace Daybreak
                 if(p.echo>0 && (p.echo-=dt)<=0) Launch(p,.32f);
                 if(p.type.ability==Botany.Guard || (p.timer-=dt)>0) continue;
                 if(p.type.IsGenerator)
-                    drops.Add(new Spark {lane=p.lane,z=p.z+.45f});
+                    drops.Add(new Spark {lane=p.lane,z=p.z+.45f,value=p.type.YieldAt(p.age,level.pickupValue)});
                 else
                 {
                     var first=First(p.lane,p.z);

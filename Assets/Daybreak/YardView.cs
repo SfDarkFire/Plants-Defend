@@ -121,7 +121,7 @@ namespace Daybreak
             foreach (var p in round.plants)
             {
                 var t = Show(p, 0).transform;
-                float scale = Mathf.Min(1, .2f + p.age * 4);
+                float scale = Mathf.Min(1, .2f + p.age * 4) * p.type.SizeAt(p.age);
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
                     t.localScale = Vector3.one * scale;

@@ -94,6 +94,31 @@ public static class ImportPair
         return prefab;
     }
 
+    public static string NightCast()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)
+            throw new Exception("Clean editor required");
+        AssetDatabase.Refresh();
+        var paint=MaterialAsset("MoonGarden");
+        paint.SetFloat("_Actor",1);
+        EditorUtility.SetDirty(paint);
+        var sandbox=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            string summary="";
+            foreach(var name in new[]{"Spore","Lamplighter"})
+            {
+                var p=Import(name,paint,sandbox);
+                var tris=p.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(r=>r.sharedMesh.triangles.Length/3);
+                if(tris<2000 || tris>6000) throw new Exception(name+" "+tris);
+                summary+=name+" "+tris+" / "+string.Join(",",p.GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips.Select(c=>c.name))+" ";
+            }
+            AssetDatabase.SaveAssets();
+            return summary;
+        }
+        finally { EditorSceneManager.ClosePreviewScene(sandbox); }
+    }
+
     public static string Cast()
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)

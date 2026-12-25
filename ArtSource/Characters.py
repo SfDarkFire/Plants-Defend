@@ -379,7 +379,7 @@ def build(name,draw,sculpt_type=Sculpt):
     bpy.context.view_layer.update()
     return scene,rig,obj
 
-def animate(rig,name,plant_motion=None):
+def animate(rig,name,plant_motion=None,pose_hook=None):
     rig.animation_data_create()
     basis={p.name:p.bone.matrix_local.to_quaternion() for p in rig.pose.bones}
     def pose(bone,x=0,y=0,z=0,shift=(0,0,0),scale=(1,1,1)):
@@ -474,15 +474,17 @@ def animate(rig,name,plant_motion=None):
                     pose('Arm_'+side,-54*sin(pi*t),-k*(19*fall+24*sin(pi*t)))
                     pose('Thigh_'+side,-18*fall)
                     pose('Knee_'+side,31*fall)
+            if pose_hook:
+                pose_hook(rig,pose,clip,t,w,smooth)
             for p in rig.pose.bones:
                 for prop in ['location','rotation_quaternion','scale']:
                     p.keyframe_insert(data_path=prop,frame=frame+1,group=p.name)
     rig.animation_data.action=bpy.data.actions["Idle"]
 
-def deliver(name,fn,sculpt_type=Sculpt,plant_motion=None,finish=None):
+def deliver(name,fn,sculpt_type=Sculpt,plant_motion=None,finish=None,pose_hook=None):
     scene,rig,obj=build(name,fn,sculpt_type)
     if finish: finish(obj)
-    animate(rig,name,plant_motion)
+    animate(rig,name,plant_motion,pose_hook)
     scene.frame_start=1; scene.frame_end=61
     scene.frame_set(1)
     bpy.context.view_layer.update()
