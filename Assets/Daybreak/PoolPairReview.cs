@@ -70,26 +70,34 @@ namespace Daybreak
         static float Ease(float a,float b,float t) => Mathf.SmoothStep(0,1,(t-a)/(b-a));
         static float Cycle(float t,float period) => Mathf.Repeat(t/period,1);
 
+        public static Vector3 CrossingPosition(float x,float t)
+        {
+            float rise=Mathf.Clamp01((t-StartClimb)/4);
+            float cross=Mathf.Clamp01((t-Summit)/(Down-Summit));
+            float lower=Mathf.Clamp01((t-Down)/4);
+            // The stance foot spends half a stride on its rung. Offset the hips by half
+            // a step, easing back to level ground at either end of the ladder.
+            float progress=rise+lower;
+            float offset=.5f*Mathf.Min(1,20*Mathf.Min(progress,2-progress));
+            float y=Height*(Mathf.Clamp01(rise+offset*.1f)-Mathf.Clamp01(lower+offset*.1f*(cross>=1?1:0)));
+            float z=FenceZ+3-2.4f*progress-1.2f*cross-.24f*offset;
+            return new Vector3(x,y,z);
+        }
+
         void Show(float time)
         {
             float t=Seconds=Mathf.Repeat(time,Duration);
             bool lineUp=t<5;
             float x=Lane(3), plantZ=Row(4);
             float idle=Cycle(t,2);
-            float rise=Mathf.Clamp01((t-StartClimb)/4);
+            var crossing=CrossingPosition(x,t);
             float cross=Mathf.Clamp01((t-Summit)/(Down-Summit));
-            float lower=Mathf.Clamp01((t-Down)/4);
             float land=Mathf.Clamp(t-Ground,0,2);
             float swim=Ease(17.51f,Swim,t);
             float row=Mathf.Clamp(t-Swim,0,3.6f);
             float w=row*Mathf.PI*2/1.2f;
-            // The stance foot spends half a stride on its rung. Offset the hips by half
-            // a step, easing back to level ground at either end of the ladder.
-            float progress=rise+lower;
-            float offset=.5f*Mathf.Min(1,20*Mathf.Min(progress,2-progress));
-            float y=Height*(Mathf.Clamp01(rise+offset*.1f)-Mathf.Clamp01(lower+offset*.1f*(cross>=1?1:0)))
-                -swim*(.685f-.034f*Mathf.Sin(w));
-            float z=FenceZ+3-2.4f*progress-1.2f*cross-land*1.32f-.24f*offset;
+            float y=crossing.y-swim*(.685f-.034f*Mathf.Sin(w));
+            float z=crossing.z-land*1.32f;
             z-=1.61f*row+.115f*(1-Mathf.Cos(w));
             float shot=t-20.75f;
             float sink=Ease(23.54f,24.51f,t);

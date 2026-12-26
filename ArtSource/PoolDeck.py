@@ -40,7 +40,8 @@ def coping():
         block((0,(j-1.5)*.6125,-.015),(.352,.611,.172),['FDD5A3','FFE3B5'][j%2],cut=.011)
     block((0,0,.071),(.174,.174,.012),'115CB6',(0,0,45),.002)
 
-def parasol():
+def parasol(offset=0):
+    first=len(n.s.v)
     pole(0,0,0,.206,.109,steel)
     pole(0,0,.045,.04,2.747,wood)
     ovalball((0,0,2.746),(.095,.095,.113),gold)
@@ -54,6 +55,8 @@ def parasol():
                 ring.append((r*cos(a),r*sin(a),z+h+(.077 if i==1 and z>2.1 else -.07 if i==1 else 0)*r*.6))
             loops.append(ring)
         n.s.loft(loops,c)
+    for i in range(first,len(n.s.v)):
+        n.s.v[i]=V(n.s.v[i])+V((offset,0,0))
     for k in (-1,1):
         x=k*.374
         for d in (-1,1):

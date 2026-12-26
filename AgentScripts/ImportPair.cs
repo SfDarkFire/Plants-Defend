@@ -42,7 +42,7 @@ public static class ImportPair
         foreach(var c in clips)
         {
             c.name=c.takeName.Split('|').Last();
-            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row";
+            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row" or "Swim";
             c.keepOriginalOrientation=true;
             c.keepOriginalPositionY=true;
             c.keepOriginalPositionXZ=true;
@@ -60,7 +60,7 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch"})
         {
             if(id is not ("Idle" or "Attack" or "Death") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
@@ -79,9 +79,18 @@ public static class ImportPair
         {
             renderer.sharedMaterial=paint;
             if(renderer.name=="Plates") skin.plates=renderer;
+            if(renderer.name=="Highlight")
+            {
+                if(name=="Bladderwort")
+                {
+                    renderer.sharedMaterial=MaterialAsset("DewBubble");
+                    renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                else skin.lantern=renderer;
+            }
             if(name=="Halo" || renderer.name=="Dew") skin.lantern=renderer;
         }
-        if((name=="Rivets" || name=="Potter" || name=="Sleepwalker") && !skin.plates)
+        if((name is "Rivets" or "Potter" or "Sleepwalker" or "Skimmer") && !skin.plates)
             throw new Exception("Missing removable armour in "+name);
         skin.animator=mesh.GetComponent<Animator>();
         if(!skin.animator) skin.animator=mesh.AddComponent<Animator>();
@@ -132,6 +141,7 @@ public static class ImportPair
 
     public static string Cast() => ImportDay("Halo","Bastion","Chime","Ember","Thorn","Duet","Rivets","Courier","Apiarist","Potter");
     public static string PoolCast() => ImportDay("Arrowleaf","Oarsman");
+    public static string PoolEnsemble() => ImportDay("Bladderwort","Pitcher","Thunderpear","Physalis","Diver","Skimmer");
 
     static string ImportDay(params string[] names)
     {
