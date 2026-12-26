@@ -5,7 +5,7 @@ using UnityEngine.Pool;
 namespace Daybreak
 {
     // One pool for each prefab. Gameplay objects never retain a reference to a recycled view.
-    public sealed class YardView
+    public sealed partial class YardView
     {
         readonly Dictionary<GameObject, ObjectPool<GameObject>> pools = new();
         readonly Dictionary<Actor, GameObject> live = new();
@@ -16,7 +16,7 @@ namespace Daybreak
         readonly MaterialPropertyBlock pelletColor=new();
         static readonly int Pigment=Shader.PropertyToID("_BaseColor");
         readonly Transform root;
-        readonly Transform[] mowers;
+        Transform[] mowers;
         public readonly GameObject marker;
         readonly Material signalPaint;
 
@@ -41,7 +41,20 @@ namespace Daybreak
             live.Clear();
             seen.Clear();
             stale.Clear();
-            if(next) level=next;
+            ClearEffects();
+            Prepare(next?next:level);
+        }
+
+        public void Prepare(YardLevel next)
+        {
+            level=next;
+            if(mowers.Length<level.lanes)
+            {
+                int count=mowers.Length;
+                System.Array.Resize(ref mowers,level.lanes);
+                for(int i=count;i<mowers.Length;i++) mowers[i]=Object.Instantiate(level.mower,root).transform;
+            }
+            for(int i=level.lanes;i<mowers.Length;i++) mowers[i].gameObject.SetActive(false);
             for (int i = 0; i < level.lanes; ++i)
             {
                 mowers[i].gameObject.SetActive(true);
@@ -97,23 +110,26 @@ namespace Daybreak
         {
             FinishDeaths();
             seen.Clear();
+            DrawEffects(round);
             foreach (var e in round.enemies)
             {
                 // Spawn is fully concealed. The front veil hides the transition into view.
-                if (e.z > level.visibleFrom + 1.6f) continue;
-                var actor = Show(e, 0);
+                if (!level.backyard && e.z > level.visibleFrom + 1.6f) continue;
+                var actor = Show(e, Height(e));
                 if (actor.TryGetComponent<ActorSkin>(out var skin))
                 {
                     actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
-                    if (skin.plates) skin.plates.enabled = e.armor > 0;
-                    skin.Emerge((level.visibleFrom + 1.6f - e.z) / 1.6f,e.mark>0 ? 3 :
+                    if (skin.plates) skin.plates.enabled = e.type.trait==Trait.Net ? e.nets>0 || e.catchTime>.24f : e.armor>0;
+                    skin.Emerge(level.backyard ? 1 : (level.visibleFrom + 1.6f - e.z) / 1.6f,e.lit ? 2 : e.mark>0 ? 3 :
                         e.frost>0 ? 1 : e.haste>1 || e.dash>0 ? 2 : 0);
                     if(e.type.trait==Trait.Lamp) skin.Lamp(!e.extinguished);
                     bool toll=e.ringTime>0;
-                    if(toll && e.windup<=0)
+                    if(e.trapped>0) skin.Signal(signalPaint,1,.69f);
+                    else if(toll && e.windup<=0)
                         skin.Signal(signalPaint,1.7f,.28f+(.48f-e.ringTime)*2);
                     else if(e.mark>0) skin.Signal(signalPaint,2.52f,.14f,true);
                     else skin.Signal(null);
+                    if(level.backyard && PoolPose(skin,e)) continue;
                     skin.animator.speed=e.biting || toll ? 1 : e.type.speed*e.stride/(e.dash>0 ? 2.31f : 1.32f);
                     bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
                     skin.Play(toll ? ActorSkin.Attack : !e.biting ? (e.dash>0 ? ActorSkin.Dash : ActorSkin.Walk)
@@ -130,11 +146,12 @@ namespace Daybreak
             }
             foreach (var p in round.plants)
             {
-                var t = Show(p, round.OnPad(p) ? .34f : 0).transform;
+                var t = Show(p,(level.IsWater(p.lane)?.025f:0)+(round.OnPad(p)?.349f:0)).transform;
                 float scale = Mathf.Min(1, .2f + p.age * 4) * p.type.SizeAt(p.age);
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
                     t.localScale = Vector3.one * scale;
+                    if(p.type.ability is Botany.Beacon or Botany.Thunder) skin.Charge(.65f+.35f*Mathf.Sin(3*p.age));
                     if (p.type.IsGenerator)
                     {
                         skin.Charge(1 - p.timer / 2f);
@@ -160,7 +177,9 @@ namespace Daybreak
             foreach (var shot in round.shots)
             {
                 var kind=shot.source ? shot.source.ability : Botany.Seed;
-                var go=Show(shot,kind==Botany.Twins ? 1.04f : kind==Botany.Spore ? .61f : .79f);
+                var go=Show(shot,kind==Botany.Twins ? 1.04f : kind==Botany.Spore ? .61f : kind==Botany.Arrow ? .69f : .79f);
+                if(kind==Botany.Arrow) { go.transform.position+=Vector3.left*.29f; continue; }
+                if(kind==Botany.Bubble) { go.transform.localScale=Vector3.one*.64f; continue; }
                 if(!level.schedule) continue;
                 go.transform.position+=Vector3.right*shot.offset;
                 Color pigment=kind switch
@@ -200,7 +219,7 @@ namespace Daybreak
                 else pools[prefab].Release(go);
                 live.Remove(a);
             }
-            for (int i = 0; i < mowers.Length; i++)
+            for (int i = 0; i < level.lanes; i++)
             {
                 var mower = mowers[i];
                 mower.gameObject.SetActive(!round.spent[i] || round.mowerTime[i] > 0);

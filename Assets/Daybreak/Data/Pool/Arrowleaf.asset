@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Arrowleaf
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0421\u0442\u0440\u0435\u043B\u043E\u043B\u0438\u0441\u0442"
+  description: "\u0412\u043E\u0434\u0430. \u041F\u0440\u043E\u0431\u0438\u0432\u0430\u0435\u0442 \u0434\u0432\u0435 \u0446\u0435\u043B\u0438"
+  portrait: {fileID: 21300000, guid: 327f0b6c25c0b0f4d926b360f64779e8, type: 3}
+  ability: 11
+  firstProduction: 12
+  radius: 0
+  duration: 0
+  factor: 0.62
+  secondDelay: 0.28
+  matureAfter: 0
+  prefab: {fileID: 3351171131949626486, guid: d60ccedb6f5746143bcb277b1cc9748b, type: 3}
+  price: 80
+  health: 105
+  damage: 34
+  healing: 0
+  projectile: {fileID: 8101763763166150562, guid: c7ee2bdaef8d871409fcde2f10b8e747, type: 3}
+  interval: 2.1

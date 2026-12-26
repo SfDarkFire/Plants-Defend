@@ -2,12 +2,27 @@ using UnityEngine;
 
 namespace Daybreak
 {
-    // Both chapters use exactly the same lawn, walls, mist and graveyard.
+    // The front garden shares its geometry between day and night. Load the pool only on demand.
     public sealed class YardLighting : MonoBehaviour
     {
         public Light sun;
         public Material moonSky, moonGrass, moonTown, windows;
         public Transform garden;
+        public GameObject poolPrefab;
+        GameObject pool;
+        public Renderer Water { get; private set; }
+
+        public void SetYard(bool backyard,bool night)
+        {
+            SetNight(night);
+            if(backyard && !pool)
+            {
+                pool=Instantiate(poolPrefab);
+                Water=pool.transform.Find("Pool/Swimming pool").GetComponent<Renderer>();
+            }
+            if(pool) pool.SetActive(backyard);
+            garden.gameObject.SetActive(!backyard);
+        }
         MeshRenderer[] surfaces;
         Material[] nightPaint;
         Material[] dayPaint;

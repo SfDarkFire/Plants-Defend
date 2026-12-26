@@ -44,7 +44,7 @@ namespace Daybreak.Tests
             map.levels[10].onClick.Invoke();
             Assert.AreEqual(7,game.hand.Count);
             Assert.False(game.hud.options[7].interactable);
-            Assert.AreEqual(12,game.hud.options.Length);
+            Assert.AreEqual(17,game.hud.options.Length);
             for(int i=10;i<20;i++) game.Progress.Complete(i);
             game.Menu();
             foreach(int chapter in new[]{0,1})
@@ -171,12 +171,12 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.End,game.State);
                 Assert.True(game.Progress.Cleared(id));
                 Assert.AreSame(game.level.reward,game.Earned);
-                Assert.AreEqual(id<19,map.next.gameObject.activeSelf);
-                if(id<19) map.next.onClick.Invoke();
+                Assert.True(map.next.gameObject.activeSelf);
+                map.next.onClick.Invoke();
             }
-            Assert.True(game.Roster.All(game.Progress.Has));
+            Assert.True(game.Roster.Take(12).All(game.Progress.Has));
             Assert.False(game.Progress.Complete(19));
-            map.plan.onClick.Invoke();
+            Assert.AreEqual(20,game.LevelIndex);
             map.clear.onClick.Invoke();
             Assert.True(game.hud.options[11].interactable);
         }

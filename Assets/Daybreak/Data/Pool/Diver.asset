@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
+  m_Name: Diver
+  m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
+  prefab: {fileID: 5546001262542271768, guid: bc1ca9bf82cb7ea40bd56d4d9b041311, type: 3}
+  trait: 9
+  title: "\u0412\u043E\u0434\u043E\u043B\u0430\u0437"
+  description: "\u041D\u044B\u0440\u044F\u0435\u0442 \u0434\u043E \u0443\u043A\u0443\u0441\u0430"
+  portrait: {fileID: 21300000, guid: 3efaa4e8c5a26d141835aa397db5f1e8, type: 3}
+  boost: 1
+  radius: 0
+  duration: 3.45
+  ringInterval: 1.16
+  splash: 0
+  catches: 0
+  waterPeriod: 2.7
+  firstDive: 1.16
+  health: 112
+  armor: 0
+  bite: 22
+  speed: 1.38
+  biteDelay: 0.95
+  reach: 1.62

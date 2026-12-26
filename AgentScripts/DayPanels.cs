@@ -280,6 +280,7 @@ public static class DayPanels
         var lighting=game.GetComponent<YardLighting>() ?? game.gameObject.AddComponent<YardLighting>();
         lighting.garden=GameObject.Find("GardenBlock").transform;
         lighting.sun=RenderSettings.sun;
+        lighting.poolPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/PoolGarden.prefab");
         Material Paint(string key)=>AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/"+key+".mat");
         lighting.moonSky=Paint("MoonSky"); lighting.moonGrass=Paint("MoonTurf");
         lighting.windows=Paint("LitWindows"); lighting.moonTown=Paint("MoonTown");
@@ -287,9 +288,7 @@ public static class DayPanels
         d.bloom=map.Find("Bloom").GetComponent<Image>();
         d.shooter=map.Find("Shooter").GetComponent<Image>();
         var label=map.GetChild(8).GetComponent<TMP_Text>();
-        label.text="Передний двор";
-        label.fontSize=18;
-        Fit(label.transform,-170,45,158,36);
+        label.gameObject.SetActive(false);
         Fit(d.cleared.transform,174,45,160,40);
         d.cleared.fontSize=16;
         d.cleared.alignment=TextAlignmentOptions.MidlineRight;
@@ -302,17 +301,33 @@ public static class DayPanels
         }
         if(!d.dayTab) d.dayTab=Tab("Day","День",-53);
         if(!d.nightTab) d.nightTab=Tab("Night","Ночь",40);
-        Fit(d.dayTab.transform,-56,45,82,38);
-        Fit(d.nightTab.transform,34,45,82,38);
+        if(!d.poolTab) d.poolTab=Tab("Pool","Бассейн",48);
+        var tabs=new[]{d.dayTab,d.nightTab,d.poolTab};
+        var captions=new[]{"Двор днём","Двор ночью","Бассейн"};
+        for(int i=0;i<tabs.Length;i++)
+        {
+            Fit(tabs[i].transform,-197+117*i,45,110,38);
+            var text=tabs[i].GetComponentInChildren<TMP_Text>(true);
+            Fit(text.transform,0,0,109,32);
+            text.text=captions[i];
+            text.fontSize=16;
+        }
+        if(h.lines.Length<6)
+        {
+            System.Array.Resize(ref h.lines,6);
+            h.lines[5]=Object.Instantiate(h.lines[0],h.lines[0].transform.parent,false);
+            h.lines[5].name="Lane5";
+        }
+        ((RectTransform)h.lines[0].transform.parent).sizeDelta=new Vector2(139,40);
         int start=d.levels.Length;
-        System.Array.Resize(ref d.levels,20);
-        System.Array.Resize(ref d.levelMarks,20);
-        System.Array.Resize(ref d.levelState,20);
-        System.Array.Resize(ref d.levelNumbers,20);
-        for(int i=start;i<20;i++)
+        System.Array.Resize(ref d.levels,game.campaign.levels.Length);
+        System.Array.Resize(ref d.levelMarks,game.campaign.levels.Length);
+        System.Array.Resize(ref d.levelState,game.campaign.levels.Length);
+        System.Array.Resize(ref d.levelNumbers,game.campaign.levels.Length);
+        for(int i=start;i<game.campaign.levels.Length;i++)
         {
             var obj=Object.Instantiate(d.levels[i-10],map,false);
-            obj.name="Night"+(i+1);
+            obj.name=(i<20?"Night":"Pool")+(i+1);
             d.levels[i]=obj;
             d.levelNumbers[i]=obj.transform.GetChild(0).GetComponent<TMP_Text>();
             d.levelNumbers[i].text=(i+1).ToString();
@@ -353,14 +368,15 @@ public static class DayPanels
                 d.costs[i]=row.GetChild(4).GetComponent<TMP_Text>();
             }
             var t=h.options[i].transform;
-            Fit(t,-347+i/6*383,168-i%6*70,371,63);
-            Fit(t.Find("Inside"),16,0,335,59);
-            Fit(h.numbers[i].transform,-169,0,30,30);
-            Fit(d.portraits[i].transform,-121,0,55,55);
-            Fit(d.rosterText[i].transform,24,0,227,53);
-            d.rosterText[i].fontSize=15;
-            Fit(d.costs[i].transform,158,0,47,29);
-            d.costs[i].fontSize=18;
+            Fit(t,-411+i/6*256,173-i%6*71,249,65);
+            Fit(t.Find("Inside"),12,0,221,61);
+            Fit(h.numbers[i].transform,-112,0,22,28);
+            Fit(d.portraits[i].transform,-76,0,46,46);
+            Fit(d.rosterText[i].transform,31,0,157,60);
+            d.rosterText[i].fontSize=14;
+            d.rosterText[i].textWrappingMode=TextWrappingModes.Normal;
+            Fit(d.costs[i].transform,103,19,37,22);
+            d.costs[i].fontSize=15;
         }
         start=d.enemies.Length;
         System.Array.Resize(ref d.enemies,8);
@@ -432,7 +448,7 @@ public static class DayPanels
         scaler.screenMatchMode=UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
         Map(c);Loadout(c);BattleHud(c);Overlay(c);Brackets(campaign);
         foreach(var old in previous) if(old)Object.DestroyImmediate(old);
-        if(campaign.levels.Length==20) Chapters(game);
+        if(campaign.levels.Length>=20) Chapters(game);
         h.cardLabels=new TMP_Text[0];
         EditorUtility.SetDirty(game);
         EditorUtility.SetDirty(h);

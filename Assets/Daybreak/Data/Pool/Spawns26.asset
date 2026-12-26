@@ -1,0 +1,361 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efd76277c47ee3c4a84d7e9ee8884b64, type: 3}
+  m_Name: Spawns26
+  m_EditorClassIdentifier: Daybreak::Daybreak.Wave
+  preparation: 0
+  arrivals:
+  - delay: 25
+    lane: 4
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 36
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 51
+    lane: 5
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 0
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 1
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 4
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 69
+    lane: 5
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 0
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 1
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 4
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 71.85
+    lane: 5
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 82
+    lane: 1
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 93
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 0
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 1
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 4
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 105
+    lane: 5
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 0
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 1
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 4
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 107.85
+    lane: 5
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 110.7
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 110.7
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 117
+    lane: 5
+    type: {fileID: 11400000, guid: a4e3145ce54525c449f8497644fa58fa, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 0
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 1
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 4
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 132
+    lane: 5
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 0
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 1
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 4
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 134.85
+    lane: 5
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 137.7
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 137.7
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 146
+    lane: 1
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 157
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 0
+    type: {fileID: 11400000, guid: a4e3145ce54525c449f8497644fa58fa, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 1
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 4
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 171
+    lane: 5
+    type: {fileID: 11400000, guid: a4e3145ce54525c449f8497644fa58fa, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 0
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 1
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 2
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 4
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 173.85
+    lane: 5
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 0
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 1
+    type: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 3
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 4
+    type: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 176.7
+    lane: 5
+    type: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 179.55
+    lane: 2
+    type: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+    count: 1
+    spacing: 0
+  - delay: 179.55
+    lane: 3
+    type: {fileID: 11400000, guid: 9a53487d478329340891c87376943b2e, type: 2}
+    count: 1
+    spacing: 0
+  flags:
+  - 69
+  - 105
+  - 132
+  - 171

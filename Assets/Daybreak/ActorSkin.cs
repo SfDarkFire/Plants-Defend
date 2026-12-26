@@ -141,6 +141,14 @@ namespace Daybreak
             Charge(0);
         }
 
+        public void Sample(int state,float phase)
+        {
+            current=state;
+            animator.speed=0;
+            animator.Play(state,0,Mathf.Clamp01(phase));
+            animator.Update(0);
+        }
+
         public void Play(int state, bool restart = false)
         {
             if (state == current && !restart) return;

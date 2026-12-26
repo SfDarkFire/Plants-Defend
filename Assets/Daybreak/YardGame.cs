@@ -60,12 +60,34 @@ namespace Daybreak
         {
             LevelIndex=index;
             level=campaign.levels[index];
-            if(lighting) lighting.SetNight(level.night);
+            Preview(level);
             hand.Clear();
             // The suggested hand may vary by chapter. The player can always
             // replace it from the campaign-wide collection.
             foreach(var kind in level.plants)
                 if(Progress.Has(kind) && hand.Count<8) hand.Add(kind);
+        }
+
+        void Overview(bool backyard)
+        {
+            if(backyard)
+            {
+                Vector3 from=new(0,5.75f,-2.61f);
+                eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(0,0,9.46f)-from));
+            }
+            else eye.transform.SetPositionAndRotation(panorama,lookAt);
+            eye.fieldOfView=52;
+        }
+
+        public void Preview(YardLevel yard)
+        {
+            if(lighting)
+            {
+                lighting.SetYard(yard.backyard,yard.night);
+                view.water=yard.backyard?lighting.Water:null;
+            }
+            view.Prepare(yard);
+            Overview(yard.backyard);
         }
 
         public void PickLevel(int index)
@@ -94,7 +116,7 @@ namespace Daybreak
             foreach(var p in hand)
             {
                 if(!Progress.Has(p) || System.Array.IndexOf(Roster,p)<0) return false;
-                if(p.damage>0 && p.price<=level.startEnergy) damage=true;
+                if(p.damage>0 && p.price<=level.startEnergy && (!p.Aquatic || level.backyard)) damage=true;
             }
             return damage;
         }
@@ -134,8 +156,7 @@ namespace Daybreak
                 Progress.Complete(LevelIndex)) Earned=level.reward;
             if (next == ScreenState.Title || next == ScreenState.End)
             {
-                eye.transform.SetPositionAndRotation(panorama, lookAt);
-                eye.fieldOfView = 52;
+                Overview(level.backyard);
             }
             bool play = next == ScreenState.Playing;
             Cursor.lockState = play ? CursorLockMode.Locked : CursorLockMode.None;
@@ -179,6 +200,12 @@ namespace Daybreak
                 float side = level.lanes * level.laneWidth * .5f + .8f;
                 pos.x = Mathf.Clamp(pos.x, -side, side);
                 pos.z = Mathf.Clamp(pos.z, -.8f, level.Z(level.cells - 1) + 1.8f);
+                if(level.backyard)
+                {
+                    pos.x=Mathf.Clamp(pos.x,-8.4f,8.4f);
+                    float edge=Mathf.Min(2.63f-Mathf.Abs(pos.x),Mathf.Min(pos.z-level.PoolStart,level.PoolEnd-pos.z));
+                    pos.y=1.82f-.39f*Mathf.SmoothStep(0,1,edge/.68f);
+                }
                 eye.transform.SetPositionAndRotation(pos, Quaternion.Euler(pitch, yaw, 0));
             }
             const float tick = 1f / 60;
@@ -209,7 +236,8 @@ namespace Daybreak
                 else if (sow) Round.Sow(kind, lane, row);
                 reason = Round.Blocked(kind, lane, row);
                 canDig = campaign && Round.grid[lane,row] != null && reason!=null;
-                view.marker.transform.position = level.Position(lane, row);
+                view.marker.transform.position = level.Position(lane, row)+
+                    (level.IsWater(lane)?Vector3.up*.103f:Vector3.zero);
                 view.marker.SetActive(true);
                 foreach (var edge in edges) edge.sharedMaterial = reason == null ? hud.free : hud.blocked;
             }

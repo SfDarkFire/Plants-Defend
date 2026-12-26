@@ -13,8 +13,9 @@ namespace Daybreak
         public Transform[] drops;
         public float Seconds { get; private set; }
         public bool Paused { get; private set; }
-        public const float Duration=24.6f, LaneWidth=2.8f, Pitch=2.45f, FenceZ=25.6f, Height=2.7f;
-        public const float StartClimb=7.5f, Summit=11.5f, Down=12.41f, Ground=16.41f, Swim=18.41f;
+        public const float Duration=24.6f, LaneWidth=2.8f, Pitch=2.45f, FenceZ=FenceRoute.FenceZ, Height=FenceRoute.Height;
+        public const float StartClimb=7.5f, Summit=StartClimb+FenceRoute.Summit, Down=StartClimb+FenceRoute.Down,
+            Ground=StartClimb+FenceRoute.Ground, Swim=Ground+2;
         public const float Surface=.025f;
         public static float Lane(int index) => (index-2.5f)*LaneWidth;
         public static float Row(int index) => 2.6f+Pitch*index;
@@ -70,19 +71,7 @@ namespace Daybreak
         static float Ease(float a,float b,float t) => Mathf.SmoothStep(0,1,(t-a)/(b-a));
         static float Cycle(float t,float period) => Mathf.Repeat(t/period,1);
 
-        public static Vector3 CrossingPosition(float x,float t)
-        {
-            float rise=Mathf.Clamp01((t-StartClimb)/4);
-            float cross=Mathf.Clamp01((t-Summit)/(Down-Summit));
-            float lower=Mathf.Clamp01((t-Down)/4);
-            // The stance foot spends half a stride on its rung. Offset the hips by half
-            // a step, easing back to level ground at either end of the ladder.
-            float progress=rise+lower;
-            float offset=.5f*Mathf.Min(1,20*Mathf.Min(progress,2-progress));
-            float y=Height*(Mathf.Clamp01(rise+offset*.1f)-Mathf.Clamp01(lower+offset*.1f*(cross>=1?1:0)));
-            float z=FenceZ+3-2.4f*progress-1.2f*cross-.24f*offset;
-            return new Vector3(x,y,z);
-        }
+        public static Vector3 CrossingPosition(float x,float t) => FenceRoute.Position(x,t-StartClimb);
 
         void Show(float time)
         {

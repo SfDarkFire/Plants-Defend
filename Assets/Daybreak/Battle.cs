@@ -27,6 +27,9 @@ namespace Daybreak
         public int hp, armor;
         public float cooldown, hit, frost, haste, slowFactor=1, stride=1;
         public float mark, multiplier, dash, ringDelay, ringTime, windup;
+        public bool crossing,lit;
+        public float trapped,diving,diveWait,depth,stroke,catchTime;
+        public int nets;
         public bool extinguished;
         public bool biting;
         public EnemyType type;
@@ -39,7 +42,8 @@ namespace Daybreak
         public PlantType source;
         public float offset;
         public float limit;
-        public override GameObject Prefab(YardLevel level) => level.shot;
+        public Walker pierced;
+        public override GameObject Prefab(YardLevel level) => source && source.projectile ? source.projectile : level.shot;
     }
 
     public sealed class Spark : Actor
@@ -50,7 +54,7 @@ namespace Daybreak
     }
 
     // One instance per round. World distances are measured along +Z from the house.
-    public sealed class Battle
+    public sealed partial class Battle
     {
         public readonly YardLevel level;
         public readonly List<Walker> enemies = new();
@@ -108,7 +112,7 @@ namespace Daybreak
             mowerTime = new float[level.lanes];
             if (level.schedule)
             {
-                LaneOrder = ShuffleLanes(level.lanes, previousLanes);
+                LaneOrder = level.backyard ? TerrainOrder(level,previousLanes) : ShuffleLanes(level.lanes,previousLanes);
                 timed = level.schedule.Timeline();
                 for (int i = 0; i < timed.Length; i++) timed[i].lane = LaneOrder[timed[i].lane];
             }
@@ -120,11 +124,10 @@ namespace Daybreak
         {
             if (Outcome != Result.Playing || lane < 0 || lane >= level.lanes ||
                 row < 0 || row >= level.cells) return "Наведите на грядку";
-            bool pad=kind.ability==Botany.Float;
             bool water=level.IsWater(lane);
-            if(pad && !water) return "Нужна вода";
-            if(!pad && water && pads[lane,row]==null) return "Нужен Плавунок";
-            if(grid[lane,row]!=null && (pad || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
+            if(kind.Aquatic && !water) return "Нужна вода";
+            if(grid[lane,row]!=null && (kind.Aquatic || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
+            if(!kind.Aquatic && water && pads[lane,row]==null) return "Нужен Плавунок";
             if (kind.price > Energy) return "Соберите энергию";
             foreach (var e in enemies)
                 if (e.lane == lane && Mathf.Abs(e.z - level.Z(row)) < .7f) return "Путь занят";
@@ -176,9 +179,18 @@ namespace Daybreak
             {
                 Arrival a = Queue[arrival++];
                 enemies.Add(new Walker { lane = a.lane, z = level.spawn, type = a.type,
-                    hp = a.type.health, armor = a.type.armor });
+                    hp = a.type.health, armor = a.type.armor, crossing=level.backyard,
+                    nets=a.type.catches,diveWait=a.type.firstDive });
             }
 
+            for(int i=links.Count-1;i>=0;i--)
+            {
+                var link=links[i];
+                link.life-=dt;
+                if(link.life<=0) links.RemoveAt(i);
+                else links[i]=link;
+            }
+            if(level.backyard) Reveal();
             Produce(dt, player);
             Fire(dt);
             Advance(dt);
@@ -198,7 +210,7 @@ namespace Daybreak
             {
                 skyTimer += level.skyPeriod;
                 // Distribute daylight across the yard, starting near the porch.
-                int lane = (level.lanes / 2 + skyIndex * 3) % level.lanes;
+                int lane = (level.lanes / 2 + skyIndex * (level.lanes==6?5:3)) % level.lanes;
                 int row = (skyIndex * 3) % level.cells;
                 drops.Add(new Spark { lane = lane, z = level.Z(row), falling = true, value = level.pickupValue });
                 skyIndex++;
@@ -222,11 +234,12 @@ namespace Daybreak
             }
         }
 
-        Walker First(int lane, float from)
+        Walker First(int lane, float from, PlantType source=null, Walker skip=null,Walker skipOther=null)
         {
             Walker first = null;
             foreach (var e in enemies)
-                if (e.lane == lane && e.z >= from && e.z <= level.visibleFrom &&
+                if (e!=skip && e!=skipOther && !e.crossing && e.lane==lane && e.z>=from && e.z<=level.visibleFrom &&
+                    (e.diving<=0 || e.lit || (source && source.ability==Botany.Bubble)) &&
                     (first == null || e.z < first.z)) first = e;
             return first;
         }
@@ -263,7 +276,7 @@ namespace Daybreak
             for(int j=enemies.Count-1;j>=0;j--)
             {
                 var other=enemies[j];
-                if(other.lane==lane && other.z<=level.visibleFrom && Mathf.Abs(other.z-center)<=radius)
+                if(!other.crossing && (other.diving<=0 || other.lit) && other.lane==lane && other.z<=level.visibleFrom && Mathf.Abs(other.z-center)<=radius)
                     Damage(other,source.damage,source);
             }
         }
@@ -291,13 +304,24 @@ namespace Daybreak
                 }
                 p.timer=Mathf.Max(0,p.timer-dt);
                 if(p.timer>0 || p.type.ability is Botany.Guard or Botany.Shield or Botany.Float) continue;
-                if(p.type.IsGenerator)
+                if(p.type.ability==Botany.Nectar)
+                {
+                    if(!Restore(p)) continue;
+                }
+                else if(p.type.ability==Botany.Beacon)
+                {
+                    // The lens also works as a passive revealer between pulses.
+                    if(!enemies.Exists(e=>e.lit && e.diving>0 && Mathf.Abs(e.lane-p.lane)<=1 &&
+                        e.z>=p.z && e.z-p.z<=p.type.radius)) continue;
+                }
+                else if(p.type.IsGenerator)
                     drops.Add(new Spark {lane=p.lane,z=p.z+.45f,value=p.type.YieldAt(p.age,level.pickupValue)});
                 else
                 {
-                    var first=First(p.lane,p.z);
+                    var first=First(p.lane,p.z,p.type);
                     if(first==null) continue;
-                    if(p.type.ability==Botany.Thorns)
+                    if(p.type.ability==Botany.Thunder) Shock(p,first);
+                    else if(p.type.ability==Botany.Thorns)
                     {
                         if(first.z-p.z>p.type.radius) continue;
                         Burst(p.lane,p.z,p.type.radius,p.type);
@@ -318,14 +342,12 @@ namespace Daybreak
             {
                 var s=shots[i];
                 s.age+=dt;
-                Walker e=First(s.lane,s.z-.35f);
-                s.z+=dt*level.shotSpeed;
+                Walker e=First(s.lane,s.z-.35f,s.source,s.pierced);
+                s.z+=dt*level.shotSpeed*(s.source && s.source.ability==Botany.Bubble ? .55f : 1);
                 float limit=s.limit>0 ? s.limit : level.visibleFrom;
                 if(e!=null && e.z<=limit && s.z>=e.z-.35f)
                 {
-                    if(s.source && s.source.ability==Botany.Flare)
-                        Burst(s.lane,e.z,s.source.radius,s.source);
-                    else Damage(e,s.damage,s.source);
+                    if(Contact(s,e)) continue;
                 }
                 else if(s.z<=limit) continue;
                 shots.RemoveAt(i);
@@ -377,6 +399,14 @@ namespace Daybreak
             foreach(var e in enemies)
             {
                 e.age+=dt;
+                if(e.crossing)
+                {
+                    e.z=FenceRoute.Position(0,e.age).z;
+                    e.crossing=e.age<FenceRoute.Ground;
+                    continue;
+                }
+                e.catchTime=Mathf.Max(0,e.catchTime-dt);
+                e.trapped=Mathf.Max(0,e.trapped-dt);
                 e.hit=Mathf.Max(0,e.hit-dt);
                 e.mark=Mathf.Max(0,e.mark-dt);
                 e.dash=Mathf.Max(0,e.dash-dt);
@@ -402,6 +432,13 @@ namespace Daybreak
                 foreach(var p in plants)
                     if(p.lane==e.lane && grid[p.lane,p.row]==p && e.z>=p.z && e.z-p.z<=e.type.reach &&
                        (target==null || p.z>target.z)) target=p;
+                if(level.backyard) WaterMotion(e,dt,target);
+                if(e.trapped>0 || (target!=null && e.depth>0))
+                {
+                    e.biting=false;
+                    e.stride=0;
+                    continue;
+                }
                 e.biting=target!=null;
                 if(e.ringTime>0) continue;
                 if(!e.biting) e.z-=dt*e.type.speed*e.stride;

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Daybreak
 {
-    public enum Trait { Gardener, Armour, Courier, Apiarist, Potter, Lamp, Sleeper, Bell }
+    public enum Trait { Gardener, Armour, Courier, Apiarist, Potter, Lamp, Sleeper, Bell, Row, Diver, Net }
     [CreateAssetMenu(menuName = "Daybreak/Enemy")]
     public sealed class EnemyType : ScriptableObject
     {
@@ -12,7 +12,8 @@ namespace Daybreak
         public Sprite portrait;
         public float boost=1, radius;
         public float duration, ringInterval;
-        public int splash;
+        public int splash, catches;
+        public float waterPeriod, firstDive;
         public int health, armor, bite;
         public float speed, biteDelay;
         [Min(.1f)] public float reach = 1f;

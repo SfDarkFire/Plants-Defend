@@ -35,9 +35,9 @@ namespace Daybreak.Tests
                 Assert.AreEqual(id=="Halo", actor.lantern!=null, id);
                 var clips=actor.animator.runtimeAnimatorController.animationClips;
                 var walks=id=="Rivets" || id=="Potter" || id=="Courier" || id=="Apiarist";
-                CollectionAssert.AreEquivalent(walks? new[]{"Idle","Walk","Attack","Death"}:
+                CollectionAssert.AreEquivalent(walks? new[]{"Idle","Walk","Attack","Death","Climb","Descend"}:
                     new[]{"Idle","Attack","Death"},clips.Select(c=>c.name),id);
-                Assert.IsTrue(clips.All(c=>c.length>.5f && c.isLooping==(c.name=="Idle"||c.name=="Walk")), id);
+                Assert.IsTrue(clips.All(c=>c.length>.5f && c.isLooping==(c.name=="Idle"||c.name=="Walk"||c.name=="Climb"||c.name=="Descend")), id);
             }
         }
 

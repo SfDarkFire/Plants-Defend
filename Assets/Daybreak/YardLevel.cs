@@ -16,10 +16,15 @@ namespace Daybreak
         public string title;
         public PlantType reward;
         public float firstSky = 1, lifetime = 10;
-        public bool night;
+        public bool night, backyard;
+        public float PoolStart => firstRow-spacing*.5f;
+        public float PoolEnd => PoolStart+cells*spacing;
+        public bool InPool(int lane,float z) => IsWater(lane) && z>=PoolStart && z<=PoolEnd;
+        public float WaterDepth(int lane,float z) => !InPool(lane,z) ? 0 :
+            Mathf.SmoothStep(0,1,Mathf.Min(z-PoolStart,PoolEnd-z)/.9f);
         public int[] waterLanes = new int[0];
         public bool IsWater(int lane) => waterLanes!=null && System.Array.IndexOf(waterLanes,lane)>=0;
-        public GameObject mower, shot, sun, marker;
+        public GameObject mower, shot, sun, marker, air;
         public float X(int lane) => (lane - (lanes - 1) * .5f) * laneWidth;
         public float Z(int row) => firstRow + row * spacing;
         public Vector3 Position(int lane, int row) => new Vector3(X(lane), 0, Z(row));

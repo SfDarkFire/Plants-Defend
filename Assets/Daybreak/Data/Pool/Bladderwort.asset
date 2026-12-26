@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Bladderwort
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u041F\u0443\u0437\u044B\u0440\u0447\u0430\u0442\u043A\u0430"
+  description: "\u0412\u043E\u0434\u0430. \u041F\u043E\u0434\u043D\u0438\u043C\u0430\u0435\u0442 \u0438 \u0434\u0435\u0440\u0436\u0438\u0442 2 \u0441"
+  portrait: {fileID: 21300000, guid: d074ae14a583849458faa3fbf07b2b9e, type: 3}
+  ability: 12
+  firstProduction: 12
+  radius: 0
+  duration: 2
+  factor: 1
+  secondDelay: 0.28
+  matureAfter: 0
+  prefab: {fileID: 7242868745252129940, guid: 03aea9b9353d39b4ab87035b4ca71a08, type: 3}
+  price: 60
+  health: 95
+  damage: 12
+  healing: 0
+  projectile: {fileID: 1345881808404484042, guid: 197f2a118e6f5274f9ac5bbe3772f1d9, type: 3}
+  interval: 5

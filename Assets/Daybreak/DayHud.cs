@@ -14,7 +14,7 @@ namespace Daybreak
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
         public Button next, plan, helpButton, closeHelp;
-        public Button dayTab, nightTab, clear;
+        public Button dayTab, nightTab, poolTab, clear;
         public Image bloom, shooter;
         public TMP_Text collection, conditions;
         public GameObject controls, label, tip, alert;
@@ -40,6 +40,7 @@ namespace Daybreak
             }
             dayTab.onClick.AddListener(()=>Map(0));
             nightTab.onClick.AddListener(()=>Map(1));
+            poolTab.onClick.AddListener(()=>Map(2));
             clear.onClick.AddListener(()=>{ game.hand.Clear(); Options(); });
             ui.deploy.onClick.AddListener(game.Begin);
             ui.back.onClick.AddListener(game.Menu);
@@ -62,12 +63,15 @@ namespace Daybreak
         void Map(int page)
         {
             bool night=page==1;
-            if(game.lighting) game.lighting.SetNight(night);
-            bloom.sprite=game.Roster[night?7:0].portrait;
-            shooter.sprite=game.Roster[night?8:1].portrait;
-            dayTab.image.color=night ? baseColor : mint;
+            bool pool=page==2;
+            game.Preview(game.campaign.levels[page*10]);
+            bloom.sprite=game.Roster[pool?13:night?7:0].portrait;
+            shooter.sprite=game.Roster[pool?12:night?8:1].portrait;
+            dayTab.image.color=page==0 ? mint : baseColor;
+            poolTab.image.color=pool?new Color32(72,231,211,255):baseColor;
+            poolTab.GetComponentInChildren<TMP_Text>().color=pool?ink:Color.white;
             nightTab.image.color=night ? new Color32(138,216,255,255) : baseColor;
-            dayTab.GetComponentInChildren<TMP_Text>().color=night?Color.white:ink;
+            dayTab.GetComponentInChildren<TMP_Text>().color=page==0?ink:Color.white;
             nightTab.GetComponentInChildren<TMP_Text>().color=night?ink:Color.white;
             int won=0;
             for(int i=0;i<levels.Length;i++)
@@ -85,14 +89,14 @@ namespace Daybreak
                 levelMarks[i].sprite=complete?checkIcon:lockIcon;
                 levelMarks[i].color=complete?ink:muted;
             }
-            cleared.text=night && !game.Progress.Available(10) ? "После уровня 10" : $"Пройдено  {won} / 10";
+            cleared.text=!game.Progress.Available(page*10) ? $"После уровня {page*10}" : $"Пройдено  {won} / 10";
         }
 
         public void Options()
         {
             var l=game.level;
             collection.text=$"ВАШИ РАСТЕНИЯ    {game.hand.Count} / 8";
-            conditions.text=l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
+            conditions.text=l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
             conditions.color=l.night ? new Color32(138,216,255,255) : amber;
             clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
@@ -123,10 +127,15 @@ namespace Daybreak
             for(int i=0;i<enemies.Length;i++) enemies[i].transform.parent.gameObject.SetActive(i<slot);
             ui.deploy.interactable=game.ValidHand();
             bool starved=l.night && !game.hand.Exists(p=>p.IsGenerator);
-            help.color=!ui.deploy.interactable ? coral : starved ? amber : muted;
+            bool exposed=l.backyard && !game.hand.Exists(p=>p.Aquatic);
+            bool dryExposed=l.backyard && !game.hand.Exists(p=>!p.Aquatic && p.damage>0);
+            help.color=!ui.deploy.interactable ? coral : starved || exposed || dryExposed ? amber : muted;
             help.text=!ui.deploy.interactable ? "Нужен атакующий вид по стартовой цене." :
                 starved ? (game.Progress.Has(game.Roster[7]) ? "Без Златоцвета или Лунника запас энергии не пополнится." :
                     "Без Златоцвета запас энергии не пополнится.") :
+                dryExposed ? "Для защиты газона выберите стрелка, который растёт на суше." :
+                exposed ? "Для защиты воды выберите Плавунок или водное растение." :
+                l.backyard ? "На воде обычным растениям нужен Плавунок. По бассейну можно ходить." :
                 game.hand.Count==8 ? "Набор полон. Нажмите на выбранное растение, чтобы заменить его." :
                 "Порядок выбора задаёт клавиши 1–8. Повторный клик убирает вид.";
         }
@@ -144,6 +153,11 @@ namespace Daybreak
                 ((RectTransform)ui.cards[i].transform).anchoredPosition=new Vector2((i-(n-1)*.5f)*91,0);
             }
             var b=game.Round;
+            for(int i=0;i<ui.lines.Length;i++)
+            {
+                ui.lines[i].gameObject.SetActive(i<game.level.lanes);
+                ui.lines[i].rectTransform.anchoredPosition=new Vector2((i-(game.level.lanes-1)*.5f)*20,0);
+            }
             var times=game.level.schedule.flags;
             for(int i=0;i<flags.Length;i++)
             {
@@ -202,7 +216,7 @@ namespace Daybreak
             ui.hint.color=canDig?amber:reason==null?Color.white:coral;
             int danger=-1;
             float closest=game.level.Z(2);
-            for(int i=0;i<ui.lines.Length;i++)
+            for(int i=0;i<game.level.lanes;i++)
             {
                 bool threat=false;
                 foreach(var e in b.enemies)

@@ -61,7 +61,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits(bool night=false)
+    static void Portraits(bool night=false,bool pool=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -96,6 +96,19 @@ public static class DayContent
                 tex.Apply();
                 Object.DestroyImmediate(actor);
                 Write(tex,id);
+            }
+            if(pool)
+            {
+                Draw("Arrowleaf",.826f,.94f,155);
+                Draw("Bladderwort",.776f,.89f,166);
+                Draw("Pitcher",.75f,.89f,195);
+                Draw("Thunderpear",.82f,.891f,176);
+                Draw("Physalis",.858f,.95f,160);
+                Draw("Oarsman",1.56f,.835f,197);
+                Draw("Diver",1.594f,.84f,198);
+                Draw("Skimmer",1.56f,.868f,163);
+                cam.targetTexture=null;
+                return;
             }
             if(night)
             {
@@ -182,7 +195,8 @@ public static class DayContent
         if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Campaign"))
             AssetDatabase.CreateFolder("Assets/Daybreak/Data","Campaign");
         var c=Config<GardenCampaign>("FrontYard");
-        var nightsInstalled=c.levels!=null && c.levels.Length==20;
+        var poolInstalled=c.levels!=null && c.levels.Length>=30;
+        var nightsInstalled=c.levels!=null && c.levels.Length>=20;
         c.saveKey="Daybreak.FrontYard.1";
         var plants=new[]{
             Plant("Halo","Златоцвет","Даёт 20 энергии каждые 18 с",Botany.Light,40,65,0,18),
@@ -241,6 +255,7 @@ public static class DayContent
             }
             schedule.arrivals=events.ToArray();schedule.flags=flags.ToArray();
         }
+        if(poolInstalled) { NightData();return PoolData(); }
         if(nightsInstalled) return NightData();
         AssetDatabase.SaveAssets();
         return string.Join(", ",c.levels.Select(l=>l.title+" "+l.schedule.arrivals.Length));
@@ -264,6 +279,7 @@ public static class DayContent
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) throw new Exception("Clean editor required");
         Portraits(true);
         var c=Config<GardenCampaign>("FrontYard");
+        bool poolInstalled=c.levels.Length>=30;
         var day=c.levels.Take(10).ToArray();
         var kit=day[0];
         folder="Assets/Daybreak/Data/Night/";
@@ -271,7 +287,7 @@ public static class DayContent
         {
             var moon=Plant("Mooncap","Лунник","10 энергии, через 50 с даёт 30",Botany.Light,40,65,0,18);
             moon.matureAfter=50;
-            var spore=Plant("Spore","Споромёт","Три споры в пределах 8 м",Botany.Spore,50,80,16,2.1f,8);
+            var spore=Plant("Spore","Споромёт","Три споры на 8 м",Botany.Spore,50,80,16,2.1f,8);
             spore.secondDelay=.15f;
             var ink=Plant("Inkcap","Чернильник","Метка на 5 с, урон +50%",Botany.Ink,70,80,12,2.75f,0,5,1.5f);
             var shield=Plant("Shieldcap","Щитовик","Щит на 3 с каждые 9 с",Botany.Shield,60,345,0,9,0,3);
@@ -326,9 +342,162 @@ public static class DayContent
             }
             c.levels=levels.ToArray();
             AssetDatabase.SaveAssets();
+            if(poolInstalled) { folder=Data;return PoolData(); }
             return string.Join(", ",c.levels.Skip(10).Select(l=>l.title+" "+l.schedule.arrivals.Length));
         }
         finally { folder=Data; }
+    }
+
+    // Slots 3 and 4 are water. O oarsman, V diver, N net. A slash separates ranks.
+    static readonly string[] poolScores={
+        "26:..D... 40:....D. 53:.D.... 68*:D.DD.D/.D..D. 83:...D.. 95:....R. 111*:DDDDDD/..DD.. 126:.....C 141:.R.... 154*:DRDDRD/DDD.DD",
+        "26:...D.. 38:.....C 51:R..... 66*:DRDD.D/.D..RD 79:..D... 91:.C.... 106*:DDDDRD/R.DD.C 120:....A. 132:...D.. 145:D..... 159*:DRDDRC/DDDDDD/..DD..",
+        "26:.C.... 37:..D... 49:....R. 63*:CDDDRD/R.DD.D 77:...D.. 90:A..... 103*:DRDDRC/ACDDDD 116:.C.... 131:....R. 142:.....A 157*:RDDDDR/CADDDC/DRDDRD",
+        "25:..O... 38:R..... 49:...D.. 68*:.CDORD/DDD.DD 81:....C. 91:...O.. 104*:DDODRA/RDDDDC 116:.O.... 127*:RDOOCD/CCDDDR 140:..D... 152:.....R 167*:RCDOAD/DDODRR/..DD..",
+        "25:...O.. 37:.A.... 53:....C. 71*:DRODDC/R.DD.R 84:..O... 96:.....C 109*:CAOORR/RDDDDC/..D... 122:R..... 136*:RDOOCA/CDDDDR 148:.O.... 160:...O.. 175*:AROORC/CRDDCD/RDOODR",
+        "25:....A. 36:..O... 51:.....C 69*:RCOODD/DDDDRR 82:.R.... 93:...D.. 105*:CAOORD/RDDDCA/..DO.. 117:.....P 132*:RDOOAR/CCDDRD/..OD.. 146:.C.... 157:..O... 171*:PADOCP/RCOODR/DRDDAC/..DO..",
+        "25:..V... 36:.....R 50:.C.... 68*:DCOVAD/RDDDRC 81:...V.. 94:....P. 106*:PRVODA/ACDORC/D.DD.D 121:.A.... 135*:RDOVRP/CDDDAR/.DVO.D 149:..V... 161:C..... 177*:RCVOPR/AROVCD/PDODRC/.CDD.D",
+        "24:...V.. 35:R..... 50:....A. 68*:CAVORD/RDODRC/..DD.. 81:..O... 94:.P.... 107*:RPVVAR/ACOOCR/DRDDDD 123:.....A 137*:APOVCR/RCVORD/RDDDDC 152:..V... 164:.C.... 181*:PRVOPA/RCOVAR/ACVDCP/RDODRC",
+        "24:..V... 34:.C.... 52:.....P 72*:RCVORA/APDDRC/.DODD. 84:...O.. 97:....R. 110*:APVVCR/RCVORP/CAOODR/.DDD.. 125:.P.... 140*:RCVOPA/PAOVCR/RRVODD/..DD.. 155:...V.. 167:A..... 184*:PAVVCR/AROVCP/PCVORA/CRDORD/.DODD.",
+        "24:.N.... 35:..V... 55:....C. 78*:NRVORC/APOVCR/DRDDND 91:...O.. 104:.....N 117*:APVVNR/NCOOAP/RCVDRD/CDDDDC 133:.P.... 148*:RNVOPA/PCOVNR/ARVVDC/DRDDRD 163:...V.. 175:N..... 192*:PNVVNP/AROVCA/CPVONR/NRDVPC/CROODR"
+    };
+
+    static GameObject PoolProjectile(string name,bool bubble)
+    {
+        GameObject item;
+        if(bubble)
+        {
+            item=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Object.DestroyImmediate(item.GetComponent<Collider>());
+        }
+        else
+        {
+            item=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+            item.GetComponent<MeshFilter>().sharedMesh=Asset<GameObject>(Art+"Neighborhood/WaterDart.fbx")
+                .GetComponentInChildren<MeshFilter>().sharedMesh;
+        }
+        item.name=name;
+        item.GetComponent<Renderer>().sharedMaterial=Asset<Material>(Art+(bubble?"DewBubble":"Orchard")+".mat");
+        item.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        var prefab=PrefabUtility.SaveAsPrefabAsset(item,Art+name+".prefab");
+        Object.DestroyImmediate(item);
+        return prefab;
+    }
+
+    // The daylight crew has the same lower-body rig. Only copy shared bones, never
+    // the oarsman's arm/prop translations. Keep these clips on the five controllers.
+    static void CrossingClips(IEnumerable<EnemyType> enemies)
+    {
+        var clips=Asset<GameObject>(Art+"OarsmanActor.prefab").GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips;
+        foreach(var name in new[]{"Climb","Descend"})
+        {
+            var original=clips.Single(c=>c.name==name);
+            var path=Art+name+".anim";
+            var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+            if(!clip) AssetDatabase.CreateAsset(clip=new AnimationClip(),path);
+            clip.ClearCurves();
+            clip.frameRate=original.frameRate;
+            var bindings=AnimationUtility.GetCurveBindings(original)
+                .Where(b=>!b.path.Contains("/Arm_") || b.propertyName.Contains("Rotation")).ToArray();
+            AnimationUtility.SetEditorCurves(clip,bindings,bindings.Select(b=>AnimationUtility.GetEditorCurve(original,b)).ToArray());
+            var settings=AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime=true;
+            AnimationUtility.SetAnimationClipSettings(clip,settings);
+            EditorUtility.SetDirty(clip);
+            foreach(var e in enemies)
+            {
+                var ctrl=(UnityEditor.Animations.AnimatorController)e.prefab.GetComponent<ActorSkin>().animator.runtimeAnimatorController;
+                var sm=ctrl.layers[0].stateMachine;
+                var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==name) ??
+                    sm.AddState(name,new Vector3(535,name=="Climb"?50:130,0));
+                state.motion=clip;
+                EditorUtility.SetDirty(ctrl);
+            }
+        }
+    }
+
+    public static string PoolData()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty) throw new Exception("Clean editor required");
+        Portraits(pool:true);
+        var c=Config<GardenCampaign>("FrontYard");
+        if(c.levels.Length<20)throw new Exception("Install night chapter first");
+        if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Pool")) AssetDatabase.CreateFolder("Assets/Daybreak/Data","Pool");
+        folder="Assets/Daybreak/Data/Pool/";
+        try
+        {
+            var arrow=Plant("Arrowleaf","Стрелолист","Вода. Пробивает две цели",Botany.Arrow,80,105,34,2.1f,0,0,.62f);
+            arrow.projectile=PoolProjectile("WaterDart",false);
+            var bubble=Plant("Bladderwort","Пузырчатка","Вода. Поднимает и держит 2 с",Botany.Bubble,60,95,12,5,0,2);
+            bubble.projectile=PoolProjectile("AirPocket",true);
+            var jug=Plant("Pitcher","Кувшинчик","Лечит соседа на 35",Botany.Nectar,60,110,0,5);
+            jug.healing=35;
+            var pear=Plant("Thunderpear","Громогруша","До 3 целей сквозь сачок",Botany.Thunder,120,105,40,2.35f,4.6f,0,.75f);
+            var lamp=Plant("Physalis","Физалис","Освещает воду впереди",Botany.Beacon,40,95,0,3,14);
+            var rewards=new[]{arrow,bubble,jug,pear,lamp};
+            c.catalog=c.catalog.Take(12).Concat(rewards).ToArray();
+            var row=Enemy("Oarsman","Гребец","Ускоряется при гребке",Trait.Row,125,0,1.04f,19,2.27f);
+            row.waterPeriod=1.2f;
+            row.duration=.54f;
+            var diver=Enemy("Diver","Водолаз","Ныряет до укуса",Trait.Diver,112,0,1.38f,22);
+            diver.duration=3.45f;
+            diver.waterPeriod=2.7f;
+            diver.firstDive=1.16f;
+            var net=Enemy("Skimmer","Чистильщик","Ловит три снаряда",Trait.Net,145,0,1.15f,25);
+            net.catches=3;
+            c.enemies=c.enemies.Take(8).Concat(new[]{row,diver,net}).ToArray();
+            CrossingClips(c.enemies.Take(5));
+            var levels=c.levels.Take(20).ToList();
+            var kit=levels[0];
+            var titles=new[]{"Кромка воды","Солнечные блики","Две дорожки","Первый гребок","Быстрая вода",
+                "Тёплое течение","Под поверхностью","Глубокий заплыв","Встречная волна","Последний заплыв"};
+            for(int i=0;i<poolScores.Length;i++)
+            {
+                var l=Config<YardLevel>("Pool"+(21+i));
+                levels.Add(l);
+                l.backyard=true;
+                l.night=false;
+                l.lanes=6;
+                l.waterLanes=new[]{2,3};
+                l.spawn=FenceRoute.Spawn;
+                l.visibleFrom=FenceRoute.Landing;
+                l.title=titles[i];
+                l.mower=kit.mower;l.shot=kit.shot;l.marker=kit.marker;l.sun=kit.sun;
+                l.air=bubble.projectile;
+                l.skyPeriod=12;l.firstSky=10;l.lifetime=10;
+                l.startEnergy=new[]{180,180,180,240,220,220,240,260,280,300}[i];
+                l.reward=i%2==1 ? rewards[i/2] : null;
+                l.plants=new[]{0,11,1,6,12,13,15,10,14,8,2,3}.Select(j=>c.catalog[j]).ToArray();
+                var table=l.schedule=Config<Wave>("Spawns"+(21+i));
+                var list=new List<Arrival>();
+                var flags=new List<float>();
+                foreach(string entry in poolScores[i].Split(' '))
+                {
+                    var pair=entry.Split(':');
+                    int at=int.Parse(pair[0].TrimEnd('*'));
+                    if(pair[0].EndsWith("*")) flags.Add(at);
+                    int rank=0;
+                    foreach(string line in pair[1].Split('/'))
+                    {
+                        if(line.Length!=6)throw new Exception(line);
+                        for(int lane=0;lane<6;lane++)
+                        {
+                            if(line[lane]=='.') continue;
+                            var foe=c.enemies["DRCAPLSBOVN".IndexOf(line[lane])];
+                            if(foe.trait==Trait.Diver && !l.IsWater(lane))throw new Exception(line);
+                            list.Add(new Arrival{delay=at+2.85f*rank,lane=lane,type=foe,count=1});
+                        }
+                        rank++;
+                    }
+                }
+                table.flags=flags.ToArray();
+                table.arrivals=list.ToArray();
+            }
+            c.levels=levels.ToArray();
+            AssetDatabase.SaveAssets();
+            return string.Join(", ",levels.Skip(20).Select(l=>l.title+" "+l.schedule.arrivals.Length));
+        }
+        finally {folder=Data;}
     }
 
     public static string Bake()
