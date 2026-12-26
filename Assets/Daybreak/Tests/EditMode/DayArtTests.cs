@@ -109,6 +109,56 @@ namespace Daybreak.Tests
         }
 
         [Test]
+        public void NeighbourFencesJoinAtPostsExceptAtTheSixWalks()
+        {
+            var street=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"GardenBlock.prefab").transform.Find("Neighborhood");
+            var pieces=street.GetComponentsInChildren<MeshRenderer>();
+            var panels=pieces.Where(r=>r.name=="Picket").Select(r=>r.transform).ToArray();
+            // The authored panel spans 2.8 m and includes the post at local +X.
+            Vector3 End(Transform t,int sign) => t.TransformPoint(Vector3.right*(sign*1.4f));
+            var ends=panels.SelectMany(t=>new[]{End(t,1),End(t,-1)}).ToArray();
+            var posts=panels.Select(t=>End(t,1)).Concat(pieces.Where(r=>r.name=="EndPost")
+                .Select(r=>r.transform.position)).ToArray();
+            bool Same(Vector3 a,Vector3 b) => (a-b).sqrMagnitude<.0001f;
+            foreach(var end in ends)
+                Assert.AreEqual(1,posts.Count(p=>Same(p,end)),"Missing or doubled post at "+end);
+            // The two long garden fences continue behind the player's house.
+            float rear=pieces.Single(r=>r.name=="Hearth").bounds.min.z;
+            var openings=posts.Where(p=>p.z>rear && ends.Count(e=>Same(p,e))==1).ToArray();
+            Assert.AreEqual(12,openings.Length);
+            foreach(var walk in pieces.Where(r=>r.name=="Walk"))
+            {
+                var b=walk.bounds;
+                var gate=openings.Where(p=>p.z>b.min.z && p.z<b.max.z && Mathf.Abs(p.x-b.center.x)<1.5f).ToArray();
+                Assert.AreEqual(2,gate.Length,walk.transform.position.ToString());
+                Assert.AreEqual(gate[0].z,gate[1].z,.01f);
+                Assert.Less(gate.Min(p=>p.x),b.min.x-.15f);
+                Assert.Greater(gate.Max(p=>p.x),b.max.x+.15f);
+            }
+        }
+
+        [Test]
+        public void YardSansContainsBakedRussianGlyphs()
+        {
+            var font=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>("Assets/Daybreak/Paint/YardSans.asset");
+            Assert.AreEqual(TMPro.AtlasPopulationMode.Static,font.atlasPopulationMode);
+            Assert.AreSame(font.atlasTexture,font.material.mainTexture);
+            Assert.AreEqual(font.atlasWidth,font.atlasTexture.width);
+            Assert.AreEqual(font.atlasHeight,font.atlasTexture.height);
+            const string symbols="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789×•–%WASDEF";
+            foreach(char c in symbols)
+            {
+                var glyph=font.characterTable.SingleOrDefault(g=>g.unicode==c);
+                Assert.NotNull(glyph,c.ToString());
+                var rect=glyph.glyph.glyphRect;
+                Assert.AreEqual(0,glyph.glyph.atlasIndex);
+                Assert.Greater(rect.width*rect.height,0,c.ToString());
+                Assert.LessOrEqual(rect.x+rect.width,font.atlasWidth);
+                Assert.LessOrEqual(rect.y+rect.height,font.atlasHeight);
+            }
+        }
+
+        [Test]
         public void FortyBedsAndClearCemeteryEntrance()
         {
             var yard=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"GardenBlock.prefab");

@@ -118,9 +118,44 @@ public static class BuildHud
         AssetDatabase.CreateAsset(font,"Assets/Daybreak/Paint/YardSans.asset");
         AssetDatabase.AddObjectToAsset(font.atlasTexture,font);
         AssetDatabase.AddObjectToAsset(font.material,font);
-        font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя 0123456789+/-!.,•WSDAEsc");
-        EditorUtility.SetDirty(font);
+        Bake(font,face);
         AssetDatabase.SaveAssets();
+    }
+
+    // Keep existing font, material and texture file IDs used by the scenes.
+    // Rebuild this atlas when the game's supported alphabet changes.
+    public static string BakeYardSans()
+    {
+        if(EditorApplication.isPlaying || EditorApplication.isCompiling)
+            throw new System.InvalidOperationException("Run the font bake in Edit Mode.");
+        var target=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Daybreak/Paint/YardSans.asset");
+        var face=AssetDatabase.LoadAssetAtPath<Font>("Assets/TextMesh Pro/Fonts/LiberationSans.ttf");
+        Bake(target,face);
+        AssetDatabase.SaveAssetIfDirty(target);
+        return $"{target.name}: {target.characterTable.Count} characters, {target.atlasTexture.width} x {target.atlasTexture.height}";
+    }
+
+    static void Bake(TMP_FontAsset target,Font face)
+    {
+        const string ru="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+        string characters=ru+"×•–—«»…№±°";
+        for(char c=' ';c<='~';c++) characters+=c;
+        var data=new SerializedObject(target);
+        data.FindProperty("m_SourceFontFile").objectReferenceValue=face;
+        data.FindProperty("m_ClearDynamicDataOnBuild").boolValue=false;
+        data.ApplyModifiedPropertiesWithoutUndo();
+        target.atlasPopulationMode=AtlasPopulationMode.Dynamic;
+        target.isMultiAtlasTexturesEnabled=false;
+        target.ClearFontAssetData(true);
+        target.ReadFontAssetDefinition();
+        if(!target.TryAddCharacters(characters,out string missing,true))
+            throw new System.Exception("Incomplete YardSans atlas: "+missing);
+        target.atlasPopulationMode=AtlasPopulationMode.Static;
+        target.ReadFontAssetDefinition();
+        target.material.mainTexture=target.atlasTexture;
+        EditorUtility.SetDirty(target.atlasTexture);
+        EditorUtility.SetDirty(target.material);
+        EditorUtility.SetDirty(target);
     }
 
     public static string Create()

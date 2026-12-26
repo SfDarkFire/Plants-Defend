@@ -78,6 +78,8 @@ public static class BuildGarden
     }
 
     const float StreetZ=25.674f, Sidewalk=4.328f, HouseZ=-5.28f;
+    const float NearDoor=17.84f, OuterDoor=34.36f, FarDoor=30.4f, GardenEdge=9.24f;
+    static float FenceZ(int facing) => StreetZ-facing*(Sidewalk+1.592f);
     static void Street()
     {
         // Unbroken ground beyond the camera range, including the back of the house.
@@ -88,9 +90,9 @@ public static class BuildGarden
         for(int k=-1;k<=1;k+=2)
         {
             Verge(k);
-            Lot(k>0?"Villa":"Cottage",k*17.84f,k>0?8.23f:9.75f,1);
-            Lot(k>0?"Cottage":"Villa",k*34.36f,k>0?10.19f:7.18f,1);
-            Lot(k>0?"Porch":"Villa",k*30.4f,StreetZ+15.3f,-1);
+            Lot(k>0?"Villa":"Cottage",k*NearDoor,k>0?8.23f:9.75f,1);
+            Lot(k>0?"Cottage":"Villa",k*OuterDoor,k>0?10.19f:7.18f,1);
+            Lot(k>0?"Porch":"Villa",k*FarDoor,StreetZ+15.3f,-1);
             Place("StreetLamp",k*25.63f,0,20.39f,0,1.063f);
             Place("StreetLamp",k*21.35f,0,30.77f);
             Place("Linden",k*25.87f,0,15.47f,k*27,1.06f);
@@ -128,18 +130,65 @@ public static class BuildGarden
         }
         Place("Grove",0,0,-61,0,1.38f);
         Place("Grove",0,0,87,180,1.28f);
+        Fences();
+    }
+
+    static void Fences()
+    {
+        const float span=2.8f, halfGate=1.12f, divider=24.36f;
+        const float farEdge=23.91f, farOuter=37.42f, farBack=50.55f;
+        float front=FenceZ(1), back=front-9*span, far=FenceZ(-1);
+        for(int k=-1;k<=1;k+=2)
+        {
+            // The western corner follows the hill. Leave room for the eastern oak.
+            float outer=k<0?39.87f:40.32f;
+            // Picket has a post at local +X only. Point that end at the start
+            // of each run, so a corner or T junction needs exactly one post.
+            void Run(float x,float z,float endX,float endZ,bool cap=false)
+            {
+                var start=new Vector3(k*x,0,z);
+                var end=new Vector3(k*endX,0,endZ);
+                var delta=end-start;
+                int count=Mathf.Max(1,Mathf.RoundToInt(delta.magnitude/span));
+                // Mirror only the depth when traversing the frontage in reverse.
+                // The rails stay inside both gardens without moving a shared post.
+                float depth=z==endZ ? Mathf.Sign(delta.x)*(z==front||z==farBack?-1:1)
+                    : x==outer ? -k : k;
+                var scale=new Vector3(delta.magnitude/(span*count),1,depth);
+                float yaw=Mathf.Atan2(delta.z,-delta.x)*Mathf.Rad2Deg;
+                for(int i=0;i<count;i++)
+                {
+                    var p=start+delta*((i+.5f)/count);
+                    Place("Picket",p.x,0,p.z,yaw,size:scale);
+                }
+                if(cap) Place("EndPost",end.x,0,end.z);
+            }
+
+            Run(GardenEdge,front,GardenEdge,front-22*span,true);
+            Run(NearDoor-halfGate,front,GardenEdge,front);
+            Run(NearDoor+halfGate,front,divider,front);
+            Run(OuterDoor-halfGate,front,divider,front);
+            Run(OuterDoor+halfGate,front,outer,front);
+            Run(outer,front,outer,back);
+            Run(outer,back,divider,back);
+            Run(divider,back,GardenEdge,back);
+            Run(divider,front,divider,back);
+
+            Run(FarDoor+halfGate,far,farOuter,far);
+            Run(farOuter,far,farOuter,farBack);
+            Run(farOuter,farBack,farEdge,farBack);
+            Run(farEdge,farBack,farEdge,far);
+            Run(farEdge,far,FarDoor-halfGate,far,true);
+        }
     }
 
     static void Verge(int k)
     {
         Place("Mailbox",8.465f*k,0,19.188f,12*k);
-        Place("EndPost",k*9.24f,0,k<0?20.55f:-41.05f);
         // Keep the entire walkway beside the beds clear, including the two rear corners.
-        for(int j=0;j<22;j++)
+        for(int j=0;j<9;j++)
         {
             float z=19.15f-j*2.8f;
-            Place("Picket",k*9.24f,0,z,-90*k);
-            if(j>8) continue;
             Place("Hedge",k*8.435f,0,z+(j==0?1.008f:.525f),0,.949f+.045f*(j%2));
             Place(new[]{"Marigolds","Lavender","Daisies"}[(j+k+3)%3],k*8.411f,0,z-.74f,
                 4*k*(j%2),.737f+.035f*(j%3));
@@ -158,14 +207,11 @@ public static class BuildGarden
         Place(model,x,0,z,facing==1?0:180);
         float start=z+facing*6.155f;
         float curb=StreetZ-facing*Sidewalk;
-        float gate=curb-facing*1.592f;
+        float gate=FenceZ(facing);
         Place("Walk",x,0,start,facing==1?0:180,size:new Vector3(1,1,Mathf.Abs(curb-start)));
         Place("Mailbox",x+facing*1.369f,0,gate+facing*.867f,facing==1?0:180,.836f);
         for(int k=-1;k<=1;k+=2)
         {
-            Place("EndPost",x+k*(k==facing?7.05f:1.45f),0,gate);
-            for(int j=0;j<2;j++)
-                Place("Picket",x+k*(2.85f+2.8f*j),0,gate,90+90*facing);
             Place("Hedge",x+k*2.481f,0,start-.48f*facing,0,1.24f);
             Place(k<0?"Daisies":"Marigolds",x+k*3.661f,0,start-.34f*facing,12*k,.823f);
             Place("Lavender",x+k*1.47f,0,gate-1.026f*facing,0,.798f);
@@ -296,7 +342,9 @@ public static class BuildGarden
         Object.DestroyImmediate(root.gameObject);
         return prefab;
     }
-    public static string Landscape()
+    public static string Landscape() => RefreshStreet(false);
+    public static string Refence() => RefreshStreet(true);
+    static string RefreshStreet(bool fencesOnly)
     {
         if(EditorApplication.isPlaying || EditorApplication.isCompiling ||
             Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
@@ -310,8 +358,12 @@ public static class BuildGarden
             // Preserve all existing references, beds, graves and mist banks.
             section=garden.transform.Find("Neighborhood");
             for(int i=section.childCount-1;i>=0;i--)
-                Object.DestroyImmediate(section.GetChild(i).gameObject);
-            Street();
+            {
+                var child=section.GetChild(i);
+                if(!fencesOnly || child.name is "Picket" or "EndPost") Object.DestroyImmediate(child.gameObject);
+            }
+            if(fencesOnly) Fences();
+            else Street();
             PrefabUtility.SaveAsPrefabAsset(garden,path,out bool saved);
             if(!saved) throw new Exception(path);
             return $"Updated {section.childCount} street objects";
