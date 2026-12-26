@@ -45,14 +45,42 @@ public static class NightStudio
         var windows=Paint("LitWindows");
         windows.SetFloat("_Windows",1);
         EditorUtility.SetDirty(windows);
-        var garden=Place("GardenBlock",Vector3.zero);
-        foreach(var r in garden.GetComponentsInChildren<MeshRenderer>())
+        Apply(Place("GardenBlock",Vector3.zero).transform,grass,town,windows);
+    }
+
+    static void Apply(Transform group,Material grass,Material town,Material windows)
+    {
+        foreach(var r in group.GetComponentsInChildren<MeshRenderer>())
         {
             if(r.name=="Violet haze") continue;
-            bool house=r.name is "Gatepost" or "Chapel" or "Villa" or "Porch" or "Cottage";
-            r.sharedMaterial=house?windows:r.sharedMaterial.name=="Turf"?grass:town;
+            bool house=r.name is "Gatepost" or "Chapel" or "Villa" or "Porch" or "Cottage" or "Hearth" or "StreetLamp";
+            bool turf=r.sharedMaterial==grass || r.sharedMaterial.name=="Turf" || r.name is "Hill" or "Meadow";
+            r.sharedMaterial=house?windows:turf?grass:town;
             PrefabUtility.RecordPrefabInstancePropertyModifications(r);
         }
+    }
+
+    // Run after BuildGarden.Landscape. The studio stores its materials as prefab
+    // overrides, while the campaign switches them at runtime.
+    public static string RefreshStreet()
+    {
+        if(EditorApplication.isPlaying || SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
+            SceneManager.GetActiveScene().path==Path) throw new Exception("Open a clean campaign scene first");
+        var scene=EditorSceneManager.OpenScene(Path,OpenSceneMode.Additive);
+        try
+        {
+            var garden=scene.GetRootGameObjects().Single(r=>r.name=="GardenBlock");
+            // Drop only the material slots whose old street renderers no longer exist.
+            var mods=PrefabUtility.GetPropertyModifications(garden);
+            var live=mods.Where(m=>m.target || m.propertyPath!="m_Materials.Array.data[0]").ToArray();
+            if(live.Length!=mods.Length) PrefabUtility.SetPropertyModifications(garden,live);
+            Apply(garden.transform.Find("Neighborhood"),Asset<Material>(Art+"MoonTurf.mat"),
+                Asset<Material>(Art+"MoonTown.mat"),Asset<Material>(Art+"LitWindows.mat"));
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene)) throw new Exception(Path);
+            return "Updated night materials on the studio street";
+        }
+        finally { EditorSceneManager.CloseScene(scene,true); }
     }
 
     static void Mooncap()

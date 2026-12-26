@@ -42,6 +42,73 @@ namespace Daybreak.Tests
         }
 
         [Test]
+        public void HomeHasTwoOpposingSlopesAndAClearFiveRowDeck()
+        {
+            var street=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"GardenBlock.prefab").transform.Find("Neighborhood");
+            var level=AssetDatabase.LoadAssetAtPath<YardLevel>("Assets/Daybreak/Data/Day/FrontYardDay.asset");
+            var roof=street.Find("Sunroof").GetComponent<MeshFilter>();
+            var house=street.Find("Hearth").GetComponent<MeshFilter>();
+            Assert.AreEqual(house.transform.position,roof.transform.position);
+            Assert.AreEqual(Vector3.one,roof.transform.localScale);
+            var bounds=roof.sharedMesh.bounds;
+            float run=5*level.spacing, width=5*level.laneWidth;
+            Assert.That(bounds.size.x,Is.InRange(width,width+1));
+            Assert.That(bounds.size.z,Is.InRange(3*run,3*run+1));
+            // Sample the faces, since the long deck panels have vertices only at their ends.
+            var probe=EditorUtility.CreateGameObjectWithHideFlags("Roof probe",HideFlags.HideAndDontSave,typeof(MeshCollider));
+            try
+            {
+                var surface=probe.GetComponent<MeshCollider>();
+                surface.sharedMesh=roof.sharedMesh;
+                for(int lane=0;lane<5;lane++)
+                {
+                    float last=0;
+                    for(int row=0;row<15;row++)
+                    {
+                        var origin=new Vector3(level.X(lane),bounds.max.y+1,bounds.center.z+(7-row)*level.spacing);
+                        Assert.True(surface.Raycast(new Ray(origin,Vector3.down),out var hit,10),$"lane {lane} row {row}");
+                        float delta=hit.point.y-last;
+                        if(row>0 && row<5) Assert.That(delta,Is.InRange(.55f,.9f));
+                        if(row>=5 && row<10) Assert.AreEqual(bounds.max.y,hit.point.y,.2f);
+                        if(row>10) Assert.That(delta,Is.InRange(-.9f,-.55f));
+                        last=hit.point.y;
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(probe); }
+            Assert.False(house.sharedMesh.vertices.Any(v=>v.y>bounds.min.y+.3f && Mathf.Abs(v.x)<width/2));
+        }
+
+        [Test]
+        public void EachNeighbourHasAnOpenWalkFromTheStepsToThePavement()
+        {
+            var street=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"GardenBlock.prefab").transform.Find("Neighborhood");
+            var meshes=street.GetComponentsInChildren<MeshRenderer>();
+            var houses=meshes.Where(m=>m.name is "Cottage" or "Porch" or "Villa").ToArray();
+            var road=meshes.Single(m=>m.name=="Road" && m.transform.position.x==0).bounds;
+            var fences=meshes.Where(m=>m.name is "Picket" or "EndPost").ToArray();
+            Assert.AreEqual(6,houses.Length);
+            foreach(var house in houses)
+            {
+                float side=Mathf.Sign(road.center.z-house.bounds.center.z);
+                Assert.AreEqual(side,house.transform.forward.z,.001f);
+                var walk=meshes.Single(m=>m.name=="Walk" && Mathf.Abs(m.bounds.center.x-house.bounds.center.x)<.01f);
+                Assert.AreEqual(house.bounds.center.z+side*house.bounds.extents.z,
+                    walk.bounds.center.z-side*walk.bounds.extents.z,.02f);
+                Assert.AreEqual(road.center.z-side*road.extents.z,
+                    walk.bounds.center.z+side*walk.bounds.extents.z,.02f);
+                Assert.False(fences.Any(f=>f.bounds.Intersects(walk.bounds)||f.bounds.Intersects(house.bounds)));
+                Assert.False(houses.Any(h=>h!=house && h.bounds.Intersects(house.bounds)));
+            }
+            foreach(int k in new[]{-1,1})
+            {
+                var bend=meshes.Single(m=>m.name=="Bend" && k*m.bounds.center.x>0);
+                var touching=meshes.Count(m=>m.name=="Road" && bend.bounds.SqrDistance(m.bounds.ClosestPoint(bend.bounds.center))<.001f);
+                Assert.AreEqual(2,touching);
+            }
+        }
+
+        [Test]
         public void FortyBedsAndClearCemeteryEntrance()
         {
             var yard=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"GardenBlock.prefab");

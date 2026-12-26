@@ -26,7 +26,7 @@ namespace Daybreak
                 nightPaint=System.Array.ConvertAll(surfaces,r=>r.name switch
                 {
                     "Violet haze" => r.sharedMaterial,
-                    "Gatepost" or "Chapel" or "Villa" or "Porch" or "Cottage" => windows,
+                    "Gatepost" or "Chapel" or "Villa" or "Porch" or "Cottage" or "Hearth" or "StreetLamp" => windows,
                     _ => r.sharedMaterial.name=="Turf" ? moonGrass : moonTown
                 });
                 daylight=sun.color;

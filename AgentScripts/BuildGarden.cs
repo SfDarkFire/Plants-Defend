@@ -59,7 +59,8 @@ public static class BuildGarden
         var rend=g.GetComponent<MeshRenderer>();
         bool green=name=="Lawn"||name=="Stripe"||name=="Meadow"||name=="Hill";
         rend.sharedMaterial=green?turf:name=="Sun"||name=="Seed"?sun:paint;
-        if(green||name=="Tufts"||name=="Road")rend.shadowCastingMode=ShadowCastingMode.Off;
+        if(green||name is "Tufts" or "Road" or "Walk" or "Bend" or "Grove")
+            rend.shadowCastingMode=ShadowCastingMode.Off;
         return g;
     }
     static void Lawn(YardLevel level)
@@ -73,38 +74,101 @@ public static class BuildGarden
             Place("Tufts",x,0,z,(l+r)%2==0?0:180);
         }
         Group("Neighborhood");
-        Place("Meadow",0,-.026f,9,size:new Vector3(39,1,39));
-        Place("Porch",0,0,-7.42f,0,1.012f);
-        for(int j=-10;j<=10;j++) Place("Road",4*j,0,25.674f,180,size:new Vector3(1.001f,1,1));
-        for(int side=-1;side<=1;side+=2)
+        Street();
+    }
+
+    const float StreetZ=25.674f, Sidewalk=4.328f, HouseZ=-5.28f;
+    static void Street()
+    {
+        // Unbroken ground beyond the camera range, including the back of the house.
+        Place("Meadow",0,-.026f,9,size:new Vector3(120,1,132));
+        Place("Hearth",0,0,HouseZ);
+        Place("Sunroof",0,0,HouseZ);
+        for(int j=-10;j<=10;j++) Place("Road",4*j,0,StreetZ,180);
+        for(int k=-1;k<=1;k+=2)
         {
-            int k=side;
-            Place("Mailbox",7.58f*k,0,20.78f,15*k);
-            for(int j=-2;j<8;j++)
+            Verge(k);
+            Lot(k>0?"Villa":"Cottage",k*17.84f,k>0?8.23f:9.75f,1);
+            Lot(k>0?"Cottage":"Villa",k*34.36f,k>0?10.19f:7.18f,1);
+            Lot(k>0?"Porch":"Villa",k*30.4f,StreetZ+15.3f,-1);
+            Place("StreetLamp",k*25.63f,0,20.39f,0,1.063f);
+            Place("StreetLamp",k*21.35f,0,30.77f);
+            Place("Linden",k*25.87f,0,15.47f,k*27,1.06f);
+            Place("Oak",k*26,0,1.52f,k*11,1.14f);
+            Place("Oak",k*11.05f,0,2.58f,k*16,.79f);
+            Place("Linden",k*12.98f,0,-2.62f,k*25,1.106f);
+            Place("Oak",k*38.69f,0,17.1f,k*18,.88f);
+            Place("Linden",k*39.12f,0,36.98f,k*53,1.036f);
+            Place("Cypress",k*22.87f,0,34.4f,k*45,1.22f);
+            for(int j=0;j<3;j++)
             {
-                float z=1.5f+j*2.8f;
-                Place("Picket",k*8.784f,0,z,-90*k);
-                Place("Hedge",k*8.255f,0,z+.62f,13*j,R(.91f,1.2f));
-                Place(new[]{"Marigolds","Lavender","Daisies"}[(j+3)%3],k*8.113f,0,z-.53f,R(-43,43),R(.82f,1.15f));
+                Place("Hedge",k*(10.42f+.999f*j),0,17.85f,18*j,1.073f);
+                Place("Hedge",k*(21.36f+.976f*j),0,16.91f,13*j,1.18f);
+                Place("Hedge",k*(25.25f+.94f*j),0,11.44f,33*j,1.09f);
             }
-            Place("Oak",k*9.932f,0,-.8f,k*38,1.42f);
-            Place("Linden",k*10.36f,0,12.74f,k*15,1.273f);
-            Place("Oak",k*10.5f,0,19.65f,k*47,1.22f);
-            for(int j=0;j<4;j++)
-            {
-                Place((j%2==0)==(k>0)?"Villa":"Cottage",k*16.36f,0,14.4f-j*10.89f,-k*90);
-                Place(j%2!=0?"Villa":k<0?"Cottage":"Porch",k*(21.1f+j*10.62f),0,37.31f,180);
-                Place("Linden",k*(16.1f+j*10.86f),0,32.84f,R(0,360),R(.98f,1.36f));
-                Place("Oak",k*21.18f,0,18.05f-j*11.41f,R(0,360),R(1.11f,1.76f));
-                Place("Picket",k*(5.6f+2.8f*j),0,-5);
-                Place("Lavender",k*R(4.98f,7.77f),0,-3+j*.656f,0,R(.92f,1.396f));
-            }
-            for(int j=0;j<8;j++)
-            {
-                Place("Hedge",k*(9.48f+j*1.464f),0,20.32f,23*j,R(1,1.44f));
-                Place("Hedge",k*10,0,j*2.7f,R(0,180),1.588f);
-                Place("Oak",k*(6+j*5.5f),0,-16,R(0,360),1.589f);
-            }
+            // Opposing quarter turns, followed by a straight behind the inner bank.
+            Place("Bend",k*42,0,StreetZ,k==1?0:180);
+            for(int i=0;i<7;i++)
+                Place("Road",k*56,0,StreetZ+k*(16+4*i),90);
+            Place("Hill",k*45.4f,0,StreetZ+k*13.4f,0,size:new Vector3(.94f,2.69f,1.041f));
+            Place("Oak",k*45.1f,2.37f,StreetZ+k*13.66f,k*18,1.284f);
+            Place("Cypress",k*47.2f,1.57f,StreetZ+k*10.498f,k*88,1.325f);
+            Place("Linden",k*48.82f,0,StreetZ-k*8.15f,14,1.357f);
+            Place("StreetLamp",k*42.51f,0,StreetZ-k*5.09f);
+            Place("Chevron",k*53.93f,0,StreetZ-k*1.551f,-90*k);
+            Place("Chevron",k*58.63f,0,StreetZ+k*3.47f,-90*k);
+            // Three depths of vegetation hide the land edge when looking along the road.
+            Place("Grove",k*47.75f,0,StreetZ+k*32,90*k,size:new Vector3(.932f,.656f,.578f));
+            Place("Grove",k*52,0,StreetZ+k*49.7f,0,1.17f);
+            Place("Grove",k*29,0,-13,0,.89f);
+            Place("Grove",k*34,0,-40,0,1.159f);
+            Place("Grove",k*29,0,58,180,.85f);
+            for(int j=-2;j<=2;j++)
+                Place("Grove",k*(70+2*(j%2)),0,17+33*j,90*k,1.114f+.084f*j);
+        }
+        Place("Grove",0,0,-61,0,1.38f);
+        Place("Grove",0,0,87,180,1.28f);
+    }
+
+    static void Verge(int k)
+    {
+        Place("Mailbox",8.465f*k,0,19.188f,12*k);
+        Place("EndPost",k*9.24f,0,k<0?20.55f:-41.05f);
+        // Keep the entire walkway beside the beds clear, including the two rear corners.
+        for(int j=0;j<22;j++)
+        {
+            float z=19.15f-j*2.8f;
+            Place("Picket",k*9.24f,0,z,-90*k);
+            if(j>8) continue;
+            Place("Hedge",k*8.435f,0,z+(j==0?1.008f:.525f),0,.949f+.045f*(j%2));
+            Place(new[]{"Marigolds","Lavender","Daisies"}[(j+k+3)%3],k*8.411f,0,z-.74f,
+                4*k*(j%2),.737f+.035f*(j%3));
+        }
+        for(int i=0;i<5;i++)
+        {
+            Place("Hedge",k*(3.278f+i*.921f),0,-3.124f,15*i,1.054f);
+            Place(i%2==0?"Lavender":"Marigolds",k*(3.25f+i*.97f),0,-2.116f,7*i,.795f);
+        }
+    }
+
+    static void Lot(string model,float x,float z,int facing)
+    {
+        // Cottage, Porch and Villa share a footprint. Their bottom tread ends 6.155 m
+        // from the pivot. Reserve a straight, open walk from there to the pavement.
+        Place(model,x,0,z,facing==1?0:180);
+        float start=z+facing*6.155f;
+        float curb=StreetZ-facing*Sidewalk;
+        float gate=curb-facing*1.592f;
+        Place("Walk",x,0,start,facing==1?0:180,size:new Vector3(1,1,Mathf.Abs(curb-start)));
+        Place("Mailbox",x+facing*1.369f,0,gate+facing*.867f,facing==1?0:180,.836f);
+        for(int k=-1;k<=1;k+=2)
+        {
+            Place("EndPost",x+k*(k==facing?7.05f:1.45f),0,gate);
+            for(int j=0;j<2;j++)
+                Place("Picket",x+k*(2.85f+2.8f*j),0,gate,90+90*facing);
+            Place("Hedge",x+k*2.481f,0,start-.48f*facing,0,1.24f);
+            Place(k<0?"Daisies":"Marigolds",x+k*3.661f,0,start-.34f*facing,12*k,.823f);
+            Place("Lavender",x+k*1.47f,0,gate-1.026f*facing,0,.798f);
         }
     }
     static void Cemetery()
@@ -234,19 +298,25 @@ public static class BuildGarden
     }
     public static string Landscape()
     {
-        Check();
-        var sandbox=EditorSceneManager.NewPreviewScene();
+        if(EditorApplication.isPlaying || EditorApplication.isCompiling ||
+            Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
+            throw new Exception("Stop Play Mode and save pending scenes first");
+        const string path=Art+"GardenBlock.prefab";
+        paint=Asset<Material>(Art+"Garden.mat");
+        turf=Asset<Material>(Art+"Turf.mat");
+        var garden=PrefabUtility.LoadPrefabContents(path);
         try
         {
-            root=new GameObject("GardenBlock").transform;
-            SceneManager.MoveGameObjectToScene(root.gameObject,sandbox);
-            Lawn(Asset<YardLevel>(Data+"FrontYardDay.asset"));
-            Cemetery();
-            PrefabUtility.SaveAsPrefabAsset(root.gameObject,Art+"GardenBlock.prefab");
-            AssetDatabase.SaveAssets();
+            // Preserve all existing references, beds, graves and mist banks.
+            section=garden.transform.Find("Neighborhood");
+            for(int i=section.childCount-1;i>=0;i--)
+                Object.DestroyImmediate(section.GetChild(i).gameObject);
+            Street();
+            PrefabUtility.SaveAsPrefabAsset(garden,path,out bool saved);
+            if(!saved) throw new Exception(path);
+            return $"Updated {section.childCount} street objects";
         }
-        finally { EditorSceneManager.ClosePreviewScene(sandbox); }
-        return "Updated outdoor kit";
+        finally { PrefabUtility.UnloadPrefabContents(garden); }
     }
     public static string Create()
     {
