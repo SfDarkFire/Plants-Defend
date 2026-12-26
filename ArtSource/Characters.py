@@ -393,6 +393,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None,dash_frames=0):
         return x*x*(3-2*x)
     lengths={'Idle':60,'Attack':21,'Death':30} if name=='Pod' or plant_motion else {'Idle':60,'Walk':28,'Attack':28,'Death':33}
     if dash_frames: lengths["Dash"]=dash_frames
+    if pose_hook: lengths.update(getattr(pose_hook,'clips',{}))
     for clip,duration in lengths.items():
         a=bpy.data.actions.new(name=clip);a.use_fake_user=True
         rig.animation_data.action=a
@@ -466,7 +467,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None,dash_frames=0):
                 for k,side in ((1,'L'),(-1,'R')):
                     pose('Arm_'+side,-3*sin(w)+k*3)
                     pose('Elbow_'+side,4*sin(w-.4))
-            else:
+            elif clip=='Death':
                 fall=smooth(.07,.82,t);bounce=sin(clamp((t-.8)/.2)*pi)
                 pose("Root",-88*fall+4*bounce,0,-8*fall,(0,0,.194*fall+.03*bounce))
                 pose('Back',-8*fall+13*bounce)

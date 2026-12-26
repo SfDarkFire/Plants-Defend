@@ -42,7 +42,7 @@ public static class ImportPair
         foreach(var c in clips)
         {
             c.name=c.takeName.Split('|').Last();
-            c.loopTime=c.name=="Idle"||c.name=="Walk"||c.name=="Dash";
+            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row";
             c.keepOriginalOrientation=true;
             c.keepOriginalPositionY=true;
             c.keepOriginalPositionXZ=true;
@@ -60,9 +60,9 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row"})
         {
-            if((id=="Walk" || id=="Dash") && !motions.ContainsKey(id)) continue;
+            if(id is not ("Idle" or "Attack" or "Death") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
                 sm.AddState(id,new Vector3(300,80*j+50,0));
             state.motion=motions[id];
@@ -130,7 +130,10 @@ public static class ImportPair
         finally { EditorSceneManager.ClosePreviewScene(sandbox); }
     }
 
-    public static string Cast()
+    public static string Cast() => ImportDay("Halo","Bastion","Chime","Ember","Thorn","Duet","Rivets","Courier","Apiarist","Potter");
+    public static string PoolCast() => ImportDay("Arrowleaf","Oarsman");
+
+    static string ImportDay(params string[] names)
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)
             throw new Exception("Require a clean editor");
@@ -140,7 +143,7 @@ public static class ImportPair
         var sandbox=EditorSceneManager.NewPreviewScene();
         try
         {
-            foreach(var name in new[]{"Halo","Bastion","Chime","Ember","Thorn","Duet","Rivets","Courier","Apiarist","Potter"})
+            foreach(var name in names)
             {
                 var p=Import(name,paint,sandbox);
                 var tris=p.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(r=>r.sharedMesh.triangles.Length/3);
