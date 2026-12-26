@@ -100,7 +100,7 @@ public static class PoolStudio
         }
         foreach(int k in new[]{-1,1})
         {
-            for(int j=0;j<11;j++) Place("Picket",k*11.18f,0,24.2f-j*2.8f,90*k, size:new Vector3(1,1.43f,1));
+            for(int j=0;j<11;j++) Place("Picket",k*Side,0,24.2f-j*2.8f,90*k,size:new Vector3(1,FenceScale,1));
             for(int j=0;j<22;j++)
             {
                 float z=1.03f+j*1.094f;
@@ -120,6 +120,7 @@ public static class PoolStudio
                 Place(i%2==0?"Hedge":"Daisies",k*i*2.8f,0,24.938f,14*k,1.11f);
         }
         Place("Lavender",0,0,24.96f,0,1.11f);
+        Perimeter(group);
         Group("Beyond the fence");
         for(int i=-2;i<=2;i++)
         {
@@ -128,6 +129,98 @@ public static class PoolStudio
             Place("Cypress",i*13.4f+5.61f,0,34,0,1.13f);
             Place("Grove",i*37,0,58,0,1.27f);
         }
+    }
+
+    const string PerimeterName="Garden perimeter";
+    const float Side=11.18f, HouseFenceZ=-5.60f, FenceScale=1.43f;
+    static void Perimeter(Transform back)
+    {
+        // Extend just the last panel to the side wall, clear of the corner trim.
+        int ends=0;
+        foreach(Transform t in back)
+        {
+            if(t.name!="Picket" || t.localPosition.z>-3) continue;
+            const float joint=-2.4f;
+            var p=t.localPosition;
+            t.localPosition=new Vector3(p.x,0,(joint+HouseFenceZ)/2);
+            t.localScale=new Vector3((joint-HouseFenceZ)/2.8f,FenceScale,1);
+            ends++;
+        }
+        if(ends!=2) throw new Exception("Expected two side fence ends");
+        Group(PerimeterName);
+        if(back.parent) group.SetParent(back.parent,false);
+
+        // A Picket has a single post at local +X. Run from the posted end
+        // towards the panel that already supplies the other post.
+        void Panels(float start,float finish,float z,int count,float height)
+        {
+            float step=(finish-start)/count;
+            for(int j=0;j<count;j++)
+                Place("Picket",start+(j+.5f)*step,0,z,step>0?180:0,
+                    size:new Vector3(Mathf.Abs(step)/2.8f,height,1));
+        }
+        const float wall=6.78f;
+        Panels(-Side,-wall,HouseFenceZ,2,FenceScale);
+        Panels(wall,Side,HouseFenceZ,2,FenceScale);
+        Place("EndPost",-wall,0,HouseFenceZ,size:new Vector3(1,FenceScale,1));
+        foreach(int k in new[]{-1,1})
+        {
+            // The three partitions meet existing posts along the garden sides.
+            foreach(float z in new[]{HouseFenceZ,8.8f,22.8f})
+                Panels(26.78f*k,Side*k,z,6,1);
+            Place("Hedge",7.7f*k,0,-4.73f,13*k,1.42f);
+            Place("Hedge",9.03f*k,0,-4.68f,31*k,1.58f);
+            Place("Hedge",10.29f*k,0,-4.76f,48*k,1.29f);
+            Place(k<0?"Lavender":"Marigolds",8.44f*k,0,-3.94f,13*k,1.08f);
+            Place("Daisies",9.96f*k,0,-3.91f,31*k,.93f);
+            Place("Cypress",9.34f*k,0,-7.41f,17*k,1.17f);
+            Place("Linden",12.57f*k,0,-10.65f,32*k,1.28f);
+            Place("Grove",22.6f*k,0,-21.5f,15*k,size:new Vector3(.71f,.89f,1.06f));
+
+            // Frame the views between houses with planted borders and staggered trees.
+            foreach(float z in new[]{8.8f,22.8f})
+            {
+                float offset=z<15?1:-1;
+                // Narrower crowns in the gap between the eaves. Leave room for the roots.
+                Place("Linden",(21.84f+offset*k)*k,0,z<15?7.34f:21.65f,k<0?180:0,
+                    size:new Vector3(.91f,1.02f,z<15?.83f:.64f));
+                Place("Cypress",17.1f*k,0,z+1.22f,28*k,.88f+.1f*offset*k);
+                Place("Cypress",25.57f*k,0,z-1.67f,57*k,1.22f);
+                for(int i=0;i<5;i++)
+                    Place("Hedge",(16.54f+1.22f*i)*k,0,z-.95f,21*i,1.28f+.14f*(i%2));
+            }
+
+            // Overlapping wooded banks behind the lots screen the horizontal
+            // sightlines, including the diagonals along the full depth of the house.
+            for(int j=0;j<4;j++)
+                Place("Grove",k*(39.5f+2.6f*(j%2)),0,-36+27*j,90*k,
+                    size:new Vector3(1.11f,1.01f+.12f*((j+k+1)%3),1.08f));
+            Place("Grove",18*k,0,-54,180,1.25f);
+        }
+    }
+
+    // Refresh the shared asset in isolation. Keep scene overrides, camera,
+    // reviewed characters and the pool renderer's persistent reference intact.
+    public static string RefreshPerimeter()
+    {
+        if(EditorApplication.isPlaying || EditorApplication.isCompiling ||
+            PrefabStageUtility.GetCurrentPrefabStage()!=null ||
+            SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty)
+            throw new Exception("Expected one clean scene in Edit Mode");
+        paint=Asset<Material>("Garden.mat");
+        turf=Asset<Material>("Turf.mat");
+        var yard=PrefabUtility.LoadPrefabContents(YardFile);
+        try
+        {
+            var old=yard.transform.Find(PerimeterName);
+            if(old) Object.DestroyImmediate(old.gameObject);
+            Perimeter(yard.transform.Find("Back garden"));
+            int n=group.childCount;
+            PrefabUtility.SaveAsPrefabAsset(yard,YardFile,out bool saved);
+            if(!saved) throw new Exception(YardFile);
+            return $"{n} perimeter objects in {YardFile}";
+        }
+        finally { PrefabUtility.UnloadPrefabContents(yard); }
     }
 
     public static string Create() => Build(false);

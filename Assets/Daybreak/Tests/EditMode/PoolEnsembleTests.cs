@@ -50,6 +50,47 @@ namespace Daybreak.Tests
         }
 
         [Test]
+        public void BothSideFencesReturnToTheHouseWithoutOpenJoints()
+        {
+            var yard=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/PoolGarden.prefab").transform;
+            var parts=yard.GetComponentsInChildren<MeshRenderer>();
+            var panels=parts.Where(m=>m.name=="Picket").Select(m=>m.transform).ToArray();
+            Vector3 End(Transform t,int sign) => t.TransformPoint(Vector3.right*(sign*1.4f));
+            var ends=panels.SelectMany(t=>new[]{End(t,1),End(t,-1)}).ToArray();
+            var posts=panels.Select(t=>End(t,1)).Concat(parts.Where(m=>m.name=="EndPost")
+                .Select(m=>m.transform.position)).ToArray();
+            bool Same(Vector3 a,Vector3 b) => (a-b).sqrMagnitude<.0001f;
+            // The high fence at the ladders supplies the far two corner joints.
+            foreach(var p in ends.Where(e=>e.z<FenceZ-.01f))
+                Assert.AreEqual(1,posts.Count(v=>Same(p,v)),"Missing or doubled post at "+p);
+            var house=parts.Single(m=>m.name=="Hearth").transform;
+            var tips=ends.Where(p=>p.z<FenceZ-.01f && Mathf.Abs(p.x)<11.2f &&
+                ends.Count(q=>Same(p,q))==1).ToArray();
+            Assert.AreEqual(2,tips.Length);
+            foreach(int k in new[]{-1,1})
+            {
+                var joint=house.InverseTransformPoint(tips.Single(p=>p.x*k>0));
+                // Hearth is 13.43 m wide. Each terminal post covers at least 8 cm per side.
+                Assert.AreEqual(13.43f/2,Mathf.Abs(joint.x),.08f);
+                Assert.Less(joint.z,0);
+            }
+        }
+
+        [Test]
+        public void PerimeterPlantingsAndDividersClearTheNeighbourHouses()
+        {
+            var yard=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/PoolGarden.prefab").transform;
+            var houses=yard.GetComponentsInChildren<MeshRenderer>().Where(m=>m.name is "Villa" or "Cottage")
+                .Select(m=>m.bounds).ToArray();
+            var border=yard.Find("Garden perimeter").GetComponentsInChildren<MeshFilter>();
+            foreach(int k in new[]{-1,1})
+                Assert.True(border.Any(m=>m.name=="Grove" && m.transform.position.x*k>30));
+            foreach(var part in border)
+                Assert.False(part.sharedMesh.vertices.Select(part.transform.TransformPoint)
+                    .Any(p=>houses.Any(h=>h.Contains(p))),part.name+" at "+part.transform.position);
+        }
+
+        [Test]
         public void PoolPropsLeaveAllBedsAndLadderApproachesFree()
         {
             var yard=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/PoolGarden.prefab").transform;
