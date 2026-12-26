@@ -1,0 +1,72 @@
+# Концепты этапа 3. Запросы ImageGen
+
+Изображения созданы встроенным ImageGen. Ссылки на исходные листы даны в порядке передачи. [Вернуться к концептам](README.md).
+
+## С заднего крыльца
+
+[Результат](01-PoolYard.png) · [Ориентир 1](../01-FrontYard.png)
+
+```text
+Use the provided image of our own approved game artwork for lighting, brushwork, garden, distant neighborhood and color harmony. Create a NEW, original environment concept, wide 16:9 horizontal landscape, a single gorgeous, polished hand-painted stylized game background for a whimsical garden defense adventure. This view is from a different location: our sunny private suburban BACK YARD in early summer, seen from standing eye height on the shallow raised wooden back porch of our house, looking down slightly across the entire field toward a broad open gate leading to a tree-lined back alley. Vanishing point near center, readable playable space occupying lower two thirds, natural perspective.
+
+The unmistakable hero is a LARGE LONG RECTANGULAR IN-GROUND SWIMMING POOL, blue turquoise sunlit water with soft ripples, dappled caustics over tiny square cyan and lapis tiles, a slim ivory stone coping with little cobalt diamond insets evenly spaced marking the eight planting intervals, one stainless pool ladder on a corner, two submerged blue lengthwise lane stripes. The length of the pool runs straight AWAY FROM THE VIEWER into the distance, parallel to the side fences. Its nearest short edge is fully visible just beyond the porch, far short edge near back gate. It occupies about 40 percent of the yard width, a little to the right of center. Alongside the pool, parallel long strips of neatly mown apple-green planting lawn, double width on the LEFT, single width on the RIGHT. The left lawn shows two columns of big soft checker-mown turf squares receding into distance, the right shows one. Keep all lawn and water planting areas clear. No bridge or floating lane dividers.
+
+Strong sense of place. Small corners of honey wooden steps and white banister at bottom frame. At left outside the field a little yellow-and-ivory striped parasol, coral deck chair, folded towels and terracotta planters on the narrow side terrace; to right a green hose wound on a copper garden reel beside hydrangeas. Continuous connected honey picket fence along boundaries, flowering vines, leafy apple trees framing corners casting soft shadows and warm sunbeams. Beyond rear opening a narrow paved alley with clear approaches around the sides of neighboring pastel clapboard houses. Far beyond this, a gentle trail vanishes into mysterious violet ground mist amid cypresses on a distant hill. Distant environment recedes in airy layers. No direct copy of the old front street, no road across the lawn, no imposing church, no graveyard in the yard. Bright midday breeze, inviting, cozy, crafted detail with economical readable shapes, painterly richly colored key art. No people, no creatures, no interface, no lettering, no captions or watermark.
+```
+
+## Стрелолист и Пузырчатка
+
+[Результат](02-Arrowleaf-Bladderwort.png) · [Ориентир 1](../Stage-2/03-Ink-Shelf-Float.png)
+
+```text
+Original video game concept art. Use our attached earlier plant sheet only as an art-direction reference for graphic personality, soft sculpted forms, charming determined eyes, leaf texture and cream stock. Design completely NEW botanical characters. Create a pristine 1:1 square production character turnaround sheet, even pale ivory background with contact shadows, TWO rows, TWO columns, four isolated full-body drawings in total. In EACH row the same character appears twice with identical design and colors: LEFT perfectly straight-on front view with two eyes, RIGHT true 90-degree profile facing screen right with one visible eye. Equal scale and alignment in each pair, ample breathing room, no overlap, no dividers. Clear simplified silhouettes buildable as stylized low-poly 3D models. No limbs, no anthropomorphic humans. Keep all base leaves visible.
+
+TOP pair, ARROWLEAF, a spirited aquatic archer plant. Tall triangular spearhead-shaped folded jade leaf hood, golden veins and tiny copper leaf clasp, over a pale lime heart-shaped face, concentrated dark teal eyes, cheek freckles. Two medium pointed leaves flaring back. Distinct miniature recurve bow made of curved light green leaf ribs held HORIZONTALLY in front of the chest, a taut copper-colored filament, ONE luminous long transparent aqua crystal dart pointing straight forward with a sharp leaf-shaped arrowhead. In profile show the arrow horizontally aimed to the RIGHT, and the bow foreshortened. At base a compact fan of buoyant dark glossy lance-shaped leaves with a few droplets, tiny ivory three-petal flowers. An elegant, clean, decisive arrow silhouette. No gun, no mouth barrel, no mushroom.
+
+BOTTOM pair, BLADDERWORT, a small charming round bright coral-pink aquatic blossom. Peach face with curious turquoise eyes and a mischievous smile, cupped by lobed coral fan-petals with subtle darker speckles and a dark berry central stripe. Over its head one large iridescent clear sky-blue soap bubble held between two curling pink stamens and two smaller translucent bubbles at their tips. Low curled sea-green fernlike base with short amber nodules on each side. Reads as a playful bubble trap, soft wide silhouette distinct from the pointed archer. No ring or lily pad platform, no arrows here.
+One centered row of six small circular palette chips at the very bottom, dark teal, fresh green, ivory, amber, coral and luminous turquoise. High-end painterly 3D fantasy character art, gentle warm daylight from upper left. No words, logotypes, letters, labels, numbers, watermark or scenery.
+```
+
+## Кувшинчик, Громогруша и Физалис
+
+[Результат](03-Pitcher-Pear-Physalis.png) · [Ориентир 1](../Stage-2/03-Ink-Shelf-Float.png)
+
+```text
+A polished original character modeling guide for a whimsical botanical game. Take the attached plant design sheet as a strict reference for the portrait page layout, cream paper, painterly sculpted shapes, scale, charming personality and shading only. Invent THREE COMPLETELY DIFFERENT new botanical characters. Vertical portrait art sheet 2:3 aspect ratio, aligned grid of 3 rows by 2 columns. EXACTLY SIX full character renders. Each row has the SAME plant twice at identical scale and with identical detailing: a straight-on front view with two eyes on the LEFT, and its true 90-degree right-facing profile on the RIGHT. Center each entity, no cropping, subtle ground shadow, even margins. Little leaf feet and stem, no arms or legs. Clear graphic silhouettes, practical for stylized game models.
+
+TOP PAIR, a kindly PITCHER PLANT healer. Chubby orchid-pink and deep crimson Nepenthes pitcher body mottled with cream spots, a large open cup rim in lime and coral like a watering jug with a graceful downcurving pouring lip, a tilted oval leaf lid held above it on a curling stem. One fresh glowing mint-green elongated water droplet hanging from the pouring spout. Pale butter-yellow heart-shaped face on the body, caring smile, eyelashes and large emerald eyes. Rosette of broad plump dark green leaves with a small white blossom.
+
+MIDDLE PAIR, an electric STORM PEAR. A single vivid golden yellow classic pear silhouette, full broad base and very slim top, honey freckles, fierce chunky dark eyebrows and turquoise eyes on the fruit. The short top stalk supports a pair of strongly zigzag lightning-bolt-shaped dark teal leaves, copper wire coil around stem and two bright cyan glass electrode beads at the tips with a tiny flicker of electricity between. Grounded on a dark blue-green cluster of serrated leaves, tiny copper contacts. No dangling limbs. No pitcher or jug in this row.
+
+BOTTOM PAIR, a LIGHT-BEARING PHYSALIS, garden lookout. Tall elegant curved botanical stem emerging from a sweeping rosette of broad viridian leaves. At its top a large tapered open orange Chinese lantern fruit husk with delicate glowing vein ribs, folded back like orange sails around a single large circular pale lemon luminous glass searchlight lens with a slim brass bezel, pointing forward, right in the profile. A small friendly green face below the head on the stem, two keen dark eyes. One curled vine like a handle behind the husk. A very different silhouette from the chunky pear above. No light beam. No mushrooms.
+
+Six small circular palette chips along bottom center only, deep teal, turquoise, cream, honey, coral, orchid. Beautiful clean, richly colored hand-painted game art lit from top left. No text, titles, letters, lines, numbers, watermarks or landscape.
+```
+
+## Гребец, Водолаз и Чистильщик
+
+[Результат](04-PoolCrew.png) · [Ориентир 1](../Stage-2/04-NightCrew.png)
+
+```text
+Use our attached approved zombie character turnaround sheet as a precise reference for rendering style, world, sage-green skin, angular caricature noses, heavy dark petrol brows, yellow eyes, two blunt teeth, stylized proportions, softly painted detail and cream background. Design THREE NEW ORIGINAL comedic undead adult pool workers for the DAYTIME back garden. Completely new wardrobes and silhouettes. No gore. A wide, LANDSCAPE panoramic character turnaround sheet 2.5:1 as in the reference, EXACTLY SIX separate full figures in a single row. Three pairs from left to right with clear spacing. Within EVERY pair, the same man is drawn twice with identical accessories and color placement, first facing the viewer perfectly head-on, second in full 90 degree side profile facing screen RIGHT. All six from hat to shoes, share a baseline, aligned scales, plenty of clear margins, no overlapping silhouettes. Neutral readable poses for 3D modeling. Gentle contact shadows.
+
+Left two views: THE OARSMAN. Tall lanky confused zombie with a thin drooping blue moustache, narrow straw boater with a coral band, ivory and sea-green striped boat shirt, rolled navy pants, canvas deck shoes. A tiny VARNISHED WOODEN ROWBOAT with a pointed hull and turquoise trim worn around his waist like a costume on suspenders, legs visibly protrude below the boat. He carries ONE short oar with a coral painted paddle held down beside him. Comical, lean, easily read. No inflatable tube.
+
+Middle two views: THE DEEP DIVER. Compact stout sturdy zombie in a mustard yellow antique diving suit with sea-green gloves and very heavy navy lead boots, a BIG spherical patinated copper diving helmet with bolts and large round clear front glass porthole showing his whole green grumpy face with yellow eyes inside, side brass grille. A short thick ribbed breathing hose connects the helmet to a turquoise compressed air tank fastened to his back. Clear silhouette, no handheld tool.
+
+Right two views: THE POOL KEEPER. A hulking disgruntled heavy-shouldered square jawed zombie, a frozen-up crest of dark teal hair under an orange visor, broad square sideburns, rolled sky-blue workshirt, faded dark teal waterproof utility bib overalls, fat orange rubber gauntlets and chunky rubber boots. His signature piece of equipment is one oversized rectangular turquoise pool leaf-skimmer on a short metal pole. The deep blue mesh net with two trapped autumn leaves, rounded orange rim, is held upright like a shield BESIDE his body angled slightly out, face and boots unobstructed. A coil of thin cord and a little pool brush at his belt.
+
+No scenery. Warm pale ivory ground. A single small row of six circular palette chips at the bottom center only in marine teal, aquamarine, sage, sunny yellow, orange and dark navy. Colorful and appealing production-quality painted game art. No written words, letters, logos, numerals, captions or watermark.
+```
+
+## Встреча на воде
+
+[Результат](05-PoolEncounter.png) · [Ориентир 1](01-PoolYard.png) · [Ориентир 2](02-Arrowleaf-Bladderwort.png) · [Ориентир 3](04-PoolCrew.png)
+
+```text
+Create one single finished widescreen 16:9 hand-painted action keyframe for our own original game. Reunite our exact character designs in a new composition, using these three provided project artworks. NO turnaround sheet, no panels, no typography or graphic overlays. Image 1 establishes the daylight backyard, materials, turquoise swimming pool, blue tiled floor and golden wooden picket fences. Image 2 TOP character is the green arrowhead leaf archer. Image 3 LEFT character is the lanky mint-green undead oarsman in a striped top, straw boater, curled moustache, miniature turquoise-trimmed wooden boat, coral oar. Retain the same colors, distinctive leaf silhouette, costume, eyes, facial features, boat construction and whimsical appeal.
+
+Camera is now knee-high at the long SIDE of that very same swimming pool, shooting horizontally across the water. Absolutely clear two-subject storytelling in profile. The camera is perpendicular to the action. In the left third ONE small, determined Arrowleaf archer plant, facing RIGHT, floats on its own natural rosette of broad dark teal leaves with little ivory flowers at the surface. Its leaf-wrapped recurve bow has just released a single sparkling translucent crystalline turquoise arrow in midair in the space between the two characters, a fine bead trail of water droplets behind the arrow which points straight RIGHT. A split second before impact, no injury. Right third ONE much taller comical green zombie rower with a goofy startled face, facing LEFT looking at the flying dart, actively paddling toward the archer in his tiny floating hull. Paddle blade partly submerged with a curling splash and a little bubbly wake. His boat's long axis is horizontal with pointed bow at LEFT. Lower body is below the waterline, no visible legs. No other characters, no repeats, NO extra boats, NO hands on the plant. Keep the two whole silhouettes clearly apart and comfortably inside the frame. The plant is about three quarters of his visible height.
+
+Sparkling early summer sunlight through apple trees, blue tile and warm stone pool edge, rich turquoise water with stylized sun caustics, broken colorful reflections of the characters and small splashes. A strip of checker-mown lawn, cheerful uninterrupted wooden picket fence lined with flowers, leafy trees and neighboring clapboard gables beyond the pool, subtly defocused and lower contrast than the character silhouettes. Rich painterly stylized 3D-inspired game key art with crisp shapes, soft warm highlights and dimensional shadows, no black outlines. Exciting yet gentle and humorous. No text, UI, logos, borders or palette chips.
+```
