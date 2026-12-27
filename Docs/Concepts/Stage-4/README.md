@@ -53,6 +53,10 @@
 
 ![Капля Росянки попадает в Тумановара на краю тумана](05-DewInTheMist.png)
 
-**Росянка и Тумановар** собраны в Blender, импортированы в Unity и вынесены на согласование. В [отдельной сцене](../../../Assets/Scenes/MistPairReview.unity) можно посмотреть [обе модели спереди](../../Screenshots/Stage-4/01-Pair.png), [в профиль](../../Screenshots/Stage-4/02-Side.png), [выпуск пара](../../Screenshots/Stage-4/03-Vent.png), [полёт капли](../../Screenshots/Stage-4/04-Dew.png), [метку](../../Screenshots/Stage-4/05-Mark.png) и [спуск с котлом](../../Screenshots/Stage-4/06-Ladder.png). Эффекты иллюстрируют способности для просмотра моделей. Боевая логика главы пока не подключена.
+**Росянка и Тумановар** утверждены после проверки моделей и анимаций в Unity. В [отдельной сцене](../../../Assets/Scenes/MistPairReview.unity) можно посмотреть [обе модели спереди](../../Screenshots/Stage-4/01-Pair.png), [в профиль](../../Screenshots/Stage-4/02-Side.png), [выпуск пара](../../Screenshots/Stage-4/03-Vent.png), [полёт капли](../../Screenshots/Stage-4/04-Dew.png), [метку](../../Screenshots/Stage-4/05-Mark.png) и [спуск с котлом](../../Screenshots/Stage-4/06-Ladder.png). Эффекты иллюстрируют способности для просмотра моделей. Боевая логика главы пока не подключена.
+
+## Остальные персонажи
+
+В [сцене MistCastReview](../../../Assets/Scenes/MistCastReview.unity) можно посмотреть [четыре растения](../../Screenshots/Stage-4/07-Plants.png), [двух зомби](../../Screenshots/Stage-4/09-Crew.png), [посадку на Корневике и полёт ореха](../../Screenshots/Stage-4/10-Hazel.png), [движение рукоятки](../../Screenshots/Stage-4/11-Organ.png) и [подготовку рывка](../../Screenshots/Stage-4/13-Signal.png).
 
 [Запросы ImageGen и исходные ориентиры](Prompts.md) · [План игры](../../GDD.md) · [Ход работы](../../PROGRESS.md)

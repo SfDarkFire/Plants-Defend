@@ -42,7 +42,7 @@ public static class ImportPair
         foreach(var c in clips)
         {
             c.name=c.takeName.Split('|').Last();
-            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row" or "Swim";
+            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row" or "Swim" or "Heal";
             c.keepOriginalOrientation=true;
             c.keepOriginalPositionY=true;
             c.keepOriginalPositionXZ=true;
@@ -60,7 +60,7 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent","Prepare","Heal"})
         {
             if(id is not ("Idle" or "Attack" or "Death") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
@@ -104,6 +104,7 @@ public static class ImportPair
     }
 
     public static string MistCast() => ImportNight("Sundew","MistBrewer");
+    public static string MistEnsemble() => ImportNight("Cattail","Windflower","Hazel","Rootpot","Bobber","Organist");
     public static string NightCast() => ImportNight("Spore","Lamplighter");
     public static string NightPlants() => ImportNight("Mooncap","Inkcap","Shieldcap","Floatbud");
     public static string NightZombies() => ImportNight("Sleepwalker","Bellringer");

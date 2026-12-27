@@ -7,9 +7,15 @@ namespace Daybreak.Tests
 {
     public sealed class MistPairTests
     {
-        [TestCase("Sundew",8)]
-        [TestCase("MistBrewer",21)]
-        public void CompleteRigHasSharedPaintAndCorrectPlayback(string name,int boneCount)
+        [TestCase("Sundew",8,"")]
+        [TestCase("MistBrewer",21,"Walk Climb Descend Vent")]
+        [TestCase("Cattail",5,"")]
+        [TestCase("Windflower",4,"")]
+        [TestCase("Hazel",6,"")]
+        [TestCase("Rootpot",7,"")]
+        [TestCase("Bobber",20,"Walk Climb Descend Swim Prepare Dash")]
+        [TestCase("Organist",20,"Walk Climb Descend Heal")]
+        public void CompleteRigHasSharedPaintAndCorrectPlayback(string name,int boneCount,string extra)
         {
             var obj=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+name+"Actor.prefab");
             var skin=obj.GetComponent<ActorSkin>();
@@ -29,11 +35,11 @@ namespace Daybreak.Tests
             Assert.AreEqual(mesh.vertexCount,mesh.boneWeights.Length);
             Assert.True(mesh.boneWeights.All(w=>Mathf.Abs(w.weight0+w.weight1+w.weight2+w.weight3-1)<.001f));
             var clips=skin.animator.runtimeAnimatorController.animationClips;
-            CollectionAssert.AreEquivalent(name=="Sundew"?new[]{"Idle","Attack","Death"}:
-                new[]{"Idle","Walk","Attack","Death","Vent","Climb","Descend"},clips.Select(c=>c.name));
+            var expected=("Idle Attack Death "+extra).Trim().Split(' ');
+            CollectionAssert.AreEquivalent(expected,clips.Select(c=>c.name));
             foreach(var c in clips)
             {
-                Assert.AreEqual(c.name is "Idle" or "Walk" or "Climb" or "Descend",c.isLooping,c.name);
+                Assert.AreEqual(c.name is "Idle" or "Walk" or "Climb" or "Descend" or "Dash" or "Swim" or "Heal",c.isLooping,c.name);
                 Assert.That(c.frameRate,Is.EqualTo(30).Within(.01f));
             }
         }

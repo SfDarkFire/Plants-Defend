@@ -7,11 +7,11 @@ using UnityEditor.SceneManagement;
 using Daybreak;
 using Object=UnityEngine.Object;
 
-// Run ImportPair.MistCast first. No campaign or build-list references are changed.
+// Run ImportPair.MistCast or ImportPair.MistEnsemble first. No campaign or build-list references are changed.
 public static class MistStudio
 {
     const string Art="Assets/Art/";
-    const string Path="Assets/Scenes/MistPairReview.unity";
+    const string Folder="Assets/Scenes/";
     static T Asset<T>(string path) where T:Object
     {
         var a=AssetDatabase.LoadAssetAtPath<T>(path);
@@ -36,38 +36,66 @@ public static class MistStudio
         PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
         return go;
     }
-    public static string Create()
+    public static string Create() => Create(false);
+    public static string Ensemble() => Create(true);
+
+    static ActorSkin Actor(string id,float z,float yaw) =>
+        Place(id+"Actor",new Vector3(MistCastReview.Lawn,0,z),yaw).GetComponent<ActorSkin>();
+
+    static string Create(bool ensemble)
     {
+        string path=Folder+(ensemble?"MistCastReview":"MistPairReview")+".unity";
         if(EditorApplication.isPlaying || SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
-           AssetDatabase.LoadAssetAtPath<SceneAsset>(Path))
+           AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
             throw new Exception("Clean editor and a new scene path required");
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         RenderSettings.skybox=Paint("MoonSky","BlueHour");
         RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
         RenderSettings.ambientLight=new Color(.27f,.36f,.56f);
         RenderSettings.ambientIntensity=1;
-        var director=new GameObject("Mist pair").AddComponent<MistPairReview>();
-        director.vapour=Paint("DewVapour","DewVapour");
+        Renderer water=null;
         var yard=Place("PoolGarden",Vector3.zero);
         var grass=Paint("MoonTurf");
         var town=Paint("MoonTown");
         var windows=Paint("LitWindows");
         foreach(var r in yard.GetComponentsInChildren<MeshRenderer>())
         {
-            if(r.sharedMaterial.name=="PoolWater") { director.water=r; continue; }
+            if(r.sharedMaterial.name=="PoolWater") { water=r; continue; }
             bool lit=r.name is "PoolLamp" or "Cottage" or "Villa" or "Hearth";
             bool turf=r.sharedMaterial.name=="Turf" || r.name is "Lawn" or "Meadow" or "Stripe";
             r.sharedMaterial=lit?windows:turf?grass:town;
             PrefabUtility.RecordPrefabInstancePropertyModifications(r);
         }
-        if(!director.water)throw new Exception("Missing pool");
-        director.flower=Place("SundewActor",new Vector3(-4.2f,0,7.46f),80).GetComponent<ActorSkin>();
-        director.brewer=Place("MistBrewerActor",new Vector3(-4.2f,0,9.76f),100).GetComponent<ActorSkin>();
-        var eye=director.eye=new GameObject("Review Camera").AddComponent<Camera>();
+        if(!water)throw new Exception("Missing pool");
+        var eye=new GameObject("Review Camera").AddComponent<Camera>();
         eye.tag="MainCamera";
-        var from=new Vector3(.1f,1.31f,8.52f);
-        eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(-4.2f,1.05f,8.52f)-from));
-        eye.fieldOfView=32.3f;
+        if(ensemble)
+        {
+            var cast=new GameObject("Night pool cast").AddComponent<MistCastReview>();
+            cast.eye=eye;
+            cast.water=water;
+            cast.cattail=Actor("Cattail",3.55f,69);
+            cast.windflower=Actor("Windflower",5.46f,83);
+            cast.hazel=Actor("Hazel",7.37f,97);
+            cast.rootpot=Actor("Rootpot",9.28f,111);
+            cast.bobber=Actor("Bobber",19.6f,180);
+            cast.organist=Actor("Organist",21.5f,180);
+            var from=new Vector3(1.02f,2.27f,6.42f);
+            eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(-4.2f,.71f,6.42f)-from));
+            eye.fieldOfView=46.3f;
+        }
+        else
+        {
+            var pair=new GameObject("Mist pair").AddComponent<MistPairReview>();
+            pair.vapour=Paint("DewVapour","DewVapour");
+            pair.eye=eye;
+            pair.water=water;
+            pair.flower=Actor("Sundew",7.46f,80);
+            pair.brewer=Actor("MistBrewer",9.76f,100);
+            var from=new Vector3(.1f,1.31f,8.52f);
+            eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(-4.2f,1.05f,8.52f)-from));
+            eye.fieldOfView=32.3f;
+        }
         eye.farClipPlane=170;
         eye.nearClipPlane=.05f;
         eye.gameObject.AddComponent<AudioListener>();
@@ -90,7 +118,7 @@ public static class MistStudio
                 lamp.intensity=2.7f;
                 lamp.color=new Color(1,.58f,.24f);
             }
-        if(!EditorSceneManager.SaveScene(scene,Path)) throw new Exception("Save failed");
-        return scene.path+" "+director.water.name;
+        if(!EditorSceneManager.SaveScene(scene,path)) throw new Exception("Save failed");
+        return scene.path+" "+water.name;
     }
 }
