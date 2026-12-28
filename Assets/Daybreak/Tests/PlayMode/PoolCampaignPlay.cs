@@ -120,15 +120,15 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
-        public IEnumerator EntireCollectionCanBeSelectedAcrossAllThreeChapters()
+        public IEnumerator EntireCollectionCanBeSelectedAcrossAllFourChapters()
         {
-            for(int i=20;i<30;i++) game.Progress.Complete(i);
+            for(int i=20;i<40;i++) game.Progress.Complete(i);
             game.Menu();
-            foreach(int start in new[]{20,0,10,20})
+            foreach(int start in new[]{20,0,10,30,20})
             {
-                (start==0?map.dayTab:start==10?map.nightTab:map.poolTab).onClick.Invoke();
+                (start==0?map.dayTab:start==10?map.nightTab:start==30?map.mistTab:map.poolTab).onClick.Invoke();
                 map.levels[start].onClick.Invoke();
-                Assert.AreEqual(17,game.Roster.Length);
+                Assert.AreEqual(22,game.Roster.Length);
                 foreach(var option in game.hud.options)
                 {
                     map.clear.onClick.Invoke();
@@ -177,12 +177,14 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.End,game.State);
                 Assert.True(game.Progress.Cleared(id));
                 Assert.AreSame(game.level.reward,game.Earned);
-                Assert.AreEqual(id<29,map.next.gameObject.activeSelf);
+                Assert.True(map.next.gameObject.activeSelf);
                 if(id<29)map.next.onClick.Invoke();
             }
-            Assert.True(game.Roster.All(game.Progress.Has));
+            Assert.True(game.Roster.Take(17).All(game.Progress.Has));
             Assert.False(game.Progress.Complete(29));
-            Assert.True(map.plan.gameObject.activeSelf);
+            Assert.False(map.plan.gameObject.activeSelf);
+            map.next.onClick.Invoke();
+            Assert.AreEqual(30,game.LevelIndex);
         }
 
         // Use the offered hand only. Buy at most once per second and walk to every pickup.

@@ -61,7 +61,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits(bool night=false,bool pool=false)
+    static void Portraits(bool night=false,bool pool=false,bool mist=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -96,6 +96,19 @@ public static class DayContent
                 tex.Apply();
                 Object.DestroyImmediate(actor);
                 Write(tex,id);
+            }
+            if(mist)
+            {
+                Draw("Sundew",.759f,.886f,170);
+                Draw("Cattail",.733f,.958f,176);
+                Draw("Windflower",.91f,.93f,172);
+                Draw("Hazel",.698f,.773f,161);
+                Draw("Rootpot",.256f,.883f,178);
+                Draw("MistBrewer",1.56f,.793f,145);
+                Draw("Bobber",1.54f,.838f,191);
+                Draw("Organist",1.486f,.812f,158);
+                cam.targetTexture=null;
+                return;
             }
             if(pool)
             {
@@ -496,6 +509,144 @@ public static class DayContent
             c.levels=levels.ToArray();
             AssetDatabase.SaveAssets();
             return string.Join(", ",levels.Skip(20).Select(l=>l.title+" "+l.schedule.arrivals.Length));
+        }
+        finally {folder=Data;}
+    }
+
+    // M = brewer, F = bobber, H = organist. Water columns are 3 and 4.
+    static readonly string[] mistScores={
+        "28:..D... 40:....D. 52:C..... 82*:DRODDC/..D.D. 95:.D.... 106:...O.. 120*:R.DDCD/DDOO.D 139:....R. 151:..D... 168*:DCOORD/RDDDRC/D.D.D.",
+        "28:...O.. 39:D..... 51:....C. 81*:CDODDR/DR..DC 94:..O... 106:.R.... 120*:RDDOCA/CROODD/..D..D 138:.....A 152:...O.. 169*:ADOODR/RCDDCD/DC..RA",
+        "27:.D.... 38:..V... 50:....D. 80*:RDVODC/DROODD 93:...V.. 107:C..... 121*:CDOVRA/RDDOCD/D.V.D. 139:....A. 153:.R.... 171*:RDVVAR/ACOODD/CRDDCD/..DO..",
+        "27:....M. 36:....D. 50:..V... 80*:MDOVRD/RDDODC 94:M..... 106:...V.. 122*:DMVORC/RDOOCR/CDDODD 140:....R. 153:.....M 172*:MRVOMC/RCOVRD/DCOOCR/R.D..D",
+        "27:...V.. 37:.M.... 51:.....N 81*:NRVOMC/CDOODR 94:..O... 108:D..... 122*:MDVVRN/RCODCR/DROODD/R.D.D. 141:....M. 155:..V... 174*:NMOOMD/RDOVRC/CRVORD/RDOOCR",
+        "26:N..... 37:..O... 52:.....M 82*:CDVOMN/DRDDCR/R.O.D. 95:.M.... 109:...V.. 122*:MNVVDC/RDOORR/DDOVCM 139:....C. 153*:RNOVMC/CDVORD/D.D.D. 167:..O... 181:.....N 197*:MNOVRM/RRVORD/CCOODR/..VD..",
+        "26:..F... 39:....M. 52:.R.... 84*:DRFOCD/MDOVRM/R.DD.D 98:...V.. 114*:MRVFRD/DCFODR/RDOOCD 126:C..... 146:..F... 162*:DRFVMC/RCVOMR/CDOODD 175:.....R 188:.M.... 205*:MRFFRM/RCVODC/RDOVCD/DCDODD",
+        "26:...F.. 38:N..... 52:....R. 85*:RNFOMR/DROVDD/RDFORD 99:.M.... 113*:NRVFRM/DRFOCN/RDOOCD 126:..F... 144:.....N 161*:MNFVRD/RDOVRN/CDOFCM/..OD.. 175:...V.. 190:....M. 207*:NMFFRN/RCVVDR/DMOOCD/RROFDM",
+        "25:.M.... 36:..F... 50:.....P 85*:PRVFNM/RDOORD/DDOVRD 98:....R. 114*:NRFFDP/MRVODN/RDOODD/..FV.. 127:...V.. 145:P..... 162*:MNFVRP/PRVOMD/RDOFNR/DROORD 178:..F... 191:.....N 209*:MRFFPN/NDVVRM/PRFORD/RDOVRD/R.DD.D",
+        "25:H..... 36:..F... 49:.M.... 86*:MRFVHN/RNOORD/DRVOHD 101:...V.. 117*:NHFFRM/RDOVRD/DRVFHN/MDOODR 135:....H. 148:..O... 165*:HRVFNM/NRFVRH/RDOOMR/MDVFRD 181:.....N 196:...F.. 215*:NMFFHN/HRVVRM/RDFOHR/MDOVRD/RRFFRN"
+    };
+
+    // Preserve the actual painted bead and the ridges of the nut in flight.
+    static GameObject Payload(PlantType kind,string bone)
+    {
+        var skin=kind.prefab.GetComponentInChildren<SkinnedMeshRenderer>();
+        var source=skin.sharedMesh;
+        int joint=Array.FindIndex(skin.bones,b=>b.name==bone);
+        if(joint<0)throw new Exception(bone);
+        var weights=source.boneWeights;
+        var ids=Enumerable.Range(0,weights.Length).Where(i=>weights[i].boneIndex0==joint).ToArray();
+        var lookup=ids.Select((v,i)=>(v,i)).ToDictionary(pair=>pair.v,pair=>pair.i);
+        string name=kind.name+"Shot", path=Art+name+".asset";
+        var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if(!mesh) {mesh=new Mesh{name=name};AssetDatabase.CreateAsset(mesh,path);}
+        mesh.Clear();
+        var vertices=source.vertices;
+        var normals=source.normals;
+        var colors=source.colors32;
+        var points=ids.Select(i=>skin.transform.TransformPoint(vertices[i])-skin.bones[joint].position).ToArray();
+        mesh.vertices=points;
+        mesh.normals=ids.Select(i=>skin.transform.TransformDirection(normals[i])).ToArray();
+        mesh.colors32=ids.Select(i=>colors[i]).ToArray();
+        mesh.triangles=source.triangles.Where(lookup.ContainsKey).Select(i=>lookup[i]).ToArray();
+        if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>.6f) throw new Exception(name+" "+mesh.bounds);
+        EditorUtility.SetDirty(mesh);
+        var sandbox=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var item=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+            SceneManager.MoveGameObjectToScene(item,sandbox);
+            item.GetComponent<MeshFilter>().sharedMesh=mesh;
+            item.GetComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterial;
+            return PrefabUtility.SaveAsPrefabAsset(item,Art+name+".prefab");
+        }
+        finally { EditorSceneManager.ClosePreviewScene(sandbox); }
+    }
+
+    public static string MistData()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var c=Config<GardenCampaign>("FrontYard");
+        if(c.levels.Length<30 || c.levels.Length>40)throw new Exception("Expected three complete chapters");
+        Portraits(mist:true);
+        if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Mist"))AssetDatabase.CreateFolder("Assets/Daybreak/Data","Mist");
+        folder="Assets/Daybreak/Data/Mist/";
+        try
+        {
+            var shader=Asset<Shader>(Art+"PoolMist.shader");
+            if(ShaderUtil.ShaderHasError(shader))throw new Exception("Pool mist shader");
+            var fog=AssetDatabase.LoadAssetAtPath<Material>(Art+"PoolMist.mat");
+            if(!fog)AssetDatabase.CreateAsset(fog=new Material(shader),Art+"PoolMist.mat");
+            var dew=Plant("Sundew","Росянка","Метка видна в тумане 5 с",Botany.Sundew,75,95,28,2.1f,0,5);
+            dew.secondDelay=10f/30;
+            dew.projectile=Payload(dew,"Dew");
+            var reed=Plant("Cattail","Рогоз","Вода. Эхо срывает рывок",Botany.Cattail,55,115,0,5.5f,0,3.2f);
+            var wind=Plant("Windflower","Ветреница","Разгоняет туман на 3 линиях",Botany.Wind,70,95,0,10,1.65f,6);
+            var nut=Plant("Hazel","Лещина","Орех. Отскок в 35% случаев",Botany.Hazel,110,110,48,2.55f);
+            nut.secondDelay=.3f;
+            nut.bounceChance=.35f;
+            nut.projectile=Payload(nut,"Nut");
+            var pot=Plant("Rootpot","Корневик","Опора на земле. Запас прочности",Botany.Rootpot,45,250,0,1);
+            var rewards=new[]{dew,reed,wind,nut,pot};
+            c.catalog=c.catalog.Take(17).Concat(rewards).ToArray();
+            c.catalog[16].description="Свет и поиск Водолаза на 3 линиях";
+            EditorUtility.SetDirty(c.catalog[16]);
+            var brew=Enemy("MistBrewer","Тумановар","Прячет себя и идущего следом",Trait.Brewer,145,0,1.14f,23,1,5);
+            brew.duration=4.5f;brew.preparation=1.4f;
+            var bobber=Enemy("Bobber","Поплавочник","Рывок и сильный первый укус",Trait.Bobber,135,0,1.24f,23,3.75f,12.4f,34);
+            bobber.preparation=1.7f;bobber.reach=1.26f;
+            var music=Enemy("Organist","Шарманщик","Лечит союзников в зоне 3 × 3",Trait.Organist,185,0,1.02f,19);
+            music.healing=28;music.ringInterval=7;music.duration=1.2f;
+            c.enemies=c.enemies.Take(11).Concat(new[]{brew,bobber,music}).ToArray();
+            var levels=c.levels.Take(30).ToList();
+            var kit=levels[20];
+            string[] titles={"Лунная дорожка","Сиреневая дымка","Капли росы","Медный котёл","На слух",
+                "Тихая заводь","Красный поплавок","Встречный ветер","Ореховый дождь","Ночная серенада"};
+            for(int i=0;i<mistScores.Length;i++)
+            {
+                var l=Config<YardLevel>("Mist"+(31+i));
+                levels.Add(l);
+                l.backyard=l.night=true;
+                l.mist=fog;
+                l.lanes=6; l.cells=8;
+                l.waterLanes=new[]{2,3};
+                l.spawn=FenceRoute.Spawn;
+                l.visibleFrom=FenceRoute.Landing;
+                l.title=titles[i];
+                l.mower=kit.mower;l.shot=kit.shot;l.marker=kit.marker;l.sun=kit.sun;l.air=kit.air;
+                l.skyPeriod=0;l.firstSky=0;l.lifetime=10;
+                l.startEnergy=new[]{360,380,440,500,560,580,580,640,700,700}[i];
+                l.reward=i%2==1 ? rewards[i/2] : null;
+                l.plants=new[]{0,11,12,i>=8?20:6,i>=6?19:16,i>=2?17:1,15,i>=4?18:13}
+                    .Select(j=>c.catalog[j]).ToArray();
+                var table=l.schedule=Config<Wave>("Spawns"+(31+i));
+                var list=new List<Arrival>();
+                var flags=new List<float>();
+                foreach(string entry in mistScores[i].Split(' '))
+                {
+                    var pair=entry.Split(':');
+                    int at=int.Parse(pair[0].TrimEnd('*'));
+                    if(pair[0].EndsWith("*"))flags.Add(at);
+                    int rank=0;
+                    foreach(string line in pair[1].Split('/'))
+                    {
+                        if(line.Length!=6)throw new Exception(line);
+                        for(int lane=0;lane<6;lane++)
+                        {
+                            if(line[lane]=='.')continue;
+                            var foe=c.enemies["DRCAPLSBOVNMFH".IndexOf(line[lane])];
+                            if((foe.trait==Trait.Diver || foe.trait==Trait.Bobber) && !l.IsWater(lane))throw new Exception(line);
+                            list.Add(new Arrival{delay=at+2.85f*rank,lane=lane,type=foe,count=1});
+                        }
+                        rank++;
+                    }
+                }
+                table.flags=flags.ToArray();
+                table.arrivals=list.ToArray();
+            }
+            c.levels=levels.ToArray();
+            AssetDatabase.SaveAssets();
+            return string.Join(", ",levels.Skip(30).Select(l=>l.title+" "+l.schedule.arrivals.Length));
         }
         finally {folder=Data;}
     }

@@ -31,7 +31,9 @@ namespace Daybreak
                 tint==2 ? new Color(1.7f,1.24f,.56f) :
                 tint==3 ? new Color(1.25f,.68f,1.55f) :
                 tint==4 ? new Color(.52f,.42f,.5f) :
-                tint==5 ? new Color(1.5f,1.4f,.55f) : Color.white);
+                tint==5 ? new Color(1.5f,1.4f,.55f) :
+                tint==6 ? new Color(.22f,2.3f,2.65f) :
+                tint==7 ? new Color(1.8f,1.15f,.78f) : Color.white);
             foreach (var piece in pieces)
             {
                 piece.SetPropertyBlock(progress == 1 && effect==0 ? null : paint);
@@ -69,7 +71,7 @@ namespace Daybreak
 
         // A violet diamond follows marked targets. The bell pulse and the
         // smaller halo over an interrupted attacker share the same pooled line.
-        public void Signal(Material material,float height=0,float radius=0,bool mark=false)
+        public void Signal(Material material,float height=0,float radius=0,bool mark=false,bool aqua=false)
         {
             if(radius<=0)
             {
@@ -103,8 +105,28 @@ namespace Daybreak
             signal.widthMultiplier=.036f;
             paint ??= new MaterialPropertyBlock();
             paint.Clear();
-            paint.SetColor(Pigment,mark ? new Color(1.48f,.29f,2) : new Color(3f,1.1f,.12f));
+            paint.SetColor(Pigment,aqua ? new Color(.04f,3,2.55f) : mark ? new Color(1.48f,.29f,2) : new Color(3f,1.1f,.12f));
             signal.SetPropertyBlock(paint);
+        }
+
+        Light flash;
+        public void Flash(float phase)
+        {
+            if(phase<0)
+            {
+                if(flash)flash.enabled=false;
+                return;
+            }
+            if(!flash)
+            {
+                var joint=System.Array.Find(GetComponentInChildren<SkinnedMeshRenderer>().bones,b=>b.name=="Signal");
+                flash=new GameObject("Bobber beacon").AddComponent<Light>();
+                flash.transform.SetParent(joint,false);
+                flash.range=1.35f;
+                flash.color=new Color(1,.26f,.06f);
+            }
+            flash.enabled=true;
+            flash.intensity=phase*(2.5f-2*Mathf.Cos(phase*6*Mathf.PI));
         }
 
         public void Charge(float value)
@@ -139,6 +161,7 @@ namespace Daybreak
             if(signal) signal.enabled=false;
             Emerge(1);
             Charge(0);
+            Flash(-1);
         }
 
         public void Sample(int state,float phase)

@@ -11,6 +11,35 @@ namespace Daybreak
         public GameObject poolPrefab;
         GameObject pool;
         public Renderer Water { get; private set; }
+        MeshRenderer[] poolSurfaces;
+        Material[] poolDay,poolNight;
+        GameObject lanterns;
+        bool moonlit;
+        void PreparePool()
+        {
+            poolSurfaces=pool.GetComponentsInChildren<MeshRenderer>(true);
+            poolDay=System.Array.ConvertAll(poolSurfaces,r=>r.sharedMaterial);
+            poolNight=System.Array.ConvertAll(poolSurfaces,r=>r.name switch
+            {
+                "Swimming pool"=>r.sharedMaterial,
+                "Hearth" or "Cottage" or "Villa" or "PoolLamp"=>windows,
+                "Meadow" or "Stripe" or "Lawn" or "Turf"=>moonGrass,
+                _=>r.sharedMaterial.name=="Turf"?moonGrass:moonTown
+            });
+            lanterns=new GameObject("Garden lanterns");
+            lanterns.transform.SetParent(pool.transform,false);
+            foreach(float x in new[]{-10.55f,10.55f})
+                foreach(float z in new[]{.38f,9.43f,20.36f})
+                {
+                    var lamp=new GameObject("Lantern").AddComponent<Light>();
+                    lamp.transform.SetParent(lanterns.transform,false);
+                    lamp.transform.position=new Vector3(x,2.87f,z);
+                    lamp.range=5;
+                    lamp.color=new Color(1,.55f,.21f);
+                    lamp.intensity=3;
+                }
+            lanterns.SetActive(false);
+        }
 
         public void SetYard(bool backyard,bool night)
         {
@@ -19,8 +48,22 @@ namespace Daybreak
             {
                 pool=Instantiate(poolPrefab);
                 Water=pool.transform.Find("Pool/Swimming pool").GetComponent<Renderer>();
+                PreparePool();
             }
             if(pool) pool.SetActive(backyard);
+            if(backyard && moonlit!=night)
+            {
+                moonlit=night;
+                lanterns.SetActive(night);
+                for(int i=0;i<poolSurfaces.Length;i++)
+                    poolSurfaces[i].sharedMaterial=night?poolNight[i]:poolDay[i];
+            }
+            if(backyard)
+            {
+                var block=new MaterialPropertyBlock();
+                block.SetFloat("_Night",night?1:0);
+                Water.SetPropertyBlock(block);
+            }
             garden.gameObject.SetActive(!backyard);
         }
         MeshRenderer[] surfaces;

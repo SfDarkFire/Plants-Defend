@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Windflower
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0412\u0435\u0442\u0440\u0435\u043D\u0438\u0446\u0430"
+  description: "\u0420\u0430\u0437\u0433\u043E\u043D\u044F\u0435\u0442 \u0442\u0443\u043C\u0430\u043D \u043D\u0430 3 \u043B\u0438\u043D\u0438\u044F\u0445"
+  portrait: {fileID: 21300000, guid: 3cef78e227f98284890737ac6228c214, type: 3}
+  ability: 18
+  firstProduction: 12
+  radius: 1.65
+  duration: 6
+  factor: 1
+  secondDelay: 0.28
+  matureAfter: 0
+  prefab: {fileID: 5997947822723899904, guid: bfc895b875d57174f9a5cec75f6a3e2f, type: 3}
+  price: 70
+  health: 95
+  damage: 0
+  healing: 0
+  bounceChance: 0
+  projectile: {fileID: 0}
+  interval: 10

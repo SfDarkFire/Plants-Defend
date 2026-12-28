@@ -17,6 +17,9 @@ namespace Daybreak
         public PlantType reward;
         public float firstSky = 1, lifetime = 10;
         public bool night, backyard;
+        public Material mist;
+        public bool Foggy => backyard && night;
+        public float MistEdge => Z(3);
         public float PoolStart => firstRow-spacing*.5f;
         public float PoolEnd => PoolStart+cells*spacing;
         public bool InPool(int lane,float z) => IsWater(lane) && z>=PoolStart && z<=PoolEnd;

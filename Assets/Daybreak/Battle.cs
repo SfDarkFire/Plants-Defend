@@ -17,7 +17,7 @@ namespace Daybreak
         public int hp, row;
         public float timer, echo, recoil;
         public int remaining;
-        public float silenced, shield;
+        public float silenced, shield, gust;
         public PlantType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
     }
@@ -28,6 +28,8 @@ namespace Daybreak
         public float cooldown, hit, frost, haste, slowFactor=1, stride=1;
         public float mark, multiplier, dash, ringDelay, ringTime, windup;
         public bool crossing,lit;
+        public float dew, sonar, vent, cloud, music, charge;
+        public bool vented, rushed, rushReady;
         public float trapped,diving,diveWait,depth,stroke,catchTime;
         public int nets;
         public bool extinguished;
@@ -42,7 +44,9 @@ namespace Daybreak
         public PlantType source;
         public float offset;
         public float limit;
-        public Walker pierced;
+        public Walker pierced, target;
+        public float flight, origin, rise;
+        public bool bounced;
         public override GameObject Prefab(YardLevel level) => source && source.projectile ? source.projectile : level.shot;
     }
 
@@ -125,8 +129,9 @@ namespace Daybreak
             if (Outcome != Result.Playing || lane < 0 || lane >= level.lanes ||
                 row < 0 || row >= level.cells) return "Наведите на грядку";
             bool water=level.IsWater(lane);
+            if(kind.ability==Botany.Rootpot && water) return "Нужна земля";
             if(kind.Aquatic && !water) return "Нужна вода";
-            if(grid[lane,row]!=null && (kind.Aquatic || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
+            if(grid[lane,row]!=null && (kind.Aquatic || kind.Support || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
             if(!kind.Aquatic && water && pads[lane,row]==null) return "Нужен Плавунок";
             if (kind.price > Energy) return "Соберите энергию";
             foreach (var e in enemies)
@@ -140,7 +145,7 @@ namespace Daybreak
             var p = new Plant { type = kind, hp = kind.health, lane = lane, row = row,
                 z = level.Z(row), timer = kind.IsGenerator ? kind.firstProduction : 0 };
             grid[lane, row] = p;
-            if(kind.ability==Botany.Float) pads[lane,row]=p;
+            if(kind.Support) pads[lane,row]=p;
             else if(OnPad(p)) pads[lane,row].recoil=.7f;
             plants.Add(p);
             Energy -= kind.price;
@@ -191,6 +196,7 @@ namespace Daybreak
                 else links[i]=link;
             }
             if(level.backyard) Reveal();
+            DecayMist(dt);
             Produce(dt, player);
             Fire(dt);
             Advance(dt);
@@ -298,13 +304,16 @@ namespace Daybreak
                 if(p.silenced>0) continue;
                 if(p.remaining>0 && (p.echo-=dt)<=0)
                 {
-                    Launch(p,p.type.ability==Botany.Twins ? .32f : 0);
+                    if(p.type.ability==Botany.Hazel) Lob(p);
+                    else Launch(p,p.type.ability==Botany.Twins ? .32f : 0);
                     p.remaining--;
                     p.echo=p.remaining>0 ? p.type.secondDelay : 0;
                 }
                 p.timer=Mathf.Max(0,p.timer-dt);
-                if(p.timer>0 || p.type.ability is Botany.Guard or Botany.Shield or Botany.Float) continue;
-                if(p.type.ability==Botany.Nectar)
+                if(p.timer>0 || p.type.Support || p.type.ability is Botany.Guard or Botany.Shield) continue;
+                if(p.type.ability==Botany.Cattail) Pulse(p);
+                else if(p.type.ability==Botany.Wind) Gust(p);
+                else if(p.type.ability==Botany.Nectar)
                 {
                     if(!Restore(p)) continue;
                 }
@@ -320,7 +329,12 @@ namespace Daybreak
                 {
                     var first=First(p.lane,p.z,p.type);
                     if(first==null) continue;
-                    if(p.type.ability==Botany.Thunder) Shock(p,first);
+                    if(p.type.ability is Botany.Hazel or Botany.Sundew)
+                    {
+                        p.remaining=1;
+                        p.echo=p.type.secondDelay;
+                    }
+                    else if(p.type.ability==Botany.Thunder) Shock(p,first);
                     else if(p.type.ability==Botany.Thorns)
                     {
                         if(first.z-p.z>p.type.radius) continue;
@@ -342,6 +356,11 @@ namespace Daybreak
             {
                 var s=shots[i];
                 s.age+=dt;
+                if(s.target!=null)
+                {
+                    if(!FlyNut(s)) shots.RemoveAt(i);
+                    continue;
+                }
                 Walker e=First(s.lane,s.z-.35f,s.source,s.pierced);
                 s.z+=dt*level.shotSpeed*(s.source && s.source.ability==Botany.Bubble ? .55f : 1);
                 float limit=s.limit>0 ? s.limit : level.visibleFrom;
@@ -367,7 +386,7 @@ namespace Daybreak
                 }
             }
             target.hp-=damage;
-            if(target.type.ability==Botany.Guard) target.recoil=.62f;
+            if(target.type.ability is Botany.Guard or Botany.Rootpot) target.recoil=.62f;
             if(target.hp<=0) RemovePlant(target);
         }
 
@@ -430,9 +449,10 @@ namespace Daybreak
                 if(e.dash>0) e.stride*=e.type.boost;
                 Plant target=null;
                 foreach(var p in plants)
-                    if(p.lane==e.lane && grid[p.lane,p.row]==p && e.z>=p.z && e.z-p.z<=e.type.reach &&
+                    if(p.lane==e.lane && grid[p.lane,p.row]==p && e.z>=p.z && e.z<=p.z+e.type.reach &&
                        (target==null || p.z>target.z)) target=p;
                 if(level.backyard) WaterMotion(e,dt,target);
+                if(MistAction(e,target,dt)) continue;
                 if(e.trapped>0 || (target!=null && e.depth>0))
                 {
                     e.biting=false;
@@ -441,10 +461,21 @@ namespace Daybreak
                 }
                 e.biting=target!=null;
                 if(e.ringTime>0) continue;
-                if(!e.biting) e.z-=dt*e.type.speed*e.stride;
+                if(!e.biting)
+                {
+                    float next=e.z-dt*e.type.speed*e.stride;
+                    // Stop just inside bite range. Storing the exact sum in a float
+                    // can round it past reach and leave the swimmer stuck forever.
+                    if(e.rushReady)
+                        foreach(var p in plants)
+                            if(p.lane==e.lane && p.z<=e.z && next<p.z+e.type.reach)
+                                next=p.z+e.type.reach-.0001f;
+                    e.z=next;
+                }
                 else if(e.cooldown<=0)
                 {
-                    Bite(target,e.type.bite);
+                    Bite(target,e.type.bite+(e.rushReady?e.type.splash:0));
+                    e.rushReady=false;
                     if(e.type.trait==Trait.Potter && target.row>0 &&
                        grid[target.lane,target.row-1] is Plant behind)
                         Bite(behind,e.type.splash);

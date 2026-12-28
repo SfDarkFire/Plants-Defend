@@ -3,6 +3,7 @@ Shader "Daybreak/PoolWater"
     Properties
     {
         _PoolTime("Seconds",Float)=0
+        _Night("Moonlight",Range(0,1))=0
         _Boat("Hull X Z and wake",Vector)=(0,0,0,0)
         _Plant("Plant X Z and ripple",Vector)=(0,0,0,0)
     }
@@ -22,7 +23,7 @@ Shader "Daybreak/PoolWater"
             struct App { float4 position : POSITION; };
             struct Data { float4 pos : SV_POSITION; float3 ws : TEXCOORD0; };
             CBUFFER_START(UnityPerMaterial)
-            float _PoolTime;
+            float _PoolTime, _Night;
             float4 _Boat, _Plant;
             CBUFFER_END
             Data vert(App v)
@@ -74,7 +75,11 @@ Shader "Daybreak/PoolWater"
                 float foam = (1-smoothstep(.008,.078,wake))*smoothstep(-.42,.23,a.y)*(1-smoothstep(.25,1.92,a.y))*_Boat.z;
                 col += float3(.75,1,1)*(foam*.83+smoothstep(.48,.87,ripple)*(.71+.36*fleck));
                 col *= 1-.41*(_Plant.z*(1-smoothstep(.39,.91,rb)) + _Boat.z*(1-smoothstep(.58,.93,ra)));
-                return half4(col,1);
+                float streak=exp(-abs(p.x+.21*sin(2.16*p.y)+.08*sin(4*t+12*p.y))*2.45);
+                float3 moon=col*float3(.12,.22,.46)+float3(.006,.018,.062);
+                moon+=float3(.22,.58,.67)*(caustic*.33+streak*(.13+.67*caustic+.22*fleck));
+                moon+=float3(.06,.42,.45)*foam+float3(.07,.38,.39)*smoothstep(.41,.84,ripple);
+                return half4(lerp(col,moon,_Night),1);
             }
             ENDHLSL
         }

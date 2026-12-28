@@ -9,6 +9,7 @@ namespace Daybreak
         public Vector3 start,end;
         public float life;
         public bool healing;
+        public Walker source,target;
     }
 
     public sealed partial class Battle
@@ -37,10 +38,10 @@ namespace Daybreak
             return order;
         }
 
-        void LinkTo(int lane,float z,int targetLane,float targetZ,bool heal)
+        void LinkTo(int lane,float z,int targetLane,float targetZ,bool heal,Walker source=null,Walker target=null)
         {
             links.Add(new Link{start=new Vector3(level.X(lane),heal?1.06f:1.43f,z),
-                end=new Vector3(level.X(targetLane),.87f,targetZ),life=.28f,healing=heal});
+                end=new Vector3(level.X(targetLane),.87f,targetZ),life=.28f,healing=heal,source=source,target=target});
         }
 
         bool Restore(Plant p)
@@ -64,15 +65,15 @@ namespace Daybreak
         void Shock(Plant p, Walker first)
         {
             var second=First(first.lane,first.z,null,first);
-            LinkTo(p.lane,p.z,first.lane,first.z,false);
+            LinkTo(p.lane,p.z,first.lane,first.z,false,null,first);
             Damage(first,p.type.damage,p.type);
             if(second==null || second.z-first.z>p.type.radius) return;
             var third=First(second.lane,second.z,null,second,first);
-            LinkTo(first.lane,first.z,second.lane,second.z,false);
+            LinkTo(first.lane,first.z,second.lane,second.z,false,first,second);
             int bounce=Mathf.RoundToInt(p.type.damage*p.type.factor);
             Damage(second,bounce,p.type);
             if(third==null || third.z-second.z>p.type.radius) return;
-            LinkTo(second.lane,second.z,third.lane,third.z,false);
+            LinkTo(second.lane,second.z,third.lane,third.z,false,second,third);
             Damage(third,Mathf.RoundToInt(bounce*p.type.factor),p.type);
         }
 
@@ -92,9 +93,11 @@ namespace Daybreak
                 if(s.source && s.source.ability==Botany.Bubble)
                 {
                     e.trapped=s.source.duration;
+                    InterruptRush(e);
                     e.diving=0;
                     e.diveWait=e.type.waterPeriod;
                 }
+                if(s.source && s.source.ability==Botany.Sundew) e.dew=s.source.duration;
                 Damage(e,s.damage,s.source);
                 if(s.source && s.source.ability==Botany.Arrow && s.pierced==null)
                 {
@@ -111,7 +114,7 @@ namespace Daybreak
             foreach(var e in enemies)
             {
                 e.lit=false;
-                if(e.diving<=0) continue;
+                if(e.crossing || e.diving<=0 && !level.Foggy) continue;
                 foreach(var p in plants)
                     if(p.type.ability==Botany.Beacon && p.silenced<=0 && p.z<=e.z &&
                        Mathf.Abs(p.lane-e.lane)<=1 && e.z-p.z<=p.type.radius)

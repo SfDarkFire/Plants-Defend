@@ -35,7 +35,7 @@ namespace Daybreak.Tests
         [Test]
         public void TenOrderedLevelsWithMassAttacksAndPatrols()
         {
-            Assert.AreEqual(30,campaign.levels.Distinct().Count());
+            Assert.AreEqual(40,campaign.levels.Distinct().Count());
             CollectionAssert.AreEqual(new[]{24f,24f,24f,24f,22f,22f,24f,22f,20f,22f},
                 campaign.levels.Take(10).Select(l=>l.schedule.Timeline()[0].delay));
             int prev=0;
@@ -58,7 +58,7 @@ namespace Daybreak.Tests
                 Assert.AreEqual(18,l.plants[0].interval);
                 Assert.AreEqual(12,l.plants[0].firstProduction);
             }
-            CollectionAssert.AreEqual(new[]{1,2,4,7,10,14,17,20,24,27,30},campaign.enemies.Select(e=>
+            CollectionAssert.AreEqual(new[]{1,2,4,7,10,14,17,20,24,27,30,34,37,40},campaign.enemies.Select(e=>
                 System.Array.FindIndex(campaign.levels,l=>l.schedule.arrivals.Any(a=>a.type==e))+1));
         }
 
@@ -262,7 +262,7 @@ namespace Daybreak.Tests
                 }
                 Assert.IsTrue(campaign.catalog.All(p.Has));
             }
-            finally { PlayerPrefs.DeleteKey(key);PlayerPrefs.Save(); }
+            finally { PlayerPrefs.DeleteKey(key);PlayerPrefs.DeleteKey(key+".high");PlayerPrefs.Save(); }
         }
     }
 }

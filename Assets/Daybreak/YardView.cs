@@ -19,6 +19,7 @@ namespace Daybreak
         Transform[] mowers;
         public readonly GameObject marker;
         readonly Material signalPaint;
+        PoolMist mist;
 
         public YardView(YardLevel level, Transform root)
         {
@@ -48,6 +49,8 @@ namespace Daybreak
         public void Prepare(YardLevel next)
         {
             level=next;
+            if(next.Foggy && next.mist && !mist)mist=PoolMist.Create(root);
+            if(mist)mist.Prepare(next);
             if(mowers.Length<level.lanes)
             {
                 int count=mowers.Length;
@@ -110,23 +113,30 @@ namespace Daybreak
         {
             FinishDeaths();
             seen.Clear();
+            if(level.Foggy && mist)mist.Render(level,round);
             DrawEffects(round);
             foreach (var e in round.enemies)
             {
                 // Spawn is fully concealed. The front veil hides the transition into view.
                 if (!level.backyard && e.z > level.visibleFrom + 1.6f) continue;
+                float visibility=round.Visibility(e);
+                if(visibility<=0)continue;
                 var actor = Show(e, Height(e));
                 if (actor.TryGetComponent<ActorSkin>(out var skin))
                 {
                     actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
                     if (skin.plates) skin.plates.enabled = e.type.trait==Trait.Net ? e.nets>0 || e.catchTime>.24f : e.armor>0;
-                    skin.Emerge(level.backyard ? 1 : (level.visibleFrom + 1.6f - e.z) / 1.6f,e.lit ? 2 : e.mark>0 ? 3 :
+                    skin.Emerge(level.backyard ? visibility : (level.visibleFrom + 1.6f - e.z) / 1.6f,
+                        e.sonar>0 || e.dew>0 ? 6 : e.charge>0 ? 7 : e.lit ? 2 : e.mark>0 ? 3 :
                         e.frost>0 ? 1 : e.haste>1 || e.dash>0 ? 2 : 0);
                     if(e.type.trait==Trait.Lamp) skin.Lamp(!e.extinguished);
                     bool toll=e.ringTime>0;
+                    if(e.type.trait==Trait.Bobber)skin.Flash(e.charge>0?1-e.charge/e.type.preparation:-1);
                     if(e.trapped>0) skin.Signal(signalPaint,1,.69f);
                     else if(toll && e.windup<=0)
                         skin.Signal(signalPaint,1.7f,.28f+(.48f-e.ringTime)*2);
+                    else if(e.dew>0 || e.sonar>0)skin.Signal(signalPaint,2.38f,.16f,true,true);
+                    else if(e.music>0)skin.Signal(signalPaint,.24f,1.08f+.25f*Mathf.Sin(7*e.music),false,true);
                     else if(e.mark>0) skin.Signal(signalPaint,2.52f,.14f,true);
                     else skin.Signal(null);
                     if(level.backyard && PoolPose(skin,e)) continue;
@@ -146,7 +156,7 @@ namespace Daybreak
             }
             foreach (var p in round.plants)
             {
-                var t = Show(p,(level.IsWater(p.lane)?.025f:0)+(round.OnPad(p)?.349f:0)).transform;
+                var t = Show(p,(level.IsWater(p.lane)?.025f:0)+round.SupportHeight(p)).transform;
                 float scale = Mathf.Min(1, .2f + p.age * 4) * p.type.SizeAt(p.age);
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
@@ -158,6 +168,9 @@ namespace Daybreak
                     }
                     skin.Emerge(1,p.silenced>0 ? 4 : p.shield>0 ? 5 : 0);
                     if(p.silenced>0) skin.Signal(signalPaint,1.58f,.33f+.07f*Mathf.Sin(10*p.silenced));
+                    else if(p.gust>0)skin.Signal(signalPaint,.37f,.79f+.13f*Mathf.Sin(7*p.gust),false,true);
+                    else if(p.type.ability==Botany.Cattail && p.timer>p.type.interval-p.type.duration)
+                        skin.Signal(signalPaint,.04f,.59f+Mathf.Repeat(p.type.interval-p.timer,1.08f)*1.44f,false,true);
                     else skin.Signal(null);
                     if(p.shield>0)
                     {
@@ -165,7 +178,7 @@ namespace Daybreak
                         continue;
                     }
                     skin.animator.speed=1;
-                    bool action=p.type.ability is Botany.Guard or Botany.Float ? p.recoil>0 :
+                    bool action=p.type.Support || p.type.ability==Botany.Guard ? p.recoil>0 :
                         p.timer>p.type.interval-skin.AttackDuration;
                     skin.Play(action && p.silenced<=0 ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
@@ -178,6 +191,19 @@ namespace Daybreak
             {
                 var kind=shot.source ? shot.source.ability : Botany.Seed;
                 var go=Show(shot,kind==Botany.Twins ? 1.04f : kind==Botany.Spore ? .61f : kind==Botany.Arrow ? .69f : .79f);
+                if(kind==Botany.Hazel)
+                {
+                    float f=Mathf.Clamp01(shot.age/shot.flight);
+                    float arc=shot.bounced?.8f:1.55f;
+                    go.transform.position=new Vector3(level.X(shot.lane),Mathf.Lerp(shot.rise,1,f)+4*f*(1-f)*arc,shot.z);
+                    go.transform.rotation=Quaternion.Euler(360*f,0,20);
+                    continue;
+                }
+                if(kind==Botany.Sundew)
+                {
+                    go.transform.position+=Vector3.up*(.42f+.18f*Mathf.Sin(shot.age*5));
+                    continue;
+                }
                 if(kind==Botany.Arrow) { go.transform.position+=Vector3.left*.29f; continue; }
                 if(kind==Botany.Bubble) { go.transform.localScale=Vector3.one*.64f; continue; }
                 if(!level.schedule) continue;
@@ -208,10 +234,11 @@ namespace Daybreak
                 var go = live[a];
                 var prefab = a.Prefab(level);
                 // A dug-up plant leaves its cell immediately, even when replanted next frame.
-                if ((a is Plant { hp: <= 0 } || a is Walker) && go.TryGetComponent<ActorSkin>(out var skin))
+                if ((a is Plant { hp: <= 0 } || (a is Walker gone && !round.enemies.Contains(gone))) && go.TryGetComponent<ActorSkin>(out var skin))
                 {
                     if(a is Walker dead && dead.type.trait==Trait.Lamp) skin.Lamp(false);
                     skin.Signal(null);
+                    skin.Flash(-1);
                     skin.Play(ActorSkin.Death);
                     skin.animator.speed=1;
                     fading.Add((skin, prefab, skin.deathDuration));

@@ -14,7 +14,7 @@ namespace Daybreak
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
         public Button next, plan, helpButton, closeHelp;
-        public Button dayTab, nightTab, poolTab, clear;
+        public Button dayTab, nightTab, poolTab, mistTab, clear;
         public Image bloom, shooter;
         public TMP_Text collection, conditions;
         public GameObject controls, label, tip, alert;
@@ -41,6 +41,7 @@ namespace Daybreak
             dayTab.onClick.AddListener(()=>Map(0));
             nightTab.onClick.AddListener(()=>Map(1));
             poolTab.onClick.AddListener(()=>Map(2));
+            mistTab.onClick.AddListener(()=>Map(3));
             clear.onClick.AddListener(()=>{ game.hand.Clear(); Options(); });
             ui.deploy.onClick.AddListener(game.Begin);
             ui.back.onClick.AddListener(game.Menu);
@@ -63,10 +64,13 @@ namespace Daybreak
         void Map(int page)
         {
             bool night=page==1;
+            bool fog=page==3;
             bool pool=page==2;
             game.Preview(game.campaign.levels[page*10]);
-            bloom.sprite=game.Roster[pool?13:night?7:0].portrait;
-            shooter.sprite=game.Roster[pool?12:night?8:1].portrait;
+            bloom.sprite=game.Roster[fog?19:pool?13:night?7:0].portrait;
+            shooter.sprite=game.Roster[fog?17:pool?12:night?8:1].portrait;
+            mistTab.image.color=fog ? new Color32(203,176,255,255) : baseColor;
+            mistTab.GetComponentInChildren<TMP_Text>().color=fog?ink:Color.white;
             dayTab.image.color=page==0 ? mint : baseColor;
             poolTab.image.color=pool?new Color32(72,231,211,255):baseColor;
             poolTab.GetComponentInChildren<TMP_Text>().color=pool?ink:Color.white;
@@ -96,7 +100,7 @@ namespace Daybreak
         {
             var l=game.level;
             collection.text=$"ВАШИ РАСТЕНИЯ    {game.hand.Count} / 8";
-            conditions.text=l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
+            conditions.text=l.Foggy ? "Ночной бассейн   •   Туман с 4-й клетки" : l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
             conditions.color=l.night ? new Color32(138,216,255,255) : amber;
             clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
@@ -127,7 +131,7 @@ namespace Daybreak
             for(int i=0;i<enemies.Length;i++) enemies[i].transform.parent.gameObject.SetActive(i<slot);
             ui.deploy.interactable=game.ValidHand();
             bool starved=l.night && !game.hand.Exists(p=>p.IsGenerator);
-            bool exposed=l.backyard && !game.hand.Exists(p=>p.Aquatic);
+            bool exposed=l.backyard && !game.hand.Exists(p=>p.Aquatic && (p.damage>0 || p.ability==Botany.Float));
             bool dryExposed=l.backyard && !game.hand.Exists(p=>!p.Aquatic && p.damage>0);
             help.color=!ui.deploy.interactable ? coral : starved || exposed || dryExposed ? amber : muted;
             help.text=!ui.deploy.interactable ? "Нужен атакующий вид по стартовой цене." :
@@ -135,6 +139,7 @@ namespace Daybreak
                     "Без Златоцвета запас энергии не пополнится.") :
                 dryExposed ? "Для защиты газона выберите стрелка, который растёт на суше." :
                 exposed ? "Для защиты воды выберите Плавунок или водное растение." :
+                l.Foggy ? "Физалис освещает 3 линии. Ночью энергию дают только растения." :
                 l.backyard ? "На воде обычным растениям нужен Плавунок. По бассейну можно ходить." :
                 game.hand.Count==8 ? "Набор полон. Нажмите на выбранное растение, чтобы заменить его." :
                 "Порядок выбора задаёт клавиши 1–8. Повторный клик убирает вид.";
@@ -221,14 +226,16 @@ namespace Daybreak
                 bool threat=false;
                 foreach(var e in b.enemies)
                 {
-                    if(e.lane!=i || e.z>game.level.visibleFrom) continue;
+                    if(e.lane!=i || e.z>game.level.visibleFrom || b.Visibility(e)<=0) continue;
                     threat=true;
                     if(e.z<closest) { closest=e.z; danger=i; }
                 }
                 ui.lines[i].color=b.spent[i]?coral:threat?amber:mint;
             }
             float remaining=b.NextAt-b.TimeInWave;
-            bool warning=remaining<=4 && b.NextLane>=0;
+            bool warning=remaining<=4 && b.NextLane>=0 &&
+                (!game.level.Foggy || (b.FlagsPassed<game.level.schedule.flags.Length &&
+                 Mathf.Abs(game.level.schedule.flags[b.FlagsPassed]-b.NextAt)<.01f));
             alert.SetActive(danger>=0 || warning);
             bearing.gameObject.SetActive(danger>=0);
             if(danger>=0)

@@ -17,16 +17,18 @@ namespace Daybreak
     {
         readonly GardenCampaign campaign;
         readonly string key;
-        int cleared;
+        ulong cleared;
 
         public GardenProgress(GardenCampaign campaign, string key=null)
         {
             this.campaign=campaign;
             this.key=key;
-            if(!string.IsNullOrEmpty(key)) cleared=PlayerPrefs.GetInt(key,0);
+            // The original key is the low word, including its sign bit at level 32.
+            if(!string.IsNullOrEmpty(key))
+                cleared=(uint)PlayerPrefs.GetInt(key,0) | ((ulong)(uint)PlayerPrefs.GetInt(key+".high",0)<<32);
         }
 
-        public bool Cleared(int index) => index>=0 && index<campaign.levels.Length && (cleared & (1<<index))!=0;
+        public bool Cleared(int index) => index>=0 && index<campaign.levels.Length && (cleared & (1UL<<index))!=0;
         public bool Available(int index) => index>=0 && index<campaign.levels.Length && (index==0 || Cleared(index-1));
         public int Current
         {
@@ -50,10 +52,11 @@ namespace Daybreak
         public bool Complete(int index)
         {
             if(!Available(index) || Cleared(index)) return false;
-            cleared|=1<<index;
+            cleared|=1UL<<index;
             if(!string.IsNullOrEmpty(key))
             {
-                PlayerPrefs.SetInt(key,cleared);
+                PlayerPrefs.SetInt(key,unchecked((int)cleared));
+                PlayerPrefs.SetInt(key+".high",unchecked((int)(cleared>>32)));
                 PlayerPrefs.Save();
             }
             return true;

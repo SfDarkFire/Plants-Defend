@@ -289,8 +289,8 @@ public static class DayPanels
         d.shooter=map.Find("Shooter").GetComponent<Image>();
         var label=map.GetChild(8).GetComponent<TMP_Text>();
         label.gameObject.SetActive(false);
-        Fit(d.cleared.transform,174,45,160,40);
-        d.cleared.fontSize=16;
+        Fit(d.cleared.transform,192,45,130,40);
+        d.cleared.fontSize=14;
         d.cleared.alignment=TextAlignmentOptions.MidlineRight;
         Fit(d.shooter.transform,106,148,112,112);
         Button Tab(string id,string title,int x)
@@ -302,15 +302,16 @@ public static class DayPanels
         if(!d.dayTab) d.dayTab=Tab("Day","День",-53);
         if(!d.nightTab) d.nightTab=Tab("Night","Ночь",40);
         if(!d.poolTab) d.poolTab=Tab("Pool","Бассейн",48);
-        var tabs=new[]{d.dayTab,d.nightTab,d.poolTab};
-        var captions=new[]{"Двор днём","Двор ночью","Бассейн"};
+        if(!d.mistTab)d.mistTab=Tab("Mist","Туман",120);
+        var tabs=new[]{d.dayTab,d.nightTab,d.poolTab,d.mistTab};
+        var captions=new[]{"Двор днём","Двор ночью","Бассейн","Туман"};
         for(int i=0;i<tabs.Length;i++)
         {
-            Fit(tabs[i].transform,-197+117*i,45,110,38);
+            Fit(tabs[i].transform,-206+94*i,45,90,38);
             var text=tabs[i].GetComponentInChildren<TMP_Text>(true);
-            Fit(text.transform,0,0,109,32);
+            Fit(text.transform,0,0,90,32);
             text.text=captions[i];
-            text.fontSize=16;
+            text.fontSize=14;
         }
         if(h.lines.Length<6)
         {
@@ -327,7 +328,7 @@ public static class DayPanels
         for(int i=start;i<game.campaign.levels.Length;i++)
         {
             var obj=Object.Instantiate(d.levels[i-10],map,false);
-            obj.name=(i<20?"Night":"Pool")+(i+1);
+            obj.name=(i<20?"Night":i<30?"Pool":"Mist")+(i+1);
             d.levels[i]=obj;
             d.levelNumbers[i]=obj.transform.GetChild(0).GetComponent<TMP_Text>();
             d.levelNumbers[i].text=(i+1).ToString();
@@ -368,14 +369,14 @@ public static class DayPanels
                 d.costs[i]=row.GetChild(4).GetComponent<TMP_Text>();
             }
             var t=h.options[i].transform;
-            Fit(t,-411+i/6*256,173-i%6*71,249,65);
-            Fit(t.Find("Inside"),12,0,221,61);
+            Fit(t,-411+i/8*256,181-i%8*54,249,51);
+            Fit(t.Find("Inside"),12,0,221,48);
             Fit(h.numbers[i].transform,-112,0,22,28);
-            Fit(d.portraits[i].transform,-76,0,46,46);
-            Fit(d.rosterText[i].transform,31,0,157,60);
-            d.rosterText[i].fontSize=14;
+            Fit(d.portraits[i].transform,-77,0,43,43);
+            Fit(d.rosterText[i].transform,30,0,160,49);
+            d.rosterText[i].fontSize=13;
             d.rosterText[i].textWrappingMode=TextWrappingModes.Normal;
-            Fit(d.costs[i].transform,103,19,37,22);
+            Fit(d.costs[i].transform,103,16,37,19);
             d.costs[i].fontSize=15;
         }
         start=d.enemies.Length;

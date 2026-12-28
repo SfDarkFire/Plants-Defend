@@ -17,15 +17,19 @@ namespace Daybreak
         static readonly int Surface=Animator.StringToHash("Base Layer.Surface");
         static readonly int Catch=Animator.StringToHash("Base Layer.Catch");
 
+        static readonly int Vent=Animator.StringToHash("Base Layer.Vent");
+        static readonly int PrepareRush=Animator.StringToHash("Base Layer.Prepare");
+        static readonly int Heal=Animator.StringToHash("Base Layer.Heal");
         float Height(Walker e)
         {
             if(e.crossing) return FenceRoute.Position(0,e.age).y;
             if(!level.backyard) return 0;
             float depth=level.WaterDepth(e.lane,e.z);
+            if(e.type.trait==Trait.Bobber)return -.74f*depth;
             if(e.type.trait==Trait.Row)
                 return depth*(-.685f+.03f*Mathf.Sin(2*Mathf.PI*e.stroke));
             if(e.type.trait==Trait.Diver)
-                return -.77f*depth-(e.lit?.11f:1.04f)*e.depth;
+                return -.77f*depth-(e.lit || e.sonar>0 || e.dew>0?.11f:1.04f)*e.depth;
             return -.55f*depth;
         }
 
@@ -38,6 +42,11 @@ namespace Daybreak
                 else skin.Sample(Descend,Mathf.Repeat((e.age-FenceRoute.Down)/.8f,1));
             }
             else if(e.trapped>0) skin.Sample(ActorSkin.Idle,.32f);
+            else if(e.vent>0)skin.Sample(Vent,1-e.vent/e.type.preparation);
+            else if(e.music>0)skin.Sample(Heal,1-e.music/e.type.duration);
+            else if(e.charge>0)skin.Sample(PrepareRush,1-e.charge/e.type.preparation);
+            else if(e.type.trait==Trait.Bobber && !e.biting && level.InPool(e.lane,e.z))
+                skin.Sample(e.rushReady?ActorSkin.Dash:Swim,Mathf.Repeat(e.age/(e.rushReady?.39f:1.2f),1));
             else if(e.catchTime>0) skin.Sample(Catch,1-e.catchTime/.8f);
             else if(e.type.trait==Trait.Diver && e.depth>0)
             {
@@ -76,6 +85,7 @@ namespace Daybreak
                 Vector4 hull=Vector4.zero,plant=Vector4.zero;
                 foreach(var e in round.enemies)
                 {
+                    if(round.Visibility(e)<=0)continue;
                     float x=level.X(e.lane);
                     if(e.trapped>0) Air(ref n,new Vector3(x,Height(e)+1.08f,e.z),1.87f);
                     if(!level.InPool(e.lane,e.z)) continue;
@@ -91,6 +101,7 @@ namespace Daybreak
                 foreach(var p in round.plants)
                     if(level.IsWater(p.lane)) { plant=new Vector4(level.X(p.lane),p.z,1,0);break; }
                 ripples.SetFloat("_PoolTime",t);
+                ripples.SetFloat("_Night",level.Foggy?1:0);
                 ripples.SetVector("_Boat",hull);
                 ripples.SetVector("_Plant",plant);
                 water.SetPropertyBlock(ripples);
@@ -111,7 +122,9 @@ namespace Daybreak
                 }
                 var line=arcs[i];
                 var link=round.links[i];
-                line.enabled=true;
+                line.enabled=(link.source==null || round.Visibility(link.source)>0) &&
+                    (link.target==null || round.Visibility(link.target)>0);
+                if(!line.enabled)continue;
                 line.widthMultiplier=.078f*link.life/.28f;
                 pelletColor.SetColor(Pigment,link.healing?new Color(.15f,3,.43f):new Color(.17f,2.4f,5));
                 line.SetPropertyBlock(pelletColor);

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Daybreak
 {
-    public enum Botany { Seed, Light, Guard, Frost, Flare, Thorns, Twins, Spore, Ink, Shield, Float, Arrow, Bubble, Nectar, Thunder, Beacon }
+    public enum Botany { Seed, Light, Guard, Frost, Flare, Thorns, Twins, Spore, Ink, Shield, Float, Arrow, Bubble, Nectar, Thunder, Beacon, Sundew, Cattail, Wind, Hazel, Rootpot }
     [CreateAssetMenu(menuName = "Daybreak/Plant")]
     public sealed class PlantType : ScriptableObject
     {
@@ -22,8 +22,10 @@ namespace Daybreak
         public GameObject prefab;
         public int price, health, damage;
         public int healing;
+        [Range(0,1)] public float bounceChance;
+        public bool Support => ability is Botany.Float or Botany.Rootpot;
         public GameObject projectile;
-        public bool Aquatic => ability is Botany.Float or Botany.Arrow or Botany.Bubble;
+        public bool Aquatic => ability is Botany.Float or Botany.Arrow or Botany.Bubble or Botany.Cattail;
         [Min(.05f)] public float interval;
         public bool IsGenerator => ability==Botany.Light || (ability==Botany.Seed && damage==0);
     }

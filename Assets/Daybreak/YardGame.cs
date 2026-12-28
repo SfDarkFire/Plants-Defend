@@ -36,6 +36,7 @@ namespace Daybreak
             panorama = eye.transform.position;
             lookAt = eye.transform.rotation;
             view = new YardView(level, transform);
+            if(campaign) eye.depthTextureMode|=DepthTextureMode.Depth;
             edges = view.marker.GetComponentsInChildren<Renderer>(true);
             if(campaign) OpenProfile(new GardenProgress(campaign,campaign.saveKey));
             else hand.AddRange(level.plants);
