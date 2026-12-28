@@ -530,6 +530,19 @@ public static class DayContent
     // Preserve the actual painted bead and the ridges of the nut in flight.
     static GameObject Payload(PlantType kind,string bone) => Payload(kind.prefab,kind.name,bone);
 
+    public static string RoofShots()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        string result="";
+        foreach(var name in new[]{"ResinPine","Thistle","Firepoppy"})
+        {
+            var actor=AssetDatabase.LoadAssetAtPath<GameObject>(Art+name+"Actor.prefab");
+            result+=AssetDatabase.GetAssetPath(Payload(actor,name,"Shot"))+" ";
+        }
+        AssetDatabase.SaveAssets();
+        return result;
+    }
+
     public static string RowanShot()
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");

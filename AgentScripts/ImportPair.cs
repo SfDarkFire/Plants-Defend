@@ -42,7 +42,7 @@ public static class ImportPair
         foreach(var c in clips)
         {
             c.name=c.takeName.Split('|').Last();
-            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row" or "Swim" or "Heal";
+            c.loopTime=c.name is "Idle" or "Walk" or "Dash" or "Climb" or "Descend" or "Row" or "Swim" or "Heal" or "Slide";
             c.keepOriginalOrientation=true;
             c.keepOriginalPositionY=true;
             c.keepOriginalPositionXZ=true;
@@ -60,7 +60,7 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent","Prepare","Heal","Brace","Shatter"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent","Prepare","Heal","Brace","Shatter","Slide","Recover"})
         {
             if(id is not ("Idle" or "Attack" or "Death") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
@@ -142,6 +142,9 @@ public static class ImportPair
     }
 
     public static string Cast() => ImportDay("Halo","Bastion","Chime","Ember","Thorn","Duet","Rivets","Courier","Apiarist","Potter");
+    public static string RoofEnsemble() =>
+        ImportDay("ResinPine","Thistle","Houseleek","Firepoppy","Sweep","Stovemaker");
+
     public static string RoofCast() => ImportDay("Rowan","Roofer");
     public static string PoolCast() => ImportDay("Arrowleaf","Oarsman");
     public static string PoolEnsemble() => ImportDay("Bladderwort","Pitcher","Thunderpear","Physalis","Diver","Skimmer");

@@ -25,6 +25,30 @@ namespace Daybreak.Tests
             }
         }
 
+        [TestCase("ResinPine")]
+        [TestCase("Thistle")]
+        [TestCase("Firepoppy")]
+        public void RoofProjectileUsesOnlyTheReleaseJoint(string name)
+        {
+            var shot=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+name+"Shot.prefab");
+            var mesh=shot.GetComponent<MeshFilter>().sharedMesh;
+            var actor=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+name+"Actor.prefab");
+            var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
+            int id=System.Array.FindIndex(skin.bones,b=>b.name=="Shot");
+            Assert.GreaterOrEqual(id,0);
+            Assert.AreEqual(mesh.vertexCount,skin.sharedMesh.boneWeights.Count(w=>w.boneIndex0==id));
+            Assert.AreSame(skin.sharedMaterial,shot.GetComponent<MeshRenderer>().sharedMaterial);
+            Assert.That(mesh.bounds.size.y,Is.InRange(.3f,.6f));
+            Assert.Less(mesh.bounds.center.magnitude,.12f);
+            Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);
+        }
+
+        [TestCase("ResinPine",6,"")]
+        [TestCase("Thistle",7,"")]
+        [TestCase("Firepoppy",6,"")]
+        [TestCase("Houseleek",10,"Recover")]
+        [TestCase("Sweep",20,"Walk Slide")]
+        [TestCase("Stovemaker",20,"Walk")]
         [TestCase("Rowan",12,"")]
         [TestCase("Roofer",21,"Walk Brace Shatter")]
         public void CompleteRigHasSharedPaintAndCorrectPlayback(string name,int boneCount,string extra)
@@ -51,7 +75,7 @@ namespace Daybreak.Tests
             CollectionAssert.AreEquivalent(expected,clips.Select(c=>c.name));
             foreach(var c in clips)
             {
-                Assert.AreEqual(c.name is "Idle" or "Walk",c.isLooping,c.name);
+                Assert.AreEqual(c.name is "Idle" or "Walk" or "Slide",c.isLooping,c.name);
                 Assert.That(c.frameRate,Is.EqualTo(30).Within(.01f));
             }
         }

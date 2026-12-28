@@ -24,9 +24,8 @@ public static class RoofStudio
         PrefabUtility.RecordPrefabInstancePropertyModifications(go);
     }
 
-    static void Dress(RoofPairReview view)
+    static void Dress()
     {
-        view.shade=AssetDatabase.LoadAssetAtPath<Material>(Art+"DewVapour.mat");
         var mesh=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"Neighborhood/Grove.fbx")
             .GetComponentInChildren<MeshFilter>().sharedMesh;
         var paint=AssetDatabase.LoadAssetAtPath<Material>(Art+"Garden.mat");
@@ -42,9 +41,12 @@ public static class RoofStudio
         }
     }
 
-    public static string Create()
+    public static string Create() => Build(false);
+    public static string Ensemble() => Build(true);
+
+    static string Build(bool ensemble)
     {
-        const string path="Assets/Scenes/RoofPairReview.unity";
+        string path=ensemble?"Assets/Scenes/RoofCastReview.unity":"Assets/Scenes/RoofPairReview.unity";
         if(EditorApplication.isPlaying || SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
             AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
             throw new Exception("Clean editor and a fresh path required");
@@ -65,23 +67,53 @@ public static class RoofStudio
         sun.shadowBias=.14f;
         sun.shadowNormalBias=.23f;
         RenderSettings.sun=sun;
-        var view=new GameObject("Roof pair").AddComponent<RoofPairReview>();
-        Dress(view);
-        view.rowan=Place("RowanActor",new Vector3(-1.04f,0,3.2f),171).GetComponent<ActorSkin>();
-        view.roofer=Place("RooferActor",new Vector3(1.02f,0,3.2f),189).GetComponent<ActorSkin>();
-        view.pot=Place("RootpotActor",Vector3.zero,0).GetComponent<ActorSkin>();
-        Hide(view.pot.gameObject);
-        view.fruit=new Transform[3];
-        for(int i=0;i<3;i++)
+        Dress();
+        var shade=AssetDatabase.LoadAssetAtPath<Material>(Art+"DewVapour.mat");
+        var eye=new GameObject("Main Camera").AddComponent<Camera>();
+        if(ensemble)
         {
-            view.fruit[i]=Place("RowanShot",Vector3.zero,0).transform;
-            Hide(view.fruit[i].gameObject);
+            var group=new GameObject("Roof ensemble").AddComponent<RoofCastReview>();
+            group.eye=eye;
+            group.shade=shade;
+            group.pots=new ActorSkin[3];
+            group.launchers=new ActorSkin[3];
+            group.shots=new Transform[3];
+            var names=new[]{"ResinPine","Thistle","Firepoppy"};
+            for(int i=0;i<3;i++)
+            {
+                group.launchers[i]=Place(names[i]+"Actor",new Vector3((i-1.5f)*1.94f,0,3.2f),
+                    180+(i-1.5f)*18).GetComponent<ActorSkin>();
+                group.shots[i]=Place(names[i]+"Shot",Vector3.zero,0).transform;
+                group.pots[i]=Place("RootpotActor",Vector3.zero,0).GetComponent<ActorSkin>();
+                Hide(group.shots[i].gameObject);
+                Hide(group.pots[i].gameObject);
+            }
+            group.guard=Place("HouseleekActor",new Vector3(2.91f,0,3.2f),207).GetComponent<ActorSkin>();
+            group.sweep=Place("SweepActor",new Vector3(-1.69f,0,3.2f),166).GetComponent<ActorSkin>();
+            group.boss=Place("StovemakerActor",new Vector3(1.03f,0,3.2f),191).GetComponent<ActorSkin>();
+            Hide(group.sweep.gameObject);
+            Hide(group.boss.gameObject);
         }
-        var eye=view.eye=new GameObject("Main Camera").AddComponent<Camera>();
+        else
+        {
+            var view=new GameObject("Roof pair").AddComponent<RoofPairReview>();
+            view.eye=eye;
+            view.shade=shade;
+            view.rowan=Place("RowanActor",new Vector3(-1.04f,0,3.2f),171).GetComponent<ActorSkin>();
+            view.roofer=Place("RooferActor",new Vector3(1.02f,0,3.2f),189).GetComponent<ActorSkin>();
+            view.pot=Place("RootpotActor",Vector3.zero,0).GetComponent<ActorSkin>();
+            Hide(view.pot.gameObject);
+            view.fruit=new Transform[3];
+            for(int i=0;i<3;i++)
+            {
+                view.fruit[i]=Place("RowanShot",Vector3.zero,0).transform;
+                Hide(view.fruit[i].gameObject);
+            }
+        }
         eye.tag="MainCamera";
-        var from=new Vector3(0,1.31f,-1.62f);
+        var from=ensemble?new Vector3(0,1.45f,-3.47f):new Vector3(0,1.31f,-1.62f);
         eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(0,1.025f,3.2f)-from));
-        eye.fieldOfView=30;
+        eye.fieldOfView=ensemble?38:30;
         eye.farClipPlane=170;
         eye.nearClipPlane=.04f;
         eye.gameObject.AddComponent<AudioListener>();
