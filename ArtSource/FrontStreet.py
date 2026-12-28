@@ -230,6 +230,21 @@ def roof():
                         (2*run-lip,crest),(3*run-lip,eave),(3*run-lip,eave-.15)]]
     n.s.loft([profile(k*6.996) for k in sides],roof_dark)
     pitch=atan2(rise,run)
+    def tile_field(locate,base,gradient):
+        # Chamfered, staggered clay shingles. The ridges align across the eaves.
+        for j in range(20):
+            start=j*run/20
+            offset=(j%2)*.5
+            for i in range(16+j%2):
+                a=max(0,i-offset)*span/16-span/2
+                b=min(16,i+1-offset)*span/16-span/2
+                def tile(h):
+                    return [(x,locate(t+start),base+(start+t)*gradient+h-.053*t)
+                        for x,t in [(a+.009,.691),(a+.009,.063),(a+.068,0),
+                            (b-.068,0),(b-.009,.063),(b-.009,.691)]]
+                c=pick(['C3482D','D3502D','B9482C','CE4A25','BD422C','DE6334'])
+                n.s.loft([tile(.012),tile(.116)],lambda i,j:tint(c,.647 if j==0 else 1))
+
     for k in sides:
         # Cladding and louvres along the two high sides of the attic.
         for i in range(13):
@@ -244,19 +259,7 @@ def roof():
                 box(7.19*k,y,eave+1.311+m*.219,.097,1.152,.117,lagoon)
         def pos(t):
             return mid+k*(1.5*run-t)
-        # Chamfered, staggered clay shingles. The ridges align across the eaves.
-        for j in range(20):
-            start=j*run/20
-            offset=(j%2)*.5
-            for i in range(16+j%2):
-                a=max(0,i-offset)*span/16-span/2
-                b=min(16,i+1-offset)*span/16-span/2
-                def tile(h):
-                    return [(x,pos(t+start),eave+(start+t)*rise/run+h-.053*t)
-                        for x,t in [(a+.009,.691),(a+.009,.063),(a+.068,0),
-                            (b-.068,0),(b-.009,.063),(b-.009,.691)]]
-                c=pick(['C3482D','D3502D','B9482C','CE4A25','BD422C','DE6334'])
-                n.s.loft([tile(.012),tile(.116)],lambda i,j:tint(c,.647 if j==0 else 1))
+        tile_field(pos,eave,rise/run)
         for m in sides:
             block((m*7.081,pos(run/2),eave+rise/2-.034),
                   (.21,run/cos(pitch)+.122,.354),cream,(-k*pitch*180/pi,0,0))
@@ -264,9 +267,23 @@ def roof():
         box(0,pos(run),crest+.092,14.4,.336,.242,'9A3D2D')
         box(0,pos(0),eave-.047,14.422,.237,.241,chalk)
         box(0,pos(-.133),eave-.134,14.54,.257,.16,jade)
-    for j in range(14):
-        box(j-6.5,mid,crest+.04,.998,run,.088,tint('AE452F',rand(.867,1.02)))
-        if j: box(j-7,mid,crest+.105,.038,run,.066,'D57447')
+    # Keep the central surface level under the same overlapping clay shingles.
+    tile_field(lambda d:mid-run/2+d,crest,0)
+    # Copper inlays divide the five lanes on the two plantable sections.
+    for i in range(1,5):
+        x=span*(i/5-.5)
+        for part in range(2):
+            angle=0 if part else pitch
+            center=-lip+(part+.5)*run
+            h=crest if part else eave+rise*.5
+            block((x,center,h+.104),(.043,run/cos(angle),.058),'D38B47',(angle*180/pi,0,0),cut=.006)
+            for cell in range(1,5):
+                y=-lip+(part+cell/5)*run
+                base=crest if part else eave+rise*cell/5
+                n.s.loft([[(x+r*sin(a),y+r*cos(a),base+d+r*cos(a)*sin(angle))
+                    for a in (0,pi/2,pi,1.5*pi)] for r,d in
+                    [(.147,.104),(.147,.153),(.106,.165),(.076,.199),(.013,.218)]],
+                    lambda a,j:('8F4525','FFAD55','FFE085','27D3C4','77FDEF')[j])
 
 def bend():
     # Local Blender (-x,-y) becomes (+x,+z). First section matches Road.fbx.

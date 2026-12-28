@@ -54,7 +54,14 @@ namespace Daybreak.Tests
             float run=5*level.spacing, width=5*level.laneWidth;
             Assert.That(bounds.size.x,Is.InRange(width,width+1));
             Assert.That(bounds.size.z,Is.InRange(3*run,3*run+1));
-            // Sample the faces, since the long deck panels have vertices only at their ends.
+            // The central third now has staggered tiles, not long standing-seam panels.
+            var vertices=roof.sharedMesh.vertices;
+            for(int row=0;row<5;row++)
+            {
+                float z=bounds.center.z+(row-2)*level.spacing;
+                Assert.Greater(vertices.Count(v=>Mathf.Abs(v.z-z)<level.spacing*.49f &&
+                    Mathf.Abs(v.x)<width*.47f && v.y>bounds.max.y-.19f),250);
+            }
             var probe=EditorUtility.CreateGameObjectWithHideFlags("Roof probe",HideFlags.HideAndDontSave,typeof(MeshCollider));
             try
             {

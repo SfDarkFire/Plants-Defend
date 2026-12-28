@@ -392,6 +392,7 @@ def animate(rig,name,plant_motion=None,pose_hook=None,dash_frames=0):
         x=clamp((t-a)/(b-a))
         return x*x*(3-2*x)
     lengths={'Idle':60,'Attack':21,'Death':30} if name=='Pod' or plant_motion else {'Idle':60,'Walk':28,'Attack':28,'Death':33}
+    if plant_motion: lengths.update(getattr(plant_motion,'clips',{}))
     if dash_frames: lengths["Dash"]=dash_frames
     if pose_hook: lengths.update(getattr(pose_hook,'clips',{}))
     for clip,duration in lengths.items():

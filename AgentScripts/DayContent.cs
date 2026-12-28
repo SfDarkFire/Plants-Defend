@@ -528,16 +528,27 @@ public static class DayContent
     };
 
     // Preserve the actual painted bead and the ridges of the nut in flight.
-    static GameObject Payload(PlantType kind,string bone)
+    static GameObject Payload(PlantType kind,string bone) => Payload(kind.prefab,kind.name,bone);
+
+    public static string RowanShot()
     {
-        var skin=kind.prefab.GetComponentInChildren<SkinnedMeshRenderer>();
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var actor=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"RowanActor.prefab");
+        var berry=Payload(actor,"Rowan","Berry0");
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.GetAssetPath(berry);
+    }
+
+    static GameObject Payload(GameObject actor,string species,string bone)
+    {
+        var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
         var source=skin.sharedMesh;
         int joint=Array.FindIndex(skin.bones,b=>b.name==bone);
         if(joint<0)throw new Exception(bone);
         var weights=source.boneWeights;
         var ids=Enumerable.Range(0,weights.Length).Where(i=>weights[i].boneIndex0==joint).ToArray();
         var lookup=ids.Select((v,i)=>(v,i)).ToDictionary(pair=>pair.v,pair=>pair.i);
-        string name=kind.name+"Shot", path=Art+name+".asset";
+        string name=species+"Shot", path=Art+name+".asset";
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if(!mesh) {mesh=new Mesh{name=name};AssetDatabase.CreateAsset(mesh,path);}
         mesh.Clear();
