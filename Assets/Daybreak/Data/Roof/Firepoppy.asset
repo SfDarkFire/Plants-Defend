@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Firepoppy
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0425\u043B\u043E\u043F\u0443\u0448\u043A\u0430"
+  description: "\u0421\u0435\u043C\u0435\u043D\u0430 \u0431\u044C\u044E\u0442 \u043A\u0440\u0435\u0441\u0442\u043E\u043C"
+  portrait: {fileID: 21300000, guid: 157c216bbef1dd8448fc1cc526f17fbf, type: 3}
+  ability: 25
+  firstProduction: 12
+  radius: 0
+  duration: 0.49
+  factor: 0.5
+  secondDelay: 0.6
+  matureAfter: 0
+  prefab: {fileID: 297050691449029919, guid: bb68e366e066a614b916933f8fb633a4, type: 3}
+  price: 160
+  health: 100
+  damage: 92
+  healing: 0
+  bounceChance: 0
+  projectile: {fileID: 2006758501761928217, guid: e1bb8d853988f7d4a873216cb3807b24, type: 3}
+  releases:
+  - {x: -0.00000008940697, y: 1.3935021, z: 0.26021826}
+  interval: 5.6

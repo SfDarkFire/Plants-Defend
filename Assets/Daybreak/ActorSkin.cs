@@ -66,6 +66,8 @@ namespace Daybreak
 
         void LateUpdate()
         {
+            // The animation writes a fresh pose every frame, including after a bite.
+            for(int i=0;i<missing;i++)tiles[i].localScale=Vector3.one*.002f;
             if(flame && flame.enabled) flame.transform.position=glass.bounds.center;
         }
 
@@ -137,6 +139,19 @@ namespace Daybreak
             paint.SetFloat(Glow, Mathf.Clamp01(value));
             lantern.SetPropertyBlock(paint);
         }
+        Transform[] tiles;
+        int missing;
+        public void LostTiles(int count)
+        {
+            if(tiles==null)
+            {
+                var bones=GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                tiles=new Transform[3];
+                for(int i=0;i<3;i++)tiles[i]=System.Array.Find(bones,t=>t.name=="Tile"+i);
+            }
+            missing=count;
+        }
+
         public float deathDuration;
         public float AttackDuration { get; private set; }
         int current;
@@ -154,6 +169,8 @@ namespace Daybreak
 
         void OnEnable()
         {
+            missing=0;
+            if(tiles!=null)foreach(var tile in tiles)tile.localScale=Vector3.one;
             current = 0;
             animator.speed = 1;
             if (plates) plates.enabled = true;

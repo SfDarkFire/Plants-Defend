@@ -120,15 +120,15 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
-        public IEnumerator EntireCollectionCanBeSelectedAcrossAllFourChapters()
+        public IEnumerator EntireCollectionCanBeSelectedAcrossAllFiveChapters()
         {
-            for(int i=20;i<40;i++) game.Progress.Complete(i);
+            for(int i=20;i<50;i++) game.Progress.Complete(i);
             game.Menu();
-            foreach(int start in new[]{20,0,10,30,20})
+            foreach(int start in new[]{20,0,10,30,40,20})
             {
-                (start==0?map.dayTab:start==10?map.nightTab:start==30?map.mistTab:map.poolTab).onClick.Invoke();
+                (start==40?map.roofTab:start==0?map.dayTab:start==10?map.nightTab:start==30?map.mistTab:map.poolTab).onClick.Invoke();
                 map.levels[start].onClick.Invoke();
-                Assert.AreEqual(22,game.Roster.Length);
+                Assert.AreEqual(27,game.Roster.Length);
                 foreach(var option in game.hud.options)
                 {
                     map.clear.onClick.Invoke();

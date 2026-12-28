@@ -44,7 +44,7 @@ namespace Daybreak.Tests
             map.levels[10].onClick.Invoke();
             Assert.AreEqual(7,game.hand.Count);
             Assert.False(game.hud.options[7].interactable);
-            Assert.AreEqual(22,game.hud.options.Length);
+            Assert.AreEqual(27,game.hud.options.Length);
             for(int i=10;i<20;i++) game.Progress.Complete(i);
             game.Menu();
             foreach(int chapter in new[]{0,1})

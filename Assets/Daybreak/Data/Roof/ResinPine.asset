@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: ResinPine
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0421\u043C\u043E\u043B\u043A\u0430"
+  description: "\u0421\u043C\u043E\u043B\u0430 \u0437\u0430\u043C\u0435\u0434\u043B\u044F\u0435\u0442 \u043D\u0430 5 \u0441"
+  portrait: {fileID: 21300000, guid: 21027d02297b65c4086d1f9be0362fa1, type: 3}
+  ability: 22
+  firstProduction: 12
+  radius: 0
+  duration: 5
+  factor: 0.46
+  secondDelay: 0.6
+  matureAfter: 0
+  prefab: {fileID: 8433315591788099642, guid: dda26052955759c448e57093108df294, type: 3}
+  price: 95
+  health: 115
+  damage: 28
+  healing: 0
+  bounceChance: 0
+  projectile: {fileID: 2331442367912357804, guid: b183dcca719ec394c8d701b7e6e059d3, type: 3}
+  releases:
+  - {x: 0.0000004172325, y: 1.3696486, z: 0.24718761}
+  interval: 3.8

@@ -14,8 +14,10 @@ namespace Daybreak
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
         public Button next, plan, helpButton, closeHelp;
-        public Button dayTab, nightTab, poolTab, mistTab, clear;
-        public Image bloom, shooter;
+        public Button dayTab, nightTab, poolTab, mistTab, roofTab, clear;
+        public Image bloom, shooter, bossHealth;
+        public TMP_Text bossName;
+        public GameObject bossPanel;
         public TMP_Text collection, conditions;
         public GameObject controls, label, tip, alert;
         public RectTransform rack;
@@ -42,6 +44,7 @@ namespace Daybreak
             nightTab.onClick.AddListener(()=>Map(1));
             poolTab.onClick.AddListener(()=>Map(2));
             mistTab.onClick.AddListener(()=>Map(3));
+            roofTab.onClick.AddListener(()=>Map(4));
             clear.onClick.AddListener(()=>{ game.hand.Clear(); Options(); });
             ui.deploy.onClick.AddListener(game.Begin);
             ui.back.onClick.AddListener(game.Menu);
@@ -63,12 +66,15 @@ namespace Daybreak
 
         void Map(int page)
         {
+            bool roof=page==4;
+            roofTab.image.color=roof?amber:baseColor;
+            roofTab.GetComponentInChildren<TMP_Text>().color=roof?ink:Color.white;
             bool night=page==1;
             bool fog=page==3;
             bool pool=page==2;
             game.Preview(game.campaign.levels[page*10]);
-            bloom.sprite=game.Roster[fog?19:pool?13:night?7:0].portrait;
-            shooter.sprite=game.Roster[fog?17:pool?12:night?8:1].portrait;
+            bloom.sprite=game.Roster[roof?22:fog?19:pool?13:night?7:0].portrait;
+            shooter.sprite=game.Roster[roof?23:fog?17:pool?12:night?8:1].portrait;
             mistTab.image.color=fog ? new Color32(203,176,255,255) : baseColor;
             mistTab.GetComponentInChildren<TMP_Text>().color=fog?ink:Color.white;
             dayTab.image.color=page==0 ? mint : baseColor;
@@ -100,7 +106,7 @@ namespace Daybreak
         {
             var l=game.level;
             collection.text=$"ВАШИ РАСТЕНИЯ    {game.hand.Count} / 8";
-            conditions.text=l.Foggy ? "Ночной бассейн   •   Туман с 4-й клетки" : l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
+            conditions.text=l.roof ? "Крыша   •   5 линий по 10 клеток" : l.Foggy ? "Ночной бассейн   •   Туман с 4-й клетки" : l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
             conditions.color=l.night ? new Color32(138,216,255,255) : amber;
             clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
@@ -133,8 +139,13 @@ namespace Daybreak
             bool starved=l.night && !game.hand.Exists(p=>p.IsGenerator);
             bool exposed=l.backyard && !game.hand.Exists(p=>p.Aquatic && (p.damage>0 || p.ability==Botany.Float));
             bool dryExposed=l.backyard && !game.hand.Exists(p=>!p.Aquatic && p.damage>0);
-            help.color=!ui.deploy.interactable ? coral : starved || exposed || dryExposed ? amber : muted;
+            bool noPot=l.roof && !game.hand.Exists(p=>p.ability==Botany.Rootpot);
+            bool flat=l.roof && !game.hand.Exists(p=>p.Lobbed);
+            help.color=!ui.deploy.interactable ? coral : starved || exposed || dryExposed || noPot || flat ? amber : muted;
             help.text=!ui.deploy.interactable ? "Нужен атакующий вид по стартовой цене." :
+                noPot ? "Без Корневика на скате растёт только Молодило. На площадке горшок не нужен." :
+                flat ? "Перегиб закрывает прямые выстрелы. Возьмите Лещину или другую катапульту." :
+                l.roof ? "На скате начните с Корневика. Катапульты стреляют через перегиб крыши." :
                 starved ? (game.Progress.Has(game.Roster[7]) ? "Без Златоцвета или Лунника запас энергии не пополнится." :
                     "Без Златоцвета запас энергии не пополнится.") :
                 dryExposed ? "Для защиты газона выберите стрелка, который растёт на суше." :
@@ -147,6 +158,7 @@ namespace Daybreak
 
         void PrepareHud()
         {
+            bossPanel.SetActive(false);
             int n=game.hand.Count;
             for(int i=0;i<ui.cards.Length;i++)
             {
@@ -188,7 +200,7 @@ namespace Daybreak
             var b=game.Round;
             bool won=b.Outcome==Result.Victory;
             bool last=game.LevelIndex==game.campaign.levels.Length-1;
-            ui.heading.text=won?(last?"Двор защищён!":"Победа!"):"Прорыв!";
+            ui.heading.text=won?(last?"Крыша защищена!":"Победа!"):"Прорыв!";
             ui.heading.color=won?mint:coral;
             ui.outcome.text=won?$"Уровень {game.LevelIndex+1} пройден":$"Потеряна линия {b.LostLane+1}";
             ui.stats.text=$"Отбито  {b.Kills} / {b.Total}      •      Флаги  {b.FlagsPassed} / {game.level.schedule.flags.Length}";
@@ -219,6 +231,18 @@ namespace Daybreak
             if(game.NameTime>0) caption.text=game.hand[game.Selected].title;
             ui.hint.text=canDig?"F   Выкопать":reason==null?"E   Посадить":"×   "+reason;
             ui.hint.color=canDig?amber:reason==null?Color.white:coral;
+            Walker boss=null;
+            if(game.level.roof)
+                foreach(var e in b.enemies)
+                    if(e.type.trait==Trait.Stovemaker && !e.crossing){boss=e;break;}
+            bossPanel.SetActive(boss!=null);
+            if(boss!=null)
+            {
+                bossName.text=boss.Open?"Печник • Урон ×2":"Печник";
+                bossName.color=boss.Open?amber:Color.white;
+                bossHealth.rectTransform.sizeDelta=new Vector2(151f*boss.hp/boss.type.health,6);
+                bossHealth.color=boss.Open?amber:coral;
+            }
             int danger=-1;
             float closest=game.level.Z(2);
             for(int i=0;i<game.level.lanes;i++)

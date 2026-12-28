@@ -79,7 +79,8 @@ namespace Daybreak.Tests
                 }
                 progress.Complete(i);
             }
-            Assert.True(plants.All(progress.Has));
+            Assert.True(plants.Take(22).All(progress.Has));
+            Assert.False(progress.Has(plants[22]));
         }
 
         [Test]

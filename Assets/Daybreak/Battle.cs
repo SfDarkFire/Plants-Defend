@@ -17,7 +17,7 @@ namespace Daybreak
         public int hp, row;
         public float timer, echo, recoil;
         public int remaining;
-        public float silenced, shield, gust;
+        public float silenced, shield, gust, rest, recovery;
         public PlantType type;
         public override GameObject Prefab(YardLevel level) => type.prefab;
     }
@@ -31,7 +31,11 @@ namespace Daybreak
         public float dew, sonar, vent, cloud, music, charge;
         public bool vented, rushed, rushReady;
         public float trapped,diving,diveWait,depth,stroke,catchTime;
-        public int nets;
+        public int nets, tiles;
+        public float tileHit, hammer;
+        public Plant hammerTarget;
+        public bool sliding, braked, sticky;
+        public bool Open => hammer>0 && hammer>=type.openAt && hammer<type.closeAt;
         public bool extinguished;
         public bool biting;
         public EnemyType type;
@@ -45,7 +49,8 @@ namespace Daybreak
         public float offset;
         public float limit;
         public Walker pierced, target;
-        public float flight, origin, rise;
+        public float flight, origin, rise, aim;
+        public float endpoint, arc;
         public bool bounced;
         public override GameObject Prefab(YardLevel level) => source && source.projectile ? source.projectile : level.shot;
     }
@@ -133,6 +138,8 @@ namespace Daybreak
             if(kind.Aquatic && !water) return "Нужна вода";
             if(grid[lane,row]!=null && (kind.Aquatic || kind.Support || grid[lane,row]!=pads[lane,row])) return "Клетка занята";
             if(!kind.Aquatic && water && pads[lane,row]==null) return "Нужен Плавунок";
+            if(level.roof && row<5 && !kind.Support && kind.ability!=Botany.Houseleek && pads[lane,row]==null)
+                return "Нужен Корневик";
             if (kind.price > Energy) return "Соберите энергию";
             foreach (var e in enemies)
                 if (e.lane == lane && Mathf.Abs(e.z - level.Z(row)) < .7f) return "Путь занят";
@@ -184,7 +191,8 @@ namespace Daybreak
             {
                 Arrival a = Queue[arrival++];
                 enemies.Add(new Walker { lane = a.lane, z = level.spawn, type = a.type,
-                    hp = a.type.health, armor = a.type.armor, crossing=level.backyard,
+                    hp = a.type.health, armor = a.type.armor, crossing=level.backyard || level.roof,
+                    tiles=a.type.trait==Trait.Roofer ? 3 : 0,
                     nets=a.type.catches,diveWait=a.type.firstDive });
             }
 
@@ -197,11 +205,16 @@ namespace Daybreak
             }
             if(level.backyard) Reveal();
             DecayMist(dt);
+            DecayRoof(dt);
             Produce(dt, player);
             Fire(dt);
             Advance(dt);
             if (Outcome != Result.Playing || enemies.Count != 0 || arrival < Queue.Length) return;
-            if (timed!=null || WaveIndex + 1 == level.waves.Length) Outcome = Result.Victory;
+            if (timed!=null || WaveIndex + 1 == level.waves.Length)
+            {
+                shots.Clear();
+                Outcome = Result.Victory;
+            }
             else
             {
                 WaveIndex++;
@@ -259,6 +272,30 @@ namespace Daybreak
                 return;
             }
             if(e.mark>0) amount=Mathf.RoundToInt(amount*e.multiplier);
+            if(e.Open)amount*=2;
+            if(e.type.trait==Trait.Roofer && e.armor>0)
+            {
+                if(source && !source.Lobbed && source.ability!=Botany.Thorns)
+                {
+                    int old=e.tiles;
+                    e.armor=Mathf.Max(0,e.armor-amount);
+                    e.tiles=Mathf.CeilToInt((float)e.armor/e.type.tileHealth);
+                    if(e.tiles<old)e.tileHit=.43f;
+                    return;
+                }
+                // The tile shield covers the front, not the top of the walker.
+                e.hp-=amount;
+                if(e.hp<=0 && enemies.Remove(e))Kills++;
+                return;
+            }
+            if(source && source.ability==Botany.Thistle && e.armor>0)
+            {
+                // Split the attack at the armour boundary. Only the part used to
+                // break the armour gets the multiplier.
+                int armourCost=Mathf.CeilToInt(e.armor/source.factor);
+                int normal=Mathf.Max(0,amount-armourCost);
+                amount=Mathf.Min(e.armor,Mathf.RoundToInt(amount*source.factor))+normal;
+            }
             int absorbed=Mathf.Min(e.armor,amount);
             e.armor-=absorbed;
             e.hp-=amount-absorbed;
@@ -290,7 +327,11 @@ namespace Daybreak
         void Launch(Plant p,float offset)
         {
             float limit=p.type.ability==Botany.Spore ? Mathf.Min(level.visibleFrom,p.z+p.type.radius) : level.visibleFrom;
-            shots.Add(new Pellet{lane=p.lane,z=p.z,damage=p.type.damage,source=p.type,offset=offset,limit=limit});
+            var target=level.roof?First(p.lane,p.z,p.type):null;
+            float start=level.Surface(p.z)+SupportHeight(p)+Muzzle(p.type.ability);
+            if(level.roof && (target==null || !HasLine(p,target)))return;
+            shots.Add(new Pellet{lane=p.lane,z=p.z,damage=p.type.damage,source=p.type,offset=offset,limit=limit,
+                origin=p.z,rise=start,endpoint=target?.z??0,aim=target==null?0:level.Surface(target.z)+1});
         }
 
         void Fire(float dt)
@@ -304,12 +345,13 @@ namespace Daybreak
                 if(p.silenced>0) continue;
                 if(p.remaining>0 && (p.echo-=dt)<=0)
                 {
-                    if(p.type.ability==Botany.Hazel) Lob(p);
+                    if(p.type.Lobbed) Lob(p);
                     else Launch(p,p.type.ability==Botany.Twins ? .32f : 0);
                     p.remaining--;
                     p.echo=p.remaining>0 ? p.type.secondDelay : 0;
                 }
                 p.timer=Mathf.Max(0,p.timer-dt);
+                if(p.type.ability==Botany.Houseleek){Regrow(p,dt);continue;}
                 if(p.timer>0 || p.type.Support || p.type.ability is Botany.Guard or Botany.Shield) continue;
                 if(p.type.ability==Botany.Cattail) Pulse(p);
                 else if(p.type.ability==Botany.Wind) Gust(p);
@@ -329,10 +371,11 @@ namespace Daybreak
                 {
                     var first=First(p.lane,p.z,p.type);
                     if(first==null) continue;
-                    if(p.type.ability is Botany.Hazel or Botany.Sundew)
+                    if(!HasLine(p,first))continue;
+                    if(p.type.Lobbed || p.type.ability==Botany.Sundew)
                     {
-                        p.remaining=1;
-                        p.echo=p.type.secondDelay;
+                        p.remaining=p.type.ability==Botany.Rowan?3:1;
+                        p.echo=p.type.ability==Botany.Rowan?.4f:p.type.secondDelay;
                     }
                     else if(p.type.ability==Botany.Thunder) Shock(p,first);
                     else if(p.type.ability==Botany.Thorns)
@@ -364,6 +407,11 @@ namespace Daybreak
                 Walker e=First(s.lane,s.z-.35f,s.source,s.pierced);
                 s.z+=dt*level.shotSpeed*(s.source && s.source.ability==Botany.Bubble ? .55f : 1);
                 float limit=s.limit>0 ? s.limit : level.visibleFrom;
+                if(level.roof && s.z<=limit && ShotHeight(s)<level.Surface(s.z)+.06f)
+                {
+                    shots.RemoveAt(i);
+                    continue;
+                }
                 if(e!=null && e.z<=limit && s.z>=e.z-.35f)
                 {
                     if(Contact(s,e)) continue;
@@ -384,6 +432,12 @@ namespace Daybreak
                     target.timer=target.type.interval;
                     return;
                 }
+            }
+            if(target.type.ability==Botany.Houseleek)
+            {
+                target.rest=0;
+                target.recovery=0;
+                target.recoil=.7f;
             }
             target.hp-=damage;
             if(target.type.ability is Botany.Guard or Botany.Rootpot) target.recoil=.62f;
@@ -420,6 +474,12 @@ namespace Daybreak
                 e.age+=dt;
                 if(e.crossing)
                 {
+                    if(level.roof)
+                    {
+                        e.z=RoofRoute.Climb(level,e).z;
+                        e.crossing=e.age<RoofRoute.Duration(e);
+                        continue;
+                    }
                     e.z=FenceRoute.Position(0,e.age).z;
                     e.crossing=e.age<FenceRoute.Ground;
                     continue;
@@ -451,6 +511,7 @@ namespace Daybreak
                 foreach(var p in plants)
                     if(p.lane==e.lane && grid[p.lane,p.row]==p && e.z>=p.z && e.z<=p.z+e.type.reach &&
                        (target==null || p.z>target.z)) target=p;
+                if(RoofMotion(e,target,dt))continue;
                 if(level.backyard) WaterMotion(e,dt,target);
                 if(MistAction(e,target,dt)) continue;
                 if(e.trapped>0 || (target!=null && e.depth>0))
@@ -466,7 +527,7 @@ namespace Daybreak
                     float next=e.z-dt*e.type.speed*e.stride;
                     // Stop just inside bite range. Storing the exact sum in a float
                     // can round it past reach and leave the swimmer stuck forever.
-                    if(e.rushReady)
+                    if(e.rushReady || e.sliding)
                         foreach(var p in plants)
                             if(p.lane==e.lane && p.z<=e.z && next<p.z+e.type.reach)
                                 next=p.z+e.type.reach-.0001f;

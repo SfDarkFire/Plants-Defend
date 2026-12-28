@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Rowan
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0420\u044F\u0431\u0438\u043D\u043A\u0430"
+  description: "\u0422\u0440\u0438 \u044F\u0433\u043E\u0434\u044B \u043F\u043E \u043E\u0447\u0435\u0440\u0435\u0434\u0438"
+  portrait: {fileID: 21300000, guid: 02024b1e134dd794d81a081cba178a52, type: 3}
+  ability: 21
+  firstProduction: 12
+  radius: 0
+  duration: 0
+  factor: 1
+  secondDelay: 0.3
+  matureAfter: 0
+  prefab: {fileID: 6437021233192937815, guid: 089cb34bc8bdd024cbb9aad1bfb71676, type: 3}
+  price: 115
+  health: 105
+  damage: 19
+  healing: 0
+  bounceChance: 0
+  projectile: {fileID: 6563311560472265851, guid: 69a66ff3d2b692b45add199118ccac05, type: 3}
+  releases:
+  - {x: -0.00000011920929, y: 1.5269657, z: 0.19417906}
+  - {x: 0.1439999, y: 1.3334774, z: 0.32176542}
+  - {x: -0.14400011, y: 1.3334774, z: 0.32176518}
+  interval: 2.7

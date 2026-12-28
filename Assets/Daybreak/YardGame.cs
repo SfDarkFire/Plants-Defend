@@ -29,7 +29,6 @@ namespace Daybreak
         Quaternion lookAt;
         float yaw, pitch, elapsed;
         Renderer[] edges;
-        static readonly Plane Soil = new(Vector3.up, Vector3.zero);
 
         void Awake()
         {
@@ -69,9 +68,14 @@ namespace Daybreak
                 if(Progress.Has(kind) && hand.Count<8) hand.Add(kind);
         }
 
-        void Overview(bool backyard)
+        void Overview(YardLevel yard)
         {
-            if(backyard)
+            if(yard.roof)
+            {
+                Vector3 from=new(0,5.86f,-3.1f);
+                eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(0,-.8f,12)-from));
+            }
+            else if(yard.backyard)
             {
                 Vector3 from=new(0,5.75f,-2.61f);
                 eye.transform.SetPositionAndRotation(from,Quaternion.LookRotation(new Vector3(0,0,9.46f)-from));
@@ -84,11 +88,11 @@ namespace Daybreak
         {
             if(lighting)
             {
-                lighting.SetYard(yard.backyard,yard.night);
+                lighting.SetYard(yard.backyard,yard.night,yard.roof);
                 view.water=yard.backyard?lighting.Water:null;
             }
             view.Prepare(yard);
-            Overview(yard.backyard);
+            Overview(yard);
         }
 
         public void PickLevel(int index)
@@ -133,9 +137,10 @@ namespace Daybreak
             NameTime=0;
             Selected = 0;
             elapsed = yaw = 0;
-            pitch = 16;
+            pitch = level.roof?6:16;
             eye.fieldOfView = 71;
-            eye.transform.SetPositionAndRotation(new Vector3(0, 1.82f, -.55f), Quaternion.Euler(pitch, 0, 0));
+            var start=level.roof?new Vector3(0,level.Surface(.24f)+1.82f,.24f):new Vector3(0,1.82f,-.55f);
+            eye.transform.SetPositionAndRotation(start, Quaternion.Euler(pitch, 0, 0));
             Change(ScreenState.Playing);
             Aim(false);
         }
@@ -157,7 +162,7 @@ namespace Daybreak
                 Progress.Complete(LevelIndex)) Earned=level.reward;
             if (next == ScreenState.Title || next == ScreenState.End)
             {
-                Overview(level.backyard);
+                Overview(level);
             }
             bool play = next == ScreenState.Playing;
             Cursor.lockState = play ? CursorLockMode.Locked : CursorLockMode.None;
@@ -201,6 +206,13 @@ namespace Daybreak
                 float side = level.lanes * level.laneWidth * .5f + .8f;
                 pos.x = Mathf.Clamp(pos.x, -side, side);
                 pos.z = Mathf.Clamp(pos.z, -.8f, level.Z(level.cells - 1) + 1.8f);
+                if(level.roof)
+                {
+                    float rail=level.lanes*level.laneWidth*.5f-.24f;
+                    pos.x=Mathf.Clamp(pos.x,-rail,rail);
+                    pos.z=Mathf.Clamp(pos.z,.16f,level.PoolEnd-.16f);
+                    pos.y=level.Surface(pos.z)+1.82f;
+                }
                 if(level.backyard)
                 {
                     pos.x=Mathf.Clamp(pos.x,-8.4f,8.4f);
@@ -226,11 +238,11 @@ namespace Daybreak
         {
             Ray ray = new(eye.transform.position, eye.transform.forward);
             var kind = hand[Selected];
-            string reason = "Наведите на грядку";
+            string reason = level.roof ? "Наведите на клетку" : "Наведите на грядку";
             int aimLane = -1;
             bool canDig = false;
             view.marker.SetActive(false);
-            if (Soil.Raycast(ray, out float distance) && level.Cell(ray.GetPoint(distance), out int lane, out int row))
+            if (level.Aim(ray,out int lane,out int row))
             {
                 aimLane = lane;
                 if (dig) Round.Dig(lane, row);
@@ -239,6 +251,8 @@ namespace Daybreak
                 canDig = campaign && Round.grid[lane,row] != null && reason!=null;
                 view.marker.transform.position = level.Position(lane, row)+
                     (level.IsWater(lane)?Vector3.up*.103f:Vector3.zero);
+                view.marker.transform.rotation=level.Tilt(level.Z(row));
+                view.marker.transform.localScale=new Vector3(1,1,1/Mathf.Cos(level.Pitch(level.Z(row))*Mathf.Deg2Rad));
                 view.marker.SetActive(true);
                 foreach (var edge in edges) edge.sharedMaterial = reason == null ? hud.free : hud.blocked;
             }

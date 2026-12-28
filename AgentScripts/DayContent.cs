@@ -61,7 +61,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits(bool night=false,bool pool=false,bool mist=false)
+    static void Portraits(bool night=false,bool pool=false,bool mist=false,bool roof=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -96,6 +96,19 @@ public static class DayContent
                 tex.Apply();
                 Object.DestroyImmediate(actor);
                 Write(tex,id);
+            }
+            if(roof)
+            {
+                Draw("Rowan",.87f,.95f,171);
+                Draw("ResinPine",.81f,.864f,168);
+                Draw("Houseleek",.336f,.82f,169);
+                Draw("Thistle",.887f,.974f,176);
+                Draw("Firepoppy",.787f,.898f,168);
+                Draw("Roofer",1.56f,.76f,159);
+                Draw("Sweep",1.585f,.808f,191);
+                Draw("Stovemaker",2.84f,1.43f,165);
+                cam.targetTexture=null;
+                return;
             }
             if(mist)
             {
@@ -671,6 +684,173 @@ public static class DayContent
             c.levels=levels.ToArray();
             AssetDatabase.SaveAssets();
             return string.Join(", ",levels.Skip(30).Select(l=>l.title+" "+l.schedule.arrivals.Length));
+        }
+        finally {folder=Data;}
+    }
+
+    // D gardener, R rivets, C courier, A apiarist, P potter, T roof tiles, S sweep, B boss.
+    static readonly string[] roofs={
+        "28:..D.. 40:.D... 54:....C 71*:DD.DD/..R.. 84:...D. 96:R.... 112*:DRDCD/.D.D. 128:..C.. 142:....R 160*:RDDDR/CDDDC/.R.R.",
+        "28:.R... 39:...C. 51:D.... 69*:DRDRD/..C.. 80:....D 93:..R.. 109*:DCRCD/RDDDR 124:.C... 137:...R. 157*:RDDRR/DCRCD/DRDRD",
+        "27:..C.. 38:...R. 50:.A... 68*:RCDDR/D.D.D 83:....C 96:R.... 110*:RDADR/CDRDC/.D.D. 123:..C.. 138:.R... 156*:DRRDR/CADAC/RCDCR/D...D",
+        "27:..T.. 39:D.... 50:...C. 67*:RDTDR/DR.RD 79:.T... 94:....R 109*:TDCDT/DCACD/.R.R. 124:..T.. 138:C.... 157*:RTDTR/ACDCA/TRCRT/DRDRD",
+        "26:....T 37:.C... 52:..R.. 68*:TDADT/DRCRD 80:...T. 93:R.... 107*:RTCTR/DADAD/CRDRC 122:..C.. 135:.T... 155*:TADAT/RTRTR/CDADC/TRDRT/.C.C.",
+        "26:.T... 38:....C 51:A.... 66*:RTDTR/TCDCT 78:..P.. 92:...T. 106*:TPRPT/RADAR/CDTDC/..D.. 119:.C... 132:....T 151*:PATAP/RTCTR/DTDTC/RPCPR/DR.RD",
+        "26:..S.. 37:R.... 50:....T 65*:RTSTR/SDCDS 78:...P. 94:.S... 107*:STPTS/DRCRD/RSTSR 119:T.... 132:..S.. 145*:DRTRD/SDCDS 157:....R 170:.C... 185*:TPRPT/RSSSR/DTCTD/SRDRS",
+        "25:...S. 36:.T... 49:....A 65*:TASAT/DRCRD/S...S 78:R.... 90:..S.. 106*:SPTPS/RTATR/CSSSC 118:.T... 129:...P. 144*:RCSCR/STATS/.R.R. 157:S.... 169:....C 185*:TPRPT/RSASR/CTSTC/PSDSP/R.D.R",
+        "25:..P.. 36:....S 48:.T... 63*:TRPRT/SCACS/R.D.R 75:...A. 88:S.... 104*:PSTSP/RTATR/SDCDS/..R.. 116:....P 130:.S... 145*:TRTRT/PSCSP/RADAR 157:..T.. 169:C.... 184*:PSTSP/RATAR/SCTCS/TPAPT/RSRSR",
+        "25:..T.. 36:.S... 48:....P 63*:TRART/SPCPS/RSTSR 76:...A. 90:C.... 105*:PSTSP/RTATR/SCPCS/DR.RD 118:..T.. 131:.P... 145*:STPTS/RARAR/PCTCP/D.S.D 157:S.... 169:....T 185*:PTBTP/RS.SR/TADAT/PC.CP/STRTS/CRDRC"
+    };
+
+    static void RoofAccess(YardLevel roof)
+    {
+        var scene=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var root=new GameObject("Roof access");
+            SceneManager.MoveGameObjectToScene(root,scene);
+            var paint=Asset<Material>(Art+"Garden.mat");
+            Mesh MeshFor(string name)=>Asset<GameObject>(Art+"Neighborhood/"+name+".fbx")
+                .GetComponentInChildren<MeshFilter>().sharedMesh;
+            void Place(Transform parent,string name,Mesh mesh,Vector3 position,Quaternion rotation,float scale)
+            {
+                var obj=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
+                obj.transform.SetParent(parent,false);
+                obj.GetComponent<MeshFilter>().sharedMesh=mesh;
+                obj.GetComponent<MeshRenderer>().sharedMaterial=paint;
+                obj.transform.SetPositionAndRotation(position,rotation);
+                obj.transform.localScale=Vector3.one*scale;
+            }
+            // Three connected sections reach down to the garden. About two metres
+            // of rail and the top rungs stick out above each lane's gutter.
+            var ladder=MeshFor("PoolLadder");
+            var tilt=Quaternion.Euler(33,0,0);
+            const float size=.835f;
+            Vector3 step=tilt*new Vector3(0,2.68f,-2.39f)*size;
+            for(int i=0;i<roof.lanes;i++)
+            {
+                var rail=new GameObject("Ladder "+(i+1)).transform;
+                rail.SetParent(root.transform,false);
+                rail.position=new Vector3(roof.X(i),RoofRoute.LadderHeight-roof.roofRise,3*roof.Run+.18f);
+                for(int j=1;j<=3;j++)Place(rail,"Rungs",ladder,rail.position-j*step,tilt,size);
+            }
+            var tree=MeshFor("Grove");
+            for(int i=-2;i<=2;i++)
+            {
+                Place(root.transform,"Canopy",tree,new Vector3(28*i,-10.65f,69+6*(i%2)),
+                    Quaternion.Euler(0,180+7*i,0),1.14f);
+                Place(root.transform,"Orchard",tree,new Vector3(22*i,-10.65f,49+5*(i%2)),
+                    Quaternion.Euler(0,174+15*i,0),.88f);
+            }
+            if(!PrefabUtility.SaveAsPrefabAsset(root,Art+"RoofAccess.prefab"))throw new Exception("Roof prefab");
+        }
+        finally {EditorSceneManager.ClosePreviewScene(scene);}
+    }
+
+    // Bake release points from the same clips that drive the plant, so a pooled
+    // projectile starts at the last visible socket, independent of render FPS.
+    static void ReleasePoints(PlantType plant)
+    {
+        var scene=EditorSceneManager.NewPreviewScene();
+        try
+        {
+            var obj=(GameObject)PrefabUtility.InstantiatePrefab(plant.prefab,scene);
+            var animator=obj.GetComponent<ActorSkin>().animator;
+            var attack=animator.runtimeAnimatorController.animationClips.Single(c=>c.name=="Attack");
+            var bones=obj.GetComponentInChildren<SkinnedMeshRenderer>().bones;
+            bool triple=plant.ability==Botany.Rowan;
+            plant.releases=new Vector3[triple?3:1];
+            for(int i=0;i<plant.releases.Length;i++)
+            {
+                float t=triple?.4f+plant.secondDelay*i:plant.secondDelay;
+                attack.SampleAnimation(animator.gameObject,t);
+                plant.releases[i]=bones.Single(b=>b.name==(triple?"Berry"+i:"Shot")).position;
+            }
+        }
+        finally {EditorSceneManager.ClosePreviewScene(scene);}
+    }
+
+    public static string RoofData()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var c=Config<GardenCampaign>("FrontYard");
+        if(c.levels.Length<40 || c.levels.Length>50)throw new Exception("Expected four complete chapters");
+        Portraits(roof:true);
+        if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/Roof"))AssetDatabase.CreateFolder("Assets/Daybreak/Data","Roof");
+        folder="Assets/Daybreak/Data/Roof/";
+        try
+        {
+            var rowan=Plant("Rowan","Рябинка","Три ягоды по очереди",Botany.Rowan,115,105,19,2.7f);
+            rowan.secondDelay=.3f;
+            var resin=Plant("ResinPine","Смолка","Смола замедляет на 5 с",Botany.Resin,95,115,28,3.8f,0,5,.46f);
+            var guard=Plant("Houseleek","Молодило","Без горшка. Отрастает",Botany.Houseleek,65,525,0,7,0,1.6f);
+            guard.healing=95;
+            var burr=Plant("Thistle","Чертополох","Двойной урон по броне",Botany.Thistle,135,105,53,2.8f,0,0,2);
+            var poppy=Plant("Firepoppy","Хлопушка","Семена бьют крестом",Botany.Firepoppy,160,100,92,5.6f,0,.49f,.5f);
+            var rewards=new[]{rowan,resin,guard,burr,poppy};
+            foreach(var p in rewards.Where(p=>p.Lobbed))
+            {
+                p.projectile=Asset<GameObject>(Art+p.name+"Shot.prefab");
+                if(p!=rowan)p.secondDelay=.6f;
+                ReleasePoints(p);
+            }
+            c.catalog=c.catalog.Take(22).Concat(rewards).ToArray();
+            var tile=Enemy("Roofer","Кровельщик","Щит уязвим сверху",Trait.Roofer,120,150,1.06f,24);
+            tile.tileHealth=50;
+            var sweep=Enemy("Sweep","Трубочист","Смола гасит разгон",Trait.Sweep,108,0,1.55f,24,2.65f);
+            sweep.reach=1.13f;
+            var boss=Enemy("Stovemaker","Печник","Открытая топка даёт урон ×2",Trait.Stovemaker,2100,0,.61f,280);
+            boss.reach=1.44f;boss.biteDelay=3.45f;
+            boss.preparation=1.86f;boss.openAt=.53f;boss.closeAt=1.71f;boss.duration=2.6f;
+            c.enemies=c.enemies.Take(14).Concat(new[]{tile,sweep,boss}).ToArray();
+            var levels=c.levels.Take(40).ToList();
+            var kit=levels[0];
+            string[] titles={"На черепице","Над коньком","Гроздья рябины","Живая стена","Янтарный след",
+                "Тяжёлая кладка","Звон полозьев","Встречный спуск","Колючий град","Печник"};
+            for(int i=0;i<roofs.Length;i++)
+            {
+                var l=Config<YardLevel>("Roof"+(41+i));
+                levels.Add(l);
+                l.roof=true; l.roofRise=3.616f;
+                l.lanes=5;l.cells=10;l.firstRow=l.spacing*.5f;
+                l.spawn=3*l.Run+1.38f;l.visibleFrom=3*l.Run-.9f;
+                l.mowerAt=.97f;l.home=.025f;
+                l.title=titles[i];
+                l.mower=kit.mower;l.shot=kit.shot;l.marker=kit.marker;l.sun=kit.sun;
+                l.skyPeriod=12;l.firstSky=10;l.lifetime=10;
+                l.startEnergy=new[]{340,360,400,440,460,480,540,560,580,700}[i];
+                l.reward=i%2==1 ? rewards[i/2] : null;
+                l.plants=new[]{0,21,20,i>=2?22:6,i>=4?23:3,i>=6?24:2,i>=8?25:4,1}
+                    .Select(j=>c.catalog[j]).ToArray();
+                var table=l.schedule=Config<Wave>("Spawns"+(41+i));
+                var list=new List<Arrival>();
+                var flags=new List<float>();
+                foreach(string entry in roofs[i].Split(' '))
+                {
+                    var pair=entry.Split(':');
+                    int at=int.Parse(pair[0].TrimEnd('*'));
+                    if(pair[0].EndsWith("*"))flags.Add(at);
+                    int rank=0;
+                    foreach(string line in pair[1].Split('/'))
+                    {
+                        if(line.Length!=5)throw new Exception(line);
+                        for(int lane=0;lane<5;lane++)
+                        {
+                            if(line[lane]=='.')continue;
+                            int id="DRCAP.........TSB".IndexOf(line[lane]);
+                            var foe=c.enemies[id];
+                            list.Add(new Arrival{delay=at+3.2f*rank,lane=lane,type=foe,count=1});
+                        }
+                        rank++;
+                    }
+                }
+                table.flags=flags.ToArray();
+                table.arrivals=list.ToArray();
+            }
+            RoofAccess(levels[40]);
+            c.levels=levels.ToArray();
+            AssetDatabase.SaveAssets();
+            return string.Join(", ",levels.Skip(40).Select(l=>l.title+" "+l.schedule.arrivals.Length));
         }
         finally {folder=Data;}
     }

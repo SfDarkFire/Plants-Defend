@@ -43,6 +43,7 @@ namespace Daybreak
             seen.Clear();
             stale.Clear();
             ClearEffects();
+            HideRoofEffects();
             Prepare(next?next:level);
         }
 
@@ -61,7 +62,7 @@ namespace Daybreak
             for (int i = 0; i < level.lanes; ++i)
             {
                 mowers[i].gameObject.SetActive(true);
-                mowers[i].position = new Vector3(level.X(i), 0, level.mowerAt - .5f);
+                MoveMower(i,level.mowerAt-.5f);
             }
         }
 
@@ -115,20 +116,21 @@ namespace Daybreak
             seen.Clear();
             if(level.Foggy && mist)mist.Render(level,round);
             DrawEffects(round);
+            DrawRoofEffects(round);
             foreach (var e in round.enemies)
             {
                 // Spawn is fully concealed. The front veil hides the transition into view.
-                if (!level.backyard && e.z > level.visibleFrom + 1.6f) continue;
+                if (!level.backyard && !level.roof && e.z > level.visibleFrom + 1.6f) continue;
                 float visibility=round.Visibility(e);
                 if(visibility<=0)continue;
                 var actor = Show(e, Height(e));
                 if (actor.TryGetComponent<ActorSkin>(out var skin))
                 {
-                    actor.transform.localRotation = Quaternion.Euler(e.hit > 0 ? 6 : 0, 180, 0);
+                    actor.transform.localRotation = level.Tilt(e.z)*Quaternion.Euler(e.hit > 0 && e.type.trait!=Trait.Stovemaker ? 6 : 0, 180, 0);
                     if (skin.plates) skin.plates.enabled = e.type.trait==Trait.Net ? e.nets>0 || e.catchTime>.24f : e.armor>0;
-                    skin.Emerge(level.backyard ? visibility : (level.visibleFrom + 1.6f - e.z) / 1.6f,
+                    skin.Emerge(level.backyard || level.roof ? visibility : (level.visibleFrom + 1.6f - e.z) / 1.6f,
                         e.sonar>0 || e.dew>0 ? 6 : e.charge>0 ? 7 : e.lit ? 2 : e.mark>0 ? 3 :
-                        e.frost>0 ? 1 : e.haste>1 || e.dash>0 ? 2 : 0);
+                        e.sticky?7:e.frost>0 ? 1 : e.haste>1 || e.dash>0 ? 2 : 0);
                     if(e.type.trait==Trait.Lamp) skin.Lamp(!e.extinguished);
                     bool toll=e.ringTime>0;
                     if(e.type.trait==Trait.Bobber)skin.Flash(e.charge>0?1-e.charge/e.type.preparation:-1);
@@ -139,6 +141,7 @@ namespace Daybreak
                     else if(e.music>0)skin.Signal(signalPaint,.24f,1.08f+.25f*Mathf.Sin(7*e.music),false,true);
                     else if(e.mark>0) skin.Signal(signalPaint,2.52f,.14f,true);
                     else skin.Signal(null);
+                    if(level.roof && RoofPose(skin,e))continue;
                     if(level.backyard && PoolPose(skin,e)) continue;
                     skin.animator.speed=e.biting || toll ? 1 : e.type.speed*e.stride/(e.dash>0 ? 2.31f : 1.32f);
                     bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
@@ -154,9 +157,15 @@ namespace Daybreak
                 t.Find("RightFoot").localRotation = Quaternion.Euler(-28 * swing, 0, 0);
                 if (e.type.armor > 0) t.Find("Plates").gameObject.SetActive(e.armor > 0);
             }
+            for(int i=used;i<beads.Count;i++)beads[i].gameObject.SetActive(false);
             foreach (var p in round.plants)
             {
-                var t = Show(p,(level.IsWater(p.lane)?.025f:0)+round.SupportHeight(p)).transform;
+                var t = Show(p,level.Surface(p.z)+(level.IsWater(p.lane)?.025f:0)+round.SupportHeight(p)).transform;
+                if(level.roof)
+                {
+                    if(p.type.Support || p.type.ability==Botany.Houseleek)t.rotation=level.Tilt(p.z);
+                    if(round.OnPad(p))t.position=level.Position(p.lane,p.row)+level.Tilt(p.z)*Vector3.up*round.SupportHeight(p);
+                }
                 float scale = Mathf.Min(1, .2f + p.age * 4) * p.type.SizeAt(p.age);
                 if (t.TryGetComponent<ActorSkin>(out var skin))
                 {
@@ -178,7 +187,18 @@ namespace Daybreak
                         continue;
                     }
                     skin.animator.speed=1;
-                    bool action=p.type.Support || p.type.ability==Botany.Guard ? p.recoil>0 :
+                    if(p.recovery>0)
+                    {
+                        skin.Sample(Recover,1-p.recovery/p.type.duration);
+                        continue;
+                    }
+                    if(p.type.Lobbed && p.type.ability!=Botany.Hazel && p.silenced<=0 &&
+                        p.timer>p.type.interval-skin.AttackDuration)
+                    {
+                        skin.Sample(ActorSkin.Attack,(p.type.interval-p.timer)/skin.AttackDuration);
+                        continue;
+                    }
+                    bool action=p.type.Support || p.type.ability is Botany.Guard or Botany.Houseleek ? p.recoil>0 :
                         p.timer>p.type.interval-skin.AttackDuration;
                     skin.Play(action && p.silenced<=0 ? ActorSkin.Attack : ActorSkin.Idle);
                     continue;
@@ -191,17 +211,17 @@ namespace Daybreak
             {
                 var kind=shot.source ? shot.source.ability : Botany.Seed;
                 var go=Show(shot,kind==Botany.Twins ? 1.04f : kind==Botany.Spore ? .61f : kind==Botany.Arrow ? .69f : .79f);
-                if(kind==Botany.Hazel)
+                if(shot.target!=null)
                 {
                     float f=Mathf.Clamp01(shot.age/shot.flight);
-                    float arc=shot.bounced?.8f:1.55f;
-                    go.transform.position=new Vector3(level.X(shot.lane),Mathf.Lerp(shot.rise,1,f)+4*f*(1-f)*arc,shot.z);
-                    go.transform.rotation=Quaternion.Euler(360*f,0,20);
+                    go.transform.position=new Vector3(level.X(shot.lane)+shot.offset*(1-f),round.ShotHeight(shot),shot.z);
+                    go.transform.rotation=Quaternion.Euler(360*f,0,65*f);
                     continue;
                 }
+                if(level.roof)go.transform.position=new Vector3(level.X(shot.lane),round.ShotHeight(shot),shot.z);
                 if(kind==Botany.Sundew)
                 {
-                    go.transform.position+=Vector3.up*(.42f+.18f*Mathf.Sin(shot.age*5));
+                    go.transform.position+=Vector3.up*((level.roof?0:.42f)+.18f*Mathf.Sin(shot.age*5));
                     continue;
                 }
                 if(kind==Botany.Arrow) { go.transform.position+=Vector3.left*.29f; continue; }
@@ -223,7 +243,7 @@ namespace Daybreak
             foreach (var s in round.drops)
             {
                 float fall = s.falling ? Mathf.Max(0, 1.2f - s.age) * 5 : 0;
-                var t = Show(s, 1.13f + fall + .14f * Mathf.Sin(3 * s.age)).transform;
+                var t = Show(s, level.Surface(s.z)+1.13f + fall + .14f * Mathf.Sin(3 * s.age)).transform;
                 t.localScale=Vector3.one*(s.value<level.pickupValue ? .78f : s.value>level.pickupValue ? 1.2f : 1);
                 t.localRotation = Quaternion.Euler(0, 60 * s.age, 45);
             }
@@ -251,7 +271,7 @@ namespace Daybreak
                 var mower = mowers[i];
                 mower.gameObject.SetActive(!round.spent[i] || round.mowerTime[i] > 0);
                 if (round.spent[i])
-                    mower.position = new Vector3(level.X(i), 0, Mathf.Lerp(level.mowerAt, level.visibleFrom, 1 - round.mowerTime[i] / 2));
+                    MoveMower(i,Mathf.Lerp(level.mowerAt, level.visibleFrom, 1 - round.mowerTime[i] / 2));
             }
         }
     }

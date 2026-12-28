@@ -22,6 +22,7 @@ namespace Daybreak
         static readonly int Heal=Animator.StringToHash("Base Layer.Heal");
         float Height(Walker e)
         {
+            if(level.roof)return e.crossing?RoofRoute.Climb(level,e).y:level.Surface(e.z);
             if(e.crossing) return FenceRoute.Position(0,e.age).y;
             if(!level.backyard) return 0;
             float depth=level.WaterDepth(e.lane,e.z);

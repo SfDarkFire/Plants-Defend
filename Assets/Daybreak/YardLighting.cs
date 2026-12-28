@@ -9,7 +9,10 @@ namespace Daybreak
         public Material moonSky, moonGrass, moonTown, windows;
         public Transform garden;
         public GameObject poolPrefab;
-        GameObject pool;
+        public GameObject roofPrefab;
+        GameObject pool, roof;
+        Vector3 gardenPosition;
+        Quaternion gardenRotation;
         public Renderer Water { get; private set; }
         MeshRenderer[] poolSurfaces;
         Material[] poolDay,poolNight;
@@ -41,9 +44,18 @@ namespace Daybreak
             lanterns.SetActive(false);
         }
 
-        public void SetYard(bool backyard,bool night)
+        public void SetYard(bool backyard,bool night,bool rooftop=false)
         {
+            if(dayPaint==null)
+            {
+                gardenPosition=garden.position;
+                gardenRotation=garden.rotation;
+            }
             SetNight(night);
+            if(rooftop && !roof)roof=Instantiate(roofPrefab);
+            if(roof)roof.SetActive(rooftop);
+            if(rooftop)garden.SetPositionAndRotation(new Vector3(0,-10.678f,-4.74f),Quaternion.Euler(0,180,0));
+            else garden.SetPositionAndRotation(gardenPosition,gardenRotation);
             if(backyard && !pool)
             {
                 pool=Instantiate(poolPrefab);

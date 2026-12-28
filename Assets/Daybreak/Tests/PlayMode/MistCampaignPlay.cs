@@ -71,12 +71,15 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.End,game.State);
                 Assert.True(game.Progress.Cleared(id));
                 Assert.AreSame(game.level.reward,game.Earned);
-                Assert.AreEqual(id<39,map.next.gameObject.activeSelf);
+                Assert.True(map.next.gameObject.activeSelf);
                 if(id<39)map.next.onClick.Invoke();
             }
-            Assert.True(game.Roster.All(game.Progress.Has));
+            Assert.True(game.Roster.Take(22).All(game.Progress.Has));
             Assert.False(game.Progress.Complete(39));
-            Assert.True(map.plan.gameObject.activeSelf);
+            Assert.False(map.plan.gameObject.activeSelf);
+            map.next.onClick.Invoke();
+            Assert.AreEqual(40,game.LevelIndex);
+            Assert.True(game.level.roof && !game.lighting.Night);
         }
 
         [UnityTest]

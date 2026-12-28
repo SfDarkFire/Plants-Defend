@@ -90,8 +90,15 @@ namespace Daybreak
         {
             var target=First(plant.lane,plant.z,plant.type);
             if(target==null)return;
-            shots.Add(new Pellet{source=plant.type,damage=plant.type.damage,lane=plant.lane,
-                origin=plant.z,z=plant.z,target=target,rise=1.2f+SupportHeight(plant),
+            float lift=SupportHeight(plant);
+            var offset=Vector3.up*lift;
+            if(level.roof)offset=level.Tilt(plant.z)*offset;
+            int index=plant.type.ability==Botany.Rowan?3-plant.remaining:0;
+            offset+=plant.type.releases is {Length:>0} ? plant.type.releases[index] : Vector3.up*1.2f;
+            float start=level.Surface(plant.z)+offset.y;
+            float origin=plant.z+offset.z;
+            shots.Add(new Pellet{source=plant.type,damage=plant.type.damage,lane=plant.lane,offset=offset.x,
+                origin=origin,z=origin,target=target,rise=start,arc=plant.type.ability==Botany.Hazel?1.55f:2.55f,
                 flight=.32f+(target.z-plant.z)/level.shotSpeed});
         }
 
@@ -107,6 +114,11 @@ namespace Daybreak
             s.z=Mathf.Lerp(s.origin,hit.z,s.age/s.flight);
             if(s.age<s.flight)return true;
             if(hit.diving>0 && !hit.lit)return false;
+            if(s.source.ability!=Botany.Hazel)
+            {
+                RoofImpact(s,hit);
+                return false;
+            }
             bool blocked=hit.nets>0;
             Contact(s,hit);
             if(s.bounced || blocked)return false;
@@ -115,7 +127,8 @@ namespace Daybreak
                 (s.source.bounceChance<1 && Random.value>=s.source.bounceChance))return false;
             s.bounced=true;
             s.origin=s.z;
-            s.rise=1;
+            s.rise=level.Surface(s.origin)+1;
+            s.arc=.8f;
             s.target=next;
             s.age=0;
             s.flight=.22f+(next.z-s.origin)/level.shotSpeed;

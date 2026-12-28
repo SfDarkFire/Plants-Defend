@@ -40,8 +40,8 @@ namespace Daybreak
 
         void LinkTo(int lane,float z,int targetLane,float targetZ,bool heal,Walker source=null,Walker target=null)
         {
-            links.Add(new Link{start=new Vector3(level.X(lane),heal?1.06f:1.43f,z),
-                end=new Vector3(level.X(targetLane),.87f,targetZ),life=.28f,healing=heal,source=source,target=target});
+            links.Add(new Link{start=level.Ground(lane,z)+Vector3.up*(heal?1.06f:1.43f),
+                end=level.Ground(targetLane,targetZ)+Vector3.up*.87f,life=.28f,healing=heal,source=source,target=target});
         }
 
         bool Restore(Plant p)
