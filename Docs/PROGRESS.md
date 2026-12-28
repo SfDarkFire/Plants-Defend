@@ -1,8 +1,14 @@
 # Ростки рассвета
 
+## Этап 5. Крыша днём
+
+Подготовлены [шесть концептов](Concepts/Stage-5/README.md) и [запросы ImageGen](Concepts/Stage-5/Prompts.md). Для профиля дома использованы кадры из Unity [со стороны крыльца](Screenshots/Stage-2/33-PorchRoof.png) и [сбоку](Screenshots/Stage-2/34-Profile.png). Сохранены три части по 5 × 5 клеток. На рассмотрение предложены четыре катапульты, одно защитное растение, два обычных врага и медленный мини-босс.
+
+Ожидается утверждение концептов и способностей. Первая предложенная пара для моделирования — Рябинка и Кровельщик. На этом шаге изменена только документация. Сцены, модели и код не менялись, проверки Unity не перезапускались.
+
 ## Этап 4. Задний двор ночью
 
-**Этап 4 готов к приёмке.** [Концепты и персонажи](Concepts/Stage-4/README.md) опубликованы в [Plants-Defend до ce9a860](https://github.com/SfDarkFire/Plants-Defend/commit/ce9a8607a005c7cac6d733dc600ca101dee08c77). Новые бои используют [сцену кампании](../Assets/Scenes/FrontYardDay.unity) и тот же [участок с бассейном](../Assets/Art/PoolGarden.prefab), что и днём. Сцены просмотра и SampleScene не менялись.
+**Этап 4 утверждён.** [Коммит 706994f](https://github.com/SfDarkFire/Plants-Defend/commit/706994fb3bd64e488b527ef7c6ffd9455873fd63) с уровнями 31–40, туманом и способностями отправлен в main. Хеш на GitHub подтверждён. [Концепты и персонажи](Concepts/Stage-4/README.md) опубликованы в [Plants-Defend до ce9a860](https://github.com/SfDarkFire/Plants-Defend/commit/ce9a8607a005c7cac6d733dc600ca101dee08c77). Новые бои используют [сцену кампании](../Assets/Scenes/FrontYardDay.unity) и тот же [участок с бассейном](../Assets/Art/PoolGarden.prefab), что и днём. Сцены просмотра и SampleScene не менялись.
 
 ### Кампания и баланс
 
