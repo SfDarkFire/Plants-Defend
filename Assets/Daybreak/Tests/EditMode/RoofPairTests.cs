@@ -25,6 +25,7 @@ namespace Daybreak.Tests
             }
         }
 
+        [TestCase("Pomegranate")]
         [TestCase("ResinPine")]
         [TestCase("Thistle")]
         [TestCase("Firepoppy")]
@@ -38,9 +39,26 @@ namespace Daybreak.Tests
             Assert.GreaterOrEqual(id,0);
             Assert.AreEqual(mesh.vertexCount,skin.sharedMesh.boneWeights.Count(w=>w.boneIndex0==id));
             Assert.AreSame(skin.sharedMaterial,shot.GetComponent<MeshRenderer>().sharedMaterial);
-            Assert.That(mesh.bounds.size.y,Is.InRange(.3f,.6f));
+            Assert.That(mesh.bounds.size.y,Is.InRange(.3f,name=="Pomegranate" ? .8f : .6f));
             Assert.Less(mesh.bounds.center.magnitude,.12f);
             Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);
+        }
+
+        [Test]
+        public void RiveterBootsCarryOnlyFootwear()
+        {
+            var actor=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/RiveterActor.prefab");
+            var r=actor.GetComponentInChildren<SkinnedMeshRenderer>();
+            var weights=r.sharedMesh.boneWeights;
+            var points=r.sharedMesh.vertices;
+            foreach(string foot in new[]{"Shoe_L","Shoe_R"})
+            {
+                int id=System.Array.FindIndex(r.bones,b=>b.name==foot);
+                Assert.GreaterOrEqual(id,0);
+                var top=Enumerable.Range(0,points.Length).Where(i=>weights[i].boneIndex0==id)
+                    .Max(i=>r.transform.TransformPoint(points[i]).y);
+                Assert.That(top,Is.InRange(.24f,.3f),foot);
+            }
         }
 
         [TestCase("ResinPine",6,"")]
@@ -49,6 +67,8 @@ namespace Daybreak.Tests
         [TestCase("Houseleek",10,"Recover")]
         [TestCase("Sweep",20,"Walk Slide")]
         [TestCase("Stovemaker",20,"Walk")]
+        [TestCase("Pomegranate",8,"")]
+        [TestCase("Riveter",22,"Walk Rivet1 Rivet2 Rivet3")]
         [TestCase("Rowan",12,"")]
         [TestCase("Roofer",21,"Walk Brace Shatter")]
         public void CompleteRigHasSharedPaintAndCorrectPlayback(string name,int boneCount,string extra)
@@ -59,7 +79,8 @@ namespace Daybreak.Tests
             var mesh=part.sharedMesh;
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             Assert.AreEqual(Vector3.one,obj.transform.localScale);
-            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Orchard.mat"),part.sharedMaterial);
+            string paint=name is "Pomegranate" or "Riveter"?"MoonGarden":"Orchard";
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/"+paint+".mat"),part.sharedMaterial);
             Assert.IsFalse(skin.animator.applyRootMotion);
             Assert.That(mesh.triangles.Length/3,Is.InRange(2000,6000));
             Assert.AreEqual(mesh.vertexCount,mesh.colors.Length);

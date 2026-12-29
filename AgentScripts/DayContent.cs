@@ -556,6 +556,17 @@ public static class DayContent
         return result;
     }
 
+    public static string MoonRoofProps()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var actor=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"PomegranateActor.prefab");
+        var shot=Payload(actor,"Pomegranate","Shot");
+        var riveter=AssetDatabase.LoadAssetAtPath<GameObject>(Art+"RiveterActor.prefab");
+        var plate=Payload(riveter,"Riveter","Plate2","Plate");
+        AssetDatabase.SaveAssets();
+        return AssetDatabase.GetAssetPath(shot)+" "+AssetDatabase.GetAssetPath(plate);
+    }
+
     public static string RowanShot()
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
@@ -565,7 +576,7 @@ public static class DayContent
         return AssetDatabase.GetAssetPath(berry);
     }
 
-    static GameObject Payload(GameObject actor,string species,string bone)
+    static GameObject Payload(GameObject actor,string species,string bone,string suffix="Shot")
     {
         var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
         var source=skin.sharedMesh;
@@ -574,7 +585,7 @@ public static class DayContent
         var weights=source.boneWeights;
         var ids=Enumerable.Range(0,weights.Length).Where(i=>weights[i].boneIndex0==joint).ToArray();
         var lookup=ids.Select((v,i)=>(v,i)).ToDictionary(pair=>pair.v,pair=>pair.i);
-        string name=species+"Shot", path=Art+name+".asset";
+        string name=species+suffix, path=Art+name+".asset";
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if(!mesh) {mesh=new Mesh{name=name};AssetDatabase.CreateAsset(mesh,path);}
         mesh.Clear();
@@ -586,7 +597,7 @@ public static class DayContent
         mesh.normals=ids.Select(i=>skin.transform.TransformDirection(normals[i])).ToArray();
         mesh.colors32=ids.Select(i=>colors[i]).ToArray();
         mesh.triangles=source.triangles.Where(lookup.ContainsKey).Select(i=>lookup[i]).ToArray();
-        if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>.6f) throw new Exception(name+" "+mesh.bounds);
+        if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>(species=="Pomegranate" ? .8f : .6f)) throw new Exception(name+" "+mesh.bounds);
         EditorUtility.SetDirty(mesh);
         var sandbox=EditorSceneManager.NewPreviewScene();
         try

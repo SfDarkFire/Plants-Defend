@@ -34,8 +34,8 @@ namespace Daybreak
         {
             foreach(var skin in new[]{rowan,roofer,pot})
                 skin.animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
-            leafShadow=Shadow("Leaves",1.58f,1.29f);
-            bootShadow=Shadow("Boots",1.06f,.76f);
+            leafShadow=Shadow(transform,"Leaves",shade,1.58f,1.29f);
+            bootShadow=Shadow(transform,"Boots",shade,1.06f,.76f);
             SetPot();
             var bones=rowan.GetComponentInChildren<SkinnedMeshRenderer>().bones;
             for(int i=0;i<3;i++)
@@ -47,12 +47,12 @@ namespace Daybreak
         }
 
         // Use the existing soft contact pass. Neither quad casts shadows or blocks input.
-        Transform Shadow(string id,float width,float depth)
+        internal static Transform Shadow(Transform parent, string id,Material shade,float width,float depth)
         {
             var obj=GameObject.CreatePrimitive(PrimitiveType.Quad);
             obj.name=id;
             Destroy(obj.GetComponent<Collider>());
-            obj.transform.SetParent(transform,false);
+            obj.transform.SetParent(parent,false);
             var r=obj.GetComponent<Renderer>();
             r.sharedMaterial=shade;
             r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -64,7 +64,7 @@ namespace Daybreak
             return obj.transform;
         }
 
-        static void Contact(Transform shadow,ActorSkin actor,bool visible)
+        internal static void Contact(Transform shadow,ActorSkin actor,bool visible)
         {
             shadow.gameObject.SetActive(visible);
             if(!visible)return;
