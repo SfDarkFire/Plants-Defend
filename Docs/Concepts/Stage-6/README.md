@@ -78,7 +78,13 @@
 
 ---
 
-## Первая пара в Unity
+## Маховик в Unity
+
+[Сцена на крыше](../../../Assets/Scenes/FlywheelReview.unity) · [Модель Blender](../../../ArtSource/Flywheel.blend) · [Показ в движении](../../Screenshots/Stage-6/Flywheel/13-Motion.gif). В демонстрации можно ходить по черепице. Между клипами выдерживается пауза в две секунды.
+
+[Общий вид](../../Screenshots/Stage-6/Flywheel/01-Idle.png) · [Подъём Клепальщика](../../Screenshots/Stage-6/Flywheel/03-Left.png) · [Бросок машины](../../Screenshots/Stage-6/Flywheel/04-Throw.png) · [Срыв наплечника](../../Screenshots/Stage-6/Flywheel/06-First.png) · [Открытый реактор](../../Screenshots/Stage-6/Flywheel/09-Core.png).
+
+## Первая пара в Unity · утверждена
 
 [Гранатник и Клепальщик](../../Screenshots/Stage-6/01-Pair.png) собраны в сцене [MoonRoofPairReview](../../../Assets/Scenes/MoonRoofPairReview.unity). [Профиль](../../Screenshots/Stage-6/02-Profile.png) · [Бросок через перегиб](../../Screenshots/Stage-6/05-Flight.png) · [Установка пластины](../../Screenshots/Stage-6/06-Press.png) · [Оставшаяся броня](../../Screenshots/Stage-6/07-Armour.png). [Показ в движении, 20 с](../../Screenshots/Stage-6/10-Motion.gif). Сцена демонстрирует анимации отдельно от боевой логики.
 
