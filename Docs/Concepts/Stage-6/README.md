@@ -78,7 +78,17 @@
 
 ---
 
-## Маховик в Unity
+## Остальные персонажи в Unity
+
+[Общий вид](../../Screenshots/Stage-6/MoonCast/01-Group.png) · [Профиль](../../Screenshots/Stage-6/MoonCast/02-Sides.png) · [Сцена MoonRoofCastReview](../../../Assets/Scenes/MoonRoofCastReview.unity) · [Исходники Blender](../../../ArtSource/MoonRoofCast.py).
+
+- Искрошишка — [тлеющий фитиль](../../Screenshots/Stage-6/MoonCast/03-Fuse.png) и [вспышка](../../Screenshots/Stage-6/MoonCast/04-Burst.png).
+- Звездолист — [заряд](../../Screenshots/Stage-6/MoonCast/05-Charge.png) и [бросок со ската](../../Screenshots/Stage-6/MoonCast/06-Cast.png).
+- Зонтичник — [раскрытие листа](../../Screenshots/Stage-6/MoonCast/07-Shelter.png).
+- Медуница — [отделение капли](../../Screenshots/Stage-6/MoonCast/08-Nectar.png) и [приземление](../../Screenshots/Stage-6/MoonCast/14-Landing.png).
+- Сигнальщик — [шаг на скате](../../Screenshots/Stage-6/MoonCast/09-Slope.png), [сигнал](../../Screenshots/Stage-6/MoonCast/10-Whistle.png), [укус](../../Screenshots/Stage-6/MoonCast/11-Bite.png) и [падение](../../Screenshots/Stage-6/MoonCast/12-Fall.png).
+
+## Маховик в Unity · утверждён
 
 [Сцена на крыше](../../../Assets/Scenes/FlywheelReview.unity) · [Модель Blender](../../../ArtSource/Flywheel.blend) · [Показ в движении](../../Screenshots/Stage-6/Flywheel/13-Motion.gif). В демонстрации можно ходить по черепице. Между клипами выдерживается пауза в две секунды.
 

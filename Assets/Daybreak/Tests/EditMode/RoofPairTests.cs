@@ -61,6 +61,28 @@ namespace Daybreak.Tests
             }
         }
 
+        [TestCase("Starleaf","Shot","StarleafShot",.62f)]
+        [TestCase("Lungwort","Nectar","LungwortDrop",.238f)]
+        public void MoonRoofCastPropFollowsItsOwnJoint(string actor,string bone,string prop,float height)
+        {
+            var obj=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+actor+"Actor.prefab");
+            var part=obj.GetComponentInChildren<SkinnedMeshRenderer>();
+            var shot=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+prop+".prefab");
+            var mesh=shot.GetComponent<MeshFilter>().sharedMesh;
+            int id=System.Array.FindIndex(part.bones,b=>b.name==bone);
+            Assert.GreaterOrEqual(id,0);
+            Assert.AreEqual(mesh.vertexCount,part.sharedMesh.boneWeights.Count(w=>w.boneIndex0==id));
+            Assert.AreSame(part.sharedMaterial,shot.GetComponent<MeshRenderer>().sharedMaterial);
+            Assert.That(mesh.bounds.center.magnitude,Is.LessThan(.05f));
+            Assert.That(mesh.bounds.size.y,Is.EqualTo(height).Within(.02f));
+            Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);
+        }
+
+        [TestCase("Sparkcone",12,"Burst")]
+        [TestCase("Starleaf",6,"Charge")]
+        [TestCase("Parasol",8,"Open")]
+        [TestCase("Lungwort",12,"")]
+        [TestCase("Signalman",21,"Walk Whistle")]
         [TestCase("ResinPine",6,"")]
         [TestCase("Thistle",7,"")]
         [TestCase("Firepoppy",6,"")]
@@ -79,7 +101,10 @@ namespace Daybreak.Tests
             var mesh=part.sharedMesh;
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             Assert.AreEqual(Vector3.one,obj.transform.localScale);
-            string paint=name is "Pomegranate" or "Riveter"?"MoonGarden":"Orchard";
+            string paint=name is "Pomegranate" or "Riveter" or "Sparkcone" or "Starleaf" or "Parasol"
+                or "Lungwort" or "Signalman"?"MoonGarden":"Orchard";
+            Assert.True(skin.animator.avatar.isValid);
+            Assert.False(skin.animator.isHuman);
             Assert.AreSame(AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/"+paint+".mat"),part.sharedMaterial);
             Assert.IsFalse(skin.animator.applyRootMotion);
             Assert.That(mesh.triangles.Length/3,Is.InRange(2000,6000));

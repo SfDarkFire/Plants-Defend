@@ -556,6 +556,15 @@ public static class DayContent
         return result;
     }
 
+    public static string MoonRoofCastProps()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var star=Payload(Asset<GameObject>(Art+"StarleafActor.prefab"),"Starleaf","Shot");
+        var nectar=Payload(Asset<GameObject>(Art+"LungwortActor.prefab"),"Lungwort","Nectar","Drop");
+        foreach(var item in new[]{star,nectar})AssetDatabase.SaveAssetIfDirty(item.GetComponent<MeshFilter>().sharedMesh);
+        return AssetDatabase.GetAssetPath(star)+" "+AssetDatabase.GetAssetPath(nectar);
+    }
+
     public static string MoonRoofProps()
     {
         if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
@@ -597,7 +606,7 @@ public static class DayContent
         mesh.normals=ids.Select(i=>skin.transform.TransformDirection(normals[i])).ToArray();
         mesh.colors32=ids.Select(i=>colors[i]).ToArray();
         mesh.triangles=source.triangles.Where(lookup.ContainsKey).Select(i=>lookup[i]).ToArray();
-        if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>(species=="Pomegranate" ? .8f : .6f)) throw new Exception(name+" "+mesh.bounds);
+        if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>(species=="Pomegranate" ? .8f : species=="Starleaf" ? .69f : .6f)) throw new Exception(name+" "+mesh.bounds);
         EditorUtility.SetDirty(mesh);
         var sandbox=EditorSceneManager.NewPreviewScene();
         try

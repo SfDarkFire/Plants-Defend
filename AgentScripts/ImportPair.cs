@@ -60,7 +60,7 @@ public static class ImportPair
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
         int j=0;
-        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent","Prepare","Heal","Brace","Shatter","Slide","Recover","Rivet1","Rivet2","Rivet3"})
+        foreach(var id in new[]{"Idle","Walk","Attack","Death","Dash","Climb","Descend","Row","Dive","Swim","Surface","Catch","Vent","Prepare","Heal","Brace","Shatter","Slide","Recover","Rivet1","Rivet2","Rivet3","Charge","Burst","Open","Whistle"})
         {
             if(id is not ("Idle" or "Attack" or "Death") && !motions.ContainsKey(id)) continue;
             var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==id) ??
@@ -103,6 +103,7 @@ public static class ImportPair
         return prefab;
     }
 
+    public static string MoonRoofCast() => ImportNight("Sparkcone","Starleaf","Parasol","Lungwort","Signalman");
     public static string MoonRoofPair() => ImportNight("Pomegranate","Riveter");
     public static string MistCast() => ImportNight("Sundew","MistBrewer");
     public static string MistEnsemble() => ImportNight("Cattail","Windflower","Hazel","Rootpot","Bobber","Organist");

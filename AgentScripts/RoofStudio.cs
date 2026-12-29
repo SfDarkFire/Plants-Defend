@@ -45,10 +45,12 @@ public static class RoofStudio
     public static string Ensemble() => Build(true);
 
     public static string MoonPair() => Build(false,true);
+    public static string MoonCast() => Build(true,true);
 
     static string Build(bool ensemble,bool night=false)
     {
-        string path=night?"Assets/Scenes/MoonRoofPairReview.unity":ensemble?"Assets/Scenes/RoofCastReview.unity":"Assets/Scenes/RoofPairReview.unity";
+        string path=night && ensemble?"Assets/Scenes/MoonRoofCastReview.unity":
+            night?"Assets/Scenes/MoonRoofPairReview.unity":ensemble?"Assets/Scenes/RoofCastReview.unity":"Assets/Scenes/RoofPairReview.unity";
         if(EditorApplication.isPlaying || SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty ||
             AssetDatabase.LoadAssetAtPath<SceneAsset>(path))
             throw new Exception("Clean editor and a fresh path required");
@@ -85,25 +87,34 @@ public static class RoofStudio
             var paint=AssetDatabase.LoadAssetAtPath<Material>(Art+"MoonGarden.mat");
             foreach(var r in UnityEngine.Object.FindObjectsByType<MeshRenderer>())
             {
+                if(ensemble && r.name=="Violet haze")continue;
                 r.sharedMaterial=r.name is "Cottage" or "Villa" or "Hearth"?windows:town;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(r);
             }
-            var view=new GameObject("Moon roof pair").AddComponent<MoonRoofPairReview>();
-            view.eye=eye;
-            view.shade=shade;
-            view.plant=Place("PomegranateActor",new Vector3(-1.04f,0,3.2f),169).GetComponent<ActorSkin>();
-            view.worker=Place("RiveterActor",new Vector3(1.02f,0,3.2f),191).GetComponent<ActorSkin>();
-            view.pot=Place("RootpotActor",Vector3.zero,0).GetComponent<ActorSkin>();
-            view.recipient=Place("GardenerActor",Vector3.zero,180).GetComponent<ActorSkin>();
-            foreach(var r in view.recipient.GetComponentsInChildren<SkinnedMeshRenderer>())
+            if(ensemble)
             {
-                r.sharedMaterial=paint;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+                RenderSettings.skybox=AssetDatabase.LoadAssetAtPath<Material>(Art+"FlywheelSky.mat");
+                var cast=new GameObject("Moon roof cast").AddComponent<MoonRoofCastReview>();
+                cast.eye=eye;
+                cast.shade=shade;
+                cast.glow=AssetDatabase.LoadAssetAtPath<Material>(Art+"ForgeLight.mat");
+                ActorSkin Actor(string id,int slot)=>Place(id+"Actor",new Vector3(1.89f*slot,0,3.8f),
+                                                          180+10.77f*slot).GetComponent<ActorSkin>();
+                cast.cone=Actor("Sparkcone",-2);
+                cast.star=Actor("Starleaf",-1);
+                cast.guard=Actor("Parasol",0);
+                cast.honey=Actor("Lungwort",1);
+                cast.conductor=Actor("Signalman",2);
+                cast.pot=Actor("Rootpot",0);
+                cast.seed=Place("StarleafShot",Vector3.zero,0).transform;
+                cast.drop=Place("LungwortDrop",Vector3.zero,0).transform;
+                Hide(cast.seed.gameObject);
+                Hide(cast.drop.gameObject);
+                Hide(cast.pot.gameObject);
             }
-            view.fruit=Place("PomegranateShot",Vector3.zero,0).transform;
-            view.plate=Place("RiveterPlate",Vector3.zero,0).transform;
-            foreach(var prop in new Component[]{view.pot,view.recipient,view.fruit,view.plate})Hide(prop.gameObject);
+            else MoonPairActors(eye,shade,paint);
         }
+
         else if(ensemble)
         {
             var group=new GameObject("Roof ensemble").AddComponent<RoofCastReview>();
@@ -153,5 +164,24 @@ public static class RoofStudio
         eye.gameObject.AddComponent<AudioListener>();
         if(!EditorSceneManager.SaveScene(scene,path))throw new Exception(path);
         return scene.path+" "+roof.transform.position+" "+roof.sharedMesh.triangles.Length/3;
+    }
+
+    static void MoonPairActors(Camera eye,Material shade,Material paint)
+    {
+        var view=new GameObject("Moon roof pair").AddComponent<MoonRoofPairReview>();
+        view.eye=eye;
+        view.shade=shade;
+        view.plant=Place("PomegranateActor",new Vector3(-1.04f,0,3.2f),169).GetComponent<ActorSkin>();
+        view.worker=Place("RiveterActor",new Vector3(1.02f,0,3.2f),191).GetComponent<ActorSkin>();
+        view.pot=Place("RootpotActor",Vector3.zero,0).GetComponent<ActorSkin>();
+        view.recipient=Place("GardenerActor",Vector3.zero,180).GetComponent<ActorSkin>();
+        foreach(var r in view.recipient.GetComponentsInChildren<SkinnedMeshRenderer>())
+        {
+            r.sharedMaterial=paint;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+        }
+        view.fruit=Place("PomegranateShot",Vector3.zero,0).transform;
+        view.plate=Place("RiveterPlate",Vector3.zero,0).transform;
+        foreach(var prop in new Component[]{view.pot,view.recipient,view.fruit,view.plate})Hide(prop.gameObject);
     }
 }
