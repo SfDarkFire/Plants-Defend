@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Pomegranate
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u0413\u0440\u0430\u043D\u0430\u0442\u043D\u0438\u043A"
+  description: "180 \u0432 \u0446\u0435\u043B\u044C, 70 \u0432\u043E\u043A\u0440\u0443\u0433"
+  portrait: {fileID: 21300000, guid: 88b400ed1cabf104589ffba24265abc3, type: 3}
+  ability: 28
+  firstProduction: 12
+  radius: 0
+  duration: 0.58
+  factor: 0.3888889
+  secondDelay: 0.73333335
+  matureAfter: 0
+  prefab: {fileID: 3764970952158990319, guid: a2cd23b00fc9e754c8fcb8b2e0fe017b, type: 3}
+  price: 205
+  health: 115
+  damage: 180
+  healing: 0
+  preparation: 0
+  bounceChance: 0
+  projectile: {fileID: 5827994853194014775, guid: c74a9ce46f7d46144abf58e4d235d838, type: 3}
+  releases:
+  - {x: 0, y: 1.4432224, z: 0.20668697}
+  interval: 6.5

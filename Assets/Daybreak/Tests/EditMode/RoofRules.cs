@@ -82,7 +82,8 @@ namespace Daybreak.Tests
                 Assert.True(Enumerable.Range(0,5).All(j=>round.LaneOrder[j]!=restart.LaneOrder[j]));
                 profile.Complete(i);
             }
-            Assert.True(plants.All(profile.Has));
+            Assert.True(plants.Take(27).All(profile.Has));
+            Assert.False(plants.Skip(27).Any(profile.Has));
         }
 
         [Test]
@@ -148,7 +149,8 @@ namespace Daybreak.Tests
             var c=Add(Trait.Gardener,25);
             Step(26);
             Assert.AreSame(a,b.shots.Single().target);
-            Impact(a,20,99);
+            // Use a single-target projectile. A random hazel bounce can kill the second target.
+            Impact(a,25,99);
             Step(36);
             Assert.AreEqual(2,b.shots.Count);
             Assert.True(b.shots.All(x=>x.target==c));

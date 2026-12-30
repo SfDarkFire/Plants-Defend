@@ -18,6 +18,9 @@ namespace Daybreak
         public float firstSky = 1, lifetime = 10;
         public bool night, backyard, roof;
         public float roofRise;
+        public PlantType initialPot;
+        public int potRows;
+        public FlywheelPlan finale;
         public float Run => spacing*5;
         public float Surface(float z) => roof ? Mathf.Clamp(Mathf.Min(z-Run,2*Run-z),-Run,0)*roofRise/Run : 0;
         public float Pitch(float z) => !roof ? 0 : Mathf.Atan(roofRise/Run)*Mathf.Rad2Deg*

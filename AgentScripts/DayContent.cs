@@ -61,7 +61,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits(bool night=false,bool pool=false,bool mist=false,bool roof=false)
+    static void Portraits(bool night=false,bool pool=false,bool mist=false,bool roof=false,bool moon=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -96,6 +96,19 @@ public static class DayContent
                 tex.Apply();
                 Object.DestroyImmediate(actor);
                 Write(tex,id);
+            }
+            if(moon)
+            {
+                Draw("Starleaf",.89f,.98f,174);
+                Draw("Sparkcone",.704f,.81f,170);
+                Draw("Pomegranate",.98f,1.12f,167);
+                Draw("Parasol",.763f,.92f,171);
+                Draw("Lungwort",.71f,.91f,178);
+                Draw("Riveter",1.56f,.89f,159);
+                Draw("Signalman",1.52f,.83f,162);
+                Draw("Flywheel",13.15f,8.35f,180);
+                cam.targetTexture=null;
+                return;
             }
             if(roof)
             {
@@ -788,6 +801,113 @@ public static class DayContent
             }
         }
         finally {EditorSceneManager.ClosePreviewScene(scene);}
+    }
+
+    // D gardener, R armour, C courier, T roofer, S sweep, K riveter, W signalman.
+    static readonly string[] moonScores={
+        "30:..D.. 44:.D... 58:...R. 74*:D.T.D/.D.D. 89:..C.. 104:....R 119*:RD.DR/..T.. 136:C.... 151:...T. 168*:DRTRD/TD.DT/.C.C.",
+        "29:.T... 43:...R. 56:C.... 72*:R.D.T/.DCD. 86:....D 100:..T.. 116*:DRTRD/.C.C./T...T 132:.R... 146:...C. 164*:TRDRT/DCTCD/R.D.R",
+        "28:....R 42:.C... 55:..S.. 70*:DTRTD/R.C.R 85:...T. 99:S.... 114*:RCSTR/TD.DT/.R.R. 130:..D.. 145:....S 162*:TRSRT/RDCDR/TT.TT/.C.C.",
+        "28:..R.. 31:..K.. 46:T.... 59:...C. 74*:DTRTD/.K.K. 89:....T 103:.R... 118*:RTDTR/K.C.K/DR.RD 132:...K. 147:.D... 163*:TRDRT/K.C.K/DRTRD/T...T",
+        "28:.T... 41:...R. 44:...K. 58:C.... 72*:DRTRD/.K.K./..S.. 86:....S 99:..T.. 114*:RTSTR/KD.DK/TC.CT 129:...R. 143:.C... 161*:TDSDT/KR.RK/RCTCR/TRDRT",
+        "27:...R. 30:...K. 44:.C... 57:....T 71*:DRTRD/TK.KT/..S.. 84:..S.. 98:T.... 112*:RTCST/KD.DK/TC.CT/.R.R. 127:....R 141:.T... 158*:TDSDT/KR.RK/RCTCR/TRDRT/.S.S.",
+        "27:..T.. 40:.D... 53:...W. 68*:DRTRD/.K.W. 83:.S... 98:....R 113*:RTCST/KD.WK/TC.CT 128:..T.. 142:W.... 157*:TDSDT/KR.RK/RCTCR 171:....S 185*:TRWRT/RS.SR/TK.KT/..C..",
+        "26:T.... 39:...R. 42:...K. 55:.W... 69*:RCSTR/K.T.K/.W.R. 83:....T 97:..C.. 112*:TDRDT/RK.KR/SCWCS 127:.S... 142:...T. 156*:TRWRT/KT.TK/DRCRD 170:..R.. 185*:RTSTR/TKWKT/CRDRC/TR.RT",
+        "26:..S.. 39:.T... 42:.K... 54:....W 68*:RTDTR/K.W.K/TCSCT 82:...R. 96:C.... 111*:TRSRT/KT.TK/DRWRD/.C.C. 125:....T 140:..S.. 155*:TCTCT/RK.KR/SDWDS 169:.C... 184*:TRWRT/KDSDK/RC.TC/TRWRT/SK.KS",
+        ""
+    };
+
+    public static string MoonData()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var c=Config<GardenCampaign>("FrontYard");
+        if(c.levels.Length!=50 && c.levels.Length!=60)throw new Exception("Expected five or six chapters");
+        Portraits(moon:true);
+        if(!AssetDatabase.IsValidFolder("Assets/Daybreak/Data/MoonRoof"))
+            AssetDatabase.CreateFolder("Assets/Daybreak/Data","MoonRoof");
+        folder="Assets/Daybreak/Data/MoonRoof/";
+        try
+        {
+            var star=Plant("Starleaf","Звездолист","4 с покоя дают урон ×2",Botany.Starleaf,100,100,46,2.75f,0,4);
+            star.secondDelay=21f/30;
+            var cone=Plant("Sparkcone","Искрошишка","Взрыв 3 × 3. Одноразовая",Botany.Sparkcone,135,140,1,1.2f,0,.63f);
+            cone.preparation=.92f;
+            var heavy=Plant("Pomegranate","Гранатник","180 в цель, 70 вокруг",Botany.Pomegranate,205,115,180,6.5f,0,.58f,70f/180);
+            heavy.secondDelay=22f/30;
+            var cover=Plant("Parasol","Зонтичник","Спасает соседей от машины",Botany.Parasol,85,710,0,1.5f);
+            var dew=Plant("Lungwort","Медуница","20 энергии за 3 врагов",Botany.Lungwort,65,90,0,1.6f);
+            dew.secondDelay=25f/30;dew.healing=20;
+            dew.projectile=Asset<GameObject>(Art+"LungwortDrop.prefab");
+            var rewards=new[]{star,cone,heavy,cover,dew};
+            foreach(var p in rewards)
+            {
+                if(p.Lobbed)
+                {
+                    p.projectile=Asset<GameObject>(Art+p.name+"Shot.prefab");
+                    ReleasePoints(p);
+                }
+                AssetDatabase.SaveAssetIfDirty(p);
+            }
+            c.catalog=c.catalog.Take(27).Concat(rewards).ToArray();
+            var smith=Enemy("Riveter","Клепальщик","Раздаёт 3 пластины брони",Trait.Riveter,195,0,1.19f,28,1,2);
+            smith.tileHealth=90;smith.catches=3;smith.ringInterval=3;smith.preparation=.99f;
+            smith.plate=Asset<GameObject>(Art+"RiveterPlate.prefab");
+            var signal=Enemy("Signalman","Сигнальщик","Все линии быстрее на 30%",Trait.Signalman,162,0,1.21f,25,1.3f);
+            signal.preparation=.86f;signal.ringInterval=11;signal.duration=4;
+            AssetDatabase.SaveAssetIfDirty(smith);AssetDatabase.SaveAssetIfDirty(signal);
+            c.enemies=c.enemies.Take(17).Concat(new[]{smith,signal}).ToArray();
+            EnemyType Foe(char key)=>c.enemies["DRCAP.........TSBKW".IndexOf(key)];
+            var boss=Config<FlywheelPlan>("Finale");
+            boss.prefab=Asset<GameObject>(Art+"FlywheelActor.prefab");
+            boss.effects=Asset<Material>(Art+"ForgeLight.mat");
+            boss.crew="DRTKSWRTCKSTWR".Select(Foe).ToArray();
+            boss.health=12500;boss.firstCar=42;boss.betweenCars=38;
+            AssetDatabase.SaveAssetIfDirty(boss);
+            var levels=c.levels.Take(50).ToList();
+            var roof=levels[40];
+            string[] names={"Месяц над домом","Звёздный свет","Тонкий лёд","Латунная заплата","Искры в темноте",
+                "Тяжёлый плод","Ночной свисток","Под укрытием","Перед рассветом","Маховик"};
+            for(int i=0;i<10;i++)
+            {
+                var l=Config<YardLevel>("MoonRoof"+(51+i));
+                EditorUtility.CopySerialized(roof,l);
+                l.name="MoonRoof"+(51+i);
+                l.title=names[i];
+                l.night=true;l.skyPeriod=0;l.firstSky=0;
+                l.potRows=3;l.initialPot=c.catalog[21];
+                l.startEnergy=new[]{520,540,570,600,620,650,680,715,760,1150}[i];
+                l.reward=i%2==1?rewards[i/2]:null;
+                l.finale=i==9?boss:null;
+                l.plants=new[]{0,7,i>=2?27:22,23,i>=4?28:25,i>=6?29:26,i>=8?30:24,21}
+                    .Select(n=>c.catalog[n]).ToArray();
+                var table=l.schedule=Config<Wave>("Spawns"+(51+i));
+                var list=new List<Arrival>();
+                var flags=new List<float>();
+                foreach(string entry in moonScores[i].Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var pair=entry.Split(':');
+                    int at=int.Parse(pair[0].TrimEnd('*'));
+                    if(pair[0].EndsWith("*"))flags.Add(at);
+                    int rank=0;
+                    foreach(string line in pair[1].Split('/'))
+                    {
+                        if(line.Length!=5)throw new Exception(line);
+                        for(int lane=0;lane<5;lane++)
+                            if(line[lane]!='.')list.Add(new Arrival{delay=at+2.7f*rank,lane=lane,type=Foe(line[lane]),count=1});
+                        rank++;
+                    }
+                }
+                table.arrivals=list.ToArray();table.flags=flags.ToArray();
+                AssetDatabase.SaveAssetIfDirty(table);
+                EditorUtility.SetDirty(l);AssetDatabase.SaveAssetIfDirty(l);
+                levels.Add(l);
+            }
+            c.levels=levels.ToArray();
+            EditorUtility.SetDirty(c);
+            AssetDatabase.SaveAssetIfDirty(c);
+            return string.Join(", ",levels.Skip(50).Select(l=>l.title+" "+l.schedule.arrivals.Length));
+        }
+        finally{folder=Data;}
     }
 
     public static string RoofData()

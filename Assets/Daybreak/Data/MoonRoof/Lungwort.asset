@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09613913c33918a4bae5e59f99aa691b, type: 3}
+  m_Name: Lungwort
+  m_EditorClassIdentifier: Daybreak::Daybreak.PlantType
+  title: "\u041C\u0435\u0434\u0443\u043D\u0438\u0446\u0430"
+  description: "20 \u044D\u043D\u0435\u0440\u0433\u0438\u0438 \u0437\u0430 3 \u0432\u0440\u0430\u0433\u043E\u0432"
+  portrait: {fileID: 21300000, guid: d7403ef622c6da3489ec9850840a4cb9, type: 3}
+  ability: 30
+  firstProduction: 12
+  radius: 0
+  duration: 0
+  factor: 1
+  secondDelay: 0.8333333
+  matureAfter: 0
+  prefab: {fileID: 770797547391051749, guid: c315fb392cac2d143ad5e991d6e306c1, type: 3}
+  price: 65
+  health: 90
+  damage: 0
+  healing: 20
+  preparation: 0
+  bounceChance: 0
+  projectile: {fileID: 8662035463376907754, guid: a345490950ab011468e1451f54da8cf5, type: 3}
+  releases: []
+  interval: 1.6

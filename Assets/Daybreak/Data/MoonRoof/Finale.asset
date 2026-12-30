@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aed9b4faa2d8a5c498d041d050fb7668, type: 3}
+  m_Name: Finale
+  m_EditorClassIdentifier: Daybreak::Daybreak.FlywheelPlan
+  prefab: {fileID: 2176087859022673085, guid: ec6ff96172647a547851de1084dbfd90, type: 3}
+  effects: {fileID: 2100000, guid: 9bf98660ac950e94a9b89eccb04ebddb, type: 2}
+  crew:
+  - {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+  - {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+  - {fileID: 11400000, guid: 91ca4d3d592eb0140a1e19719f242302, type: 2}
+  - {fileID: 11400000, guid: 03107fb1f6d522f4eba7e08a1b93904b, type: 2}
+  - {fileID: 11400000, guid: f24f208a5391028478b2f8c6076a351a, type: 2}
+  - {fileID: 11400000, guid: c7b8f093bd8084c4c956f1023171f5c8, type: 2}
+  - {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+  - {fileID: 11400000, guid: 91ca4d3d592eb0140a1e19719f242302, type: 2}
+  - {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+  - {fileID: 11400000, guid: 03107fb1f6d522f4eba7e08a1b93904b, type: 2}
+  - {fileID: 11400000, guid: f24f208a5391028478b2f8c6076a351a, type: 2}
+  - {fileID: 11400000, guid: 91ca4d3d592eb0140a1e19719f242302, type: 2}
+  - {fileID: 11400000, guid: c7b8f093bd8084c4c956f1023171f5c8, type: 2}
+  - {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+  health: 12500
+  firstLift: 10
+  betweenLifts: 1.6
+  firstCar: 42
+  betweenCars: 38
+  dropZ: 28.35
+  targetZ: 39
+  targetHeight: 4.8
+  wake: 3.6
+  lift: 5.6
+  release: 3.6333334
+  hurl: 6.9
+  impact: 4.9333334
+  breakPanel: 2.7
+  breach: 3.4
+  shutdown: 4.5

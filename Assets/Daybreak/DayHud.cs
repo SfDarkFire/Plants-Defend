@@ -14,7 +14,9 @@ namespace Daybreak
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
         public Button next, plan, helpButton, closeHelp;
-        public Button dayTab, nightTab, poolTab, mistTab, roofTab, clear;
+        public Button dayTab, nightTab, poolTab, mistTab, roofTab, moonTab, clear;
+        public Sprite flywheel, stove;
+        public Image bossIcon;
         public Image bloom, shooter, bossHealth;
         public TMP_Text bossName;
         public GameObject bossPanel;
@@ -45,6 +47,7 @@ namespace Daybreak
             poolTab.onClick.AddListener(()=>Map(2));
             mistTab.onClick.AddListener(()=>Map(3));
             roofTab.onClick.AddListener(()=>Map(4));
+            if(moonTab)moonTab.onClick.AddListener(()=>Map(5));
             clear.onClick.AddListener(()=>{ game.hand.Clear(); Options(); });
             ui.deploy.onClick.AddListener(game.Begin);
             ui.back.onClick.AddListener(game.Menu);
@@ -67,14 +70,19 @@ namespace Daybreak
         void Map(int page)
         {
             bool roof=page==4;
+            if(moonTab)
+            {
+                moonTab.image.color=page==5?new Color32(160,188,255,255):baseColor;
+                moonTab.GetComponentInChildren<TMP_Text>().color=page==5?ink:Color.white;
+            }
             roofTab.image.color=roof?amber:baseColor;
             roofTab.GetComponentInChildren<TMP_Text>().color=roof?ink:Color.white;
             bool night=page==1;
             bool fog=page==3;
             bool pool=page==2;
             game.Preview(game.campaign.levels[page*10]);
-            bloom.sprite=game.Roster[roof?22:fog?19:pool?13:night?7:0].portrait;
-            shooter.sprite=game.Roster[roof?23:fog?17:pool?12:night?8:1].portrait;
+            bloom.sprite=game.Roster[page==5?27:roof?22:fog?19:pool?13:night?7:0].portrait;
+            shooter.sprite=game.Roster[page==5?29:roof?23:fog?17:pool?12:night?8:1].portrait;
             mistTab.image.color=fog ? new Color32(203,176,255,255) : baseColor;
             mistTab.GetComponentInChildren<TMP_Text>().color=fog?ink:Color.white;
             dayTab.image.color=page==0 ? mint : baseColor;
@@ -106,11 +114,11 @@ namespace Daybreak
         {
             var l=game.level;
             collection.text=$"ВАШИ РАСТЕНИЯ    {game.hand.Count} / 8";
-            conditions.text=l.roof ? "Крыша   •   5 линий по 10 клеток" : l.Foggy ? "Ночной бассейн   •   Туман с 4-й клетки" : l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
+            conditions.text=l.initialPot ? "Ночная крыша   •   15 горшков   •   Нет солнца с неба" : l.roof ? "Крыша   •   5 линий по 10 клеток" : l.Foggy ? "Ночной бассейн   •   Туман с 4-й клетки" : l.backyard ? "Бассейн   •   Вода на линиях 3 и 4" : l.night ? "Ночь   •   Энергию дают только растения" : "День   •   Энергия падает с неба";
             conditions.color=l.night ? new Color32(138,216,255,255) : amber;
             clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
-            loadInfo.text=$"Энергия {l.startEnergy}  •  Флагов {l.schedule.flags.Length}  •  Врагов {l.schedule.Timeline().Length}";
+            loadInfo.text=l.finale?$"Энергия {l.startEnergy}   •   Финальный бой":$"Энергия {l.startEnergy}  •  Флагов {l.schedule.flags.Length}  •  Врагов {l.schedule.Timeline().Length}";
             for(int i=0;i<ui.options.Length;i++)
             {
                 var plant=game.Roster[i];
@@ -128,9 +136,14 @@ namespace Daybreak
                     $"<color=#97BDB8>После уровня {unlock}</color>";
             }
             int slot=0;
+            if(l.finale)
+            {
+                enemies[slot].sprite=flywheel;
+                risks[slot++].text="<b>Маховик</b>\nБейте по свободным линиям";
+            }
             foreach(var kind in game.campaign.enemies)
             {
-                if(!System.Array.Exists(l.schedule.arrivals,a=>a.type==kind)) continue;
+                if(l.finale?System.Array.IndexOf(l.finale.crew,kind)<0:!System.Array.Exists(l.schedule.arrivals,a=>a.type==kind)) continue;
                 enemies[slot].sprite=kind.portrait;
                 risks[slot++].text=$"<b>{kind.title}</b>\n<color=#BCDAD6>{kind.description}</color>";
             }
@@ -139,10 +152,13 @@ namespace Daybreak
             bool starved=l.night && !game.hand.Exists(p=>p.IsGenerator);
             bool exposed=l.backyard && !game.hand.Exists(p=>p.Aquatic && (p.damage>0 || p.ability==Botany.Float));
             bool dryExposed=l.backyard && !game.hand.Exists(p=>!p.Aquatic && p.damage>0);
-            bool noPot=l.roof && !game.hand.Exists(p=>p.ability==Botany.Rootpot);
+            bool noPot=l.roof && !l.initialPot && !game.hand.Exists(p=>p.ability==Botany.Rootpot);
             bool flat=l.roof && !game.hand.Exists(p=>p.Lobbed);
             help.color=!ui.deploy.interactable ? coral : starved || exposed || dryExposed || noPot || flat ? amber : muted;
             help.text=!ui.deploy.interactable ? "Нужен атакующий вид по стартовой цене." :
+                l.initialPot && starved ? "Ночью нет солнца с неба. Возьмите Златоцвет или Лунник." :
+                l.finale ? "Машина давит 2 × 3 клетки. Ставьте Зонтичник рядом с важными растениями." :
+                l.initialPot ? "Три ряда Корневиков уже стоят у дома. На скате полезны катапульты." :
                 noPot ? "Без Корневика на скате растёт только Молодило. На площадке горшок не нужен." :
                 flat ? "Перегиб закрывает прямые выстрелы. Возьмите Лещину или другую катапульту." :
                 l.roof ? "На скате начните с Корневика. Катапульты стреляют через перегиб крыши." :
@@ -203,7 +219,7 @@ namespace Daybreak
             ui.heading.text=won?(last?"Крыша защищена!":"Победа!"):"Прорыв!";
             ui.heading.color=won?mint:coral;
             ui.outcome.text=won?$"Уровень {game.LevelIndex+1} пройден":$"Потеряна линия {b.LostLane+1}";
-            ui.stats.text=$"Отбито  {b.Kills} / {b.Total}      •      Флаги  {b.FlagsPassed} / {game.level.schedule.flags.Length}";
+            ui.stats.text=game.level.finale?$"Маховик  {b.BossHP} ОЗ     •     Отбито  {b.Kills} / {b.Total}":$"Отбито  {b.Kills} / {b.Total}      •      Флаги  {b.FlagsPassed} / {game.level.schedule.flags.Length}";
             prize.enabled=game.Earned!=null;
             if(game.Earned) prize.sprite=game.Earned.portrait;
             reward.text=game.Earned?$"Новое растение\n<b>{game.Earned.title}</b>":
@@ -235,8 +251,16 @@ namespace Daybreak
             if(game.level.roof)
                 foreach(var e in b.enemies)
                     if(e.type.trait==Trait.Stovemaker && !e.crossing){boss=e;break;}
-            bossPanel.SetActive(boss!=null);
-            if(boss!=null)
+            bossPanel.SetActive(boss!=null || game.level.finale);
+            if(bossIcon)bossIcon.sprite=game.level.finale?flywheel:stove;
+            if(game.level.finale)
+            {
+                bossName.text=b.BossHP>0?$"Маховик   {b.BossHP}":"Маховик повержен";
+                bossName.color=amber;
+                bossHealth.rectTransform.sizeDelta=new Vector2(151*(1-b.Progress),6);
+                bossHealth.color=coral;
+            }
+            else if(boss!=null)
             {
                 bossName.text=boss.Open?"Печник • Урон ×2":"Печник";
                 bossName.color=boss.Open?amber:Color.white;
@@ -255,6 +279,14 @@ namespace Daybreak
                     if(e.z<closest) { closest=e.z; danger=i; }
                 }
                 ui.lines[i].color=b.spent[i]?coral:threat?amber:mint;
+            }
+            if(b.Warning is >=0 and <=3)
+            {
+                alert.SetActive(true);
+                bearing.gameObject.SetActive(false);
+                imminent.text=$"Машина!   {Mathf.CeilToInt(b.Warning)} с";
+                imminent.color=coral;
+                return;
             }
             float remaining=b.NextAt-b.TimeInWave;
             bool warning=remaining<=4 && b.NextLane>=0 &&

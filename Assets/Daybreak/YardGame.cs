@@ -88,7 +88,7 @@ namespace Daybreak
         {
             if(lighting)
             {
-                lighting.SetYard(yard.backyard,yard.night,yard.roof);
+                lighting.SetYard(yard.backyard,yard.night,yard.roof,yard.finale);
                 view.water=yard.backyard?lighting.Water:null;
             }
             view.Prepare(yard);
@@ -132,12 +132,13 @@ namespace Daybreak
             view.Reset(level);
             lastLanes.TryGetValue(level, out var previous);
             Round = new Battle(level, previous);
+            if(level.finale)view.BeginRobot(eye);
             if (level.schedule) lastLanes[level] = Round.LaneOrder;
             Earned=null;
             NameTime=0;
             Selected = 0;
             elapsed = yaw = 0;
-            pitch = level.roof?6:16;
+            pitch = level.finale?-14:level.roof?6:16;
             eye.fieldOfView = 71;
             var start=level.roof?new Vector3(0,level.Surface(.24f)+1.82f,.24f):new Vector3(0,1.82f,-.55f);
             eye.transform.SetPositionAndRotation(start, Quaternion.Euler(pitch, 0, 0));

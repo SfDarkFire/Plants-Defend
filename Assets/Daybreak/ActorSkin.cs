@@ -67,6 +67,7 @@ namespace Daybreak
         void LateUpdate()
         {
             // The animation writes a fresh pose every frame, including after a bite.
+            for(int i=0;i<usedPlates;i++)stock[i].localScale=Vector3.one*.001f;
             for(int i=0;i<missing;i++)tiles[i].localScale=Vector3.one*.002f;
             if(flame && flame.enabled) flame.transform.position=glass.bounds.center;
         }
@@ -139,6 +140,30 @@ namespace Daybreak
             paint.SetFloat(Glow, Mathf.Clamp01(value));
             lantern.SetPropertyBlock(paint);
         }
+        Transform[] stock;
+        int usedPlates;
+        GameObject extra;
+        public void WearPlate(Walker w)
+        {
+            if(w.addedArmor>0 && !extra)
+            {
+                extra=Instantiate(w.plating.plate,transform);
+                extra.transform.localPosition=new Vector3(0,1.09f,-.243f);
+                extra.transform.localRotation=Quaternion.identity;
+            }
+            if(extra)extra.SetActive(w.addedArmor>0);
+        }
+        public void Stock(int count)
+        {
+            if(stock==null)
+            {
+                var bones=GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                stock=new Transform[3];
+                for(int i=0;i<3;i++)stock[i]=System.Array.Find(bones,b=>b.name=="Plate"+(2-i));
+            }
+            usedPlates=count;
+        }
+
         Transform[] tiles;
         int missing;
         public void LostTiles(int count)
@@ -169,7 +194,9 @@ namespace Daybreak
 
         void OnEnable()
         {
-            missing=0;
+            missing=usedPlates=0;
+            if(extra)extra.SetActive(false);
+            if(stock!=null)foreach(var plate in stock)plate.localScale=Vector3.one;
             if(tiles!=null)foreach(var tile in tiles)tile.localScale=Vector3.one;
             current = 0;
             animator.speed = 1;

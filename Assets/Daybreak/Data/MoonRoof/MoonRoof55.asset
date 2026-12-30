@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92a9b5c7b66c9b048b93afc6c64a034a, type: 3}
+  m_Name: MoonRoof55
+  m_EditorClassIdentifier: Daybreak::Daybreak.YardLevel
+  lanes: 5
+  cells: 10
+  laneWidth: 2.8
+  spacing: 2.45
+  firstRow: 1.225
+  spawn: 38.13
+  visibleFrom: 35.85
+  mowerAt: 0.97
+  home: 0.025
+  startEnergy: 620
+  pickupValue: 20
+  skyPeriod: 0
+  pickupRange: 1.75
+  shotSpeed: 16
+  plants:
+  - {fileID: 11400000, guid: 6a3fa10bacc3531408efa7b76840cfa4, type: 2}
+  - {fileID: 11400000, guid: 5582987e5b0edf048828ee9f39d1c92c, type: 2}
+  - {fileID: 11400000, guid: e719dc6aa7f272f40bf81ec0fc6a959e, type: 2}
+  - {fileID: 11400000, guid: 47c343169b9cdbd4f8f54263c968aebb, type: 2}
+  - {fileID: 11400000, guid: b9f16f49f762ac04e891df354d9f7fb9, type: 2}
+  - {fileID: 11400000, guid: cbe4e4d33878e3a4aa17854e4370c093, type: 2}
+  - {fileID: 11400000, guid: 9eec1ea68b0021f49be2e788736479d7, type: 2}
+  - {fileID: 11400000, guid: 2e79844ffbfc10e4e9e7ca924fc81106, type: 2}
+  waves: []
+  schedule: {fileID: 11400000, guid: e9b940953fe56d143bd750d7ca5c1889, type: 2}
+  title: "\u0418\u0441\u043A\u0440\u044B \u0432 \u0442\u0435\u043C\u043D\u043E\u0442\u0435"
+  reward: {fileID: 0}
+  firstSky: 0
+  lifetime: 10
+  night: 1
+  backyard: 0
+  roof: 1
+  roofRise: 3.616
+  initialPot: {fileID: 11400000, guid: 2e79844ffbfc10e4e9e7ca924fc81106, type: 2}
+  potRows: 3
+  finale: {fileID: 0}
+  mist: {fileID: 0}
+  waterLanes: 
+  mower: {fileID: 1356951595549685294, guid: 8e259ab32c705874ca7628bba83213f7, type: 3}
+  shot: {fileID: 141394102056093244, guid: 87f25f9aaecdc1c44acf50965c559c0e, type: 3}
+  sun: {fileID: 4019170979635276423, guid: 2eaa4647c06ef384ab8edbc391ed1488, type: 3}
+  marker: {fileID: 1045632885810445835, guid: 1d2f96423bc66fc4fb3cec39d97fcbb2, type: 3}
+  air: {fileID: 0}

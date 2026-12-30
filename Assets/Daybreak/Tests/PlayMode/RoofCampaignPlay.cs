@@ -71,12 +71,13 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.End,game.State);
                 Assert.True(game.Progress.Cleared(id));
                 Assert.AreSame(game.level.reward,game.Earned);
-                Assert.AreEqual(id<49,map.next.gameObject.activeSelf);
+                Assert.True(map.next.gameObject.activeSelf);
                 if(id<49)map.next.onClick.Invoke();
             }
-            Assert.True(game.Roster.All(game.Progress.Has));
-            Assert.True(map.plan.gameObject.activeSelf);
-            map.plan.onClick.Invoke();
+            Assert.True(game.Roster.Take(27).All(game.Progress.Has));
+            Assert.False(game.Progress.Has(game.Roster[27]));
+            map.next.onClick.Invoke();
+            Assert.AreEqual(50,game.LevelIndex);
             map.clear.onClick.Invoke();
             game.hud.options[26].onClick.Invoke();
             Assert.True(game.ValidHand());

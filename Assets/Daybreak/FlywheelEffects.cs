@@ -96,7 +96,8 @@ namespace Daybreak
         {
             const float impact=FlywheelReview.Impact;
             float strength=Ramp(impact-3.1f,impact-2.85f,t)*(1-Ramp(impact,impact+.3f,t));
-            Vector3 center=new(-4.2f,.052f,FlywheelReview.Landing);
+            Vector3 center=stage.Target;
+            var along=stage.GroundTilt*Z;
             if(strength>0)
             {
                 float pulse=.57f+.43f*Square(Cos((impact-t)*6.24f));
@@ -104,23 +105,24 @@ namespace Daybreak
                     for(int j=0;j<3;j++)
                     {
                         var p=center+X*(2.8f*i-1.4f)+Z*(2.45f*(j-1));
-                        Quad(p,X*1.35f,Z*1.177f,new Color(1,.052f,.006f),strength*pulse*.21f,4);
+                    p.y=stage.GroundHeight(p.z)+.065f;
+                        Quad(p,X*1.35f,along*1.177f,new Color(1,.052f,.006f),strength*pulse*.21f,4);
                     }
                 for(int j=0;j<3;j++)
-                    Quad(center+X*((j-1)*2.8f),Z*3.667f,X*.049f,yellow,pulse*strength,2);
+                    Quad(center+X*((j-1)*2.8f),along*3.667f,X*.049f,yellow,pulse*strength,2);
                 for(int j=0;j<4;j++)
-                    Quad(center+Z*((j-1.5f)*2.45f),X*2.8f,Z*.079f,flare,pulse*strength,2);
+                    Quad(center+along*((j-1.5f)*2.45f),X*2.8f,Z*.079f,flare,pulse*strength,2);
                 foreach(int dir in signs)
                 {
-                    Quad(center+X*(dir*2.78f),Z*3.68f,X*.182f,flare,.47f*strength,2);
-                    Quad(center+Z*(dir*3.64f),X*2.8f,Z*.176f,yellow,.66f*strength,2);
+                    Quad(center+X*(dir*2.78f),along*3.68f,X*.182f,flare,.47f*strength,2);
+                    Quad(center+along*(dir*3.64f),X*2.8f,Z*.176f,yellow,.66f*strength,2);
                     foreach(int edge in signs)Glow(center+X*(dir*2.78f)+Z*(edge*3.64f),.51f,yellow,strength);
                 }
             }
             float elapsed=t-impact;
             if(elapsed<-.78f || elapsed>1.48f)return;
             var car=At("Cargo");
-            var floor=new Vector3(car.x,.045f,car.z);
+            var floor=new Vector3(car.x,.045f+stage.GroundHeight(car.z),car.z);
             Quad(floor,X*3.05f,Z*4.1f,Color.black,.91f*Ramp(-.78f,0,elapsed),3);
             if(elapsed<0)return;
             Scatter(center+X*1.73f-Z*1.94f,elapsed,28,57,.56f);
@@ -147,7 +149,7 @@ namespace Daybreak
             float clock=stage.Seconds;
             string action=stage.Action;
             var center=At("CoreLight");
-            if(stage.passenger.gameObject.activeSelf && t>=FlywheelReview.Release)
+            if(stage.passenger && stage.passenger.gameObject.activeSelf && t>=FlywheelReview.Release)
             {
                 var feet=stage.passenger.transform.position+Vector3.up*.053f;
                 Quad(feet,X*1.08f,(Z-.2952f*Y)*.738f,Color.black,.72f*(1-Ramp(5.07f,5.55f,t)),3);

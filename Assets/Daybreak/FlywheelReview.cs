@@ -54,8 +54,15 @@ namespace Daybreak
             return p;
         }
 
+        bool campaign;
+        Battle round;
+        public Vector3 Target {get; private set;}=new(-4.2f,.052f,Landing);
+        public Quaternion GroundTilt {get; private set;}=Quaternion.identity;
+        public float GroundHeight(float z)=>campaign?round.level.Surface(z):Surface(z);
+
         void Start()
         {
+            if(campaign)return;
             block=new MaterialPropertyBlock();
             var clips=new Dictionary<string,float>();
             foreach(var clip in machine.runtimeAnimatorController.animationClips)
@@ -91,7 +98,7 @@ namespace Daybreak
             Cursor.visible=!value;
         }
 
-        void OnDisable()=>SetLook(false);
+        void OnDisable(){if(!campaign)SetLook(false);}
         void OnDestroy()=>fx?.Dispose();
         public void RefreshEffects()
         {
@@ -112,6 +119,7 @@ namespace Daybreak
 
         void Update()
         {
+            if(campaign)return;
             var k=Keyboard.current;
             var m=Mouse.current;
             float dt=Time.deltaTime;
@@ -145,8 +153,87 @@ namespace Daybreak
             if(machine && shell)
             {
                 ApplyWear();
+                if(campaign)AimCargo();
                 RefreshEffects();
             }
+        }
+
+        readonly Dictionary<EnemyType,ActorSkin> riders=new();
+        public void Bind(Camera camera,YardLevel level)
+        {
+            campaign=true;
+            eye=camera;
+            effects=level.finale.effects;
+            var model=Instantiate(level.finale.prefab,transform);
+            model.transform.SetPositionAndRotation(new Vector3(0,-Ground,Street+level.Run),Quaternion.Euler(0,180,0));
+            machine=model.GetComponentInChildren<Animator>();
+            machine.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+            machine.speed=0;
+            shell=model.GetComponentInChildren<SkinnedMeshRenderer>();
+            foreach(var node in machine.GetComponentsInChildren<Transform>())nodes[node.name]=node;
+            block=new MaterialPropertyBlock();
+            fx=new FlywheelEffects(this);
+        }
+
+        Vector3 cargoOrigin;
+        Quaternion cargoRotation;
+        public void RenderBattle(Battle battle)
+        {
+            round=battle;
+            Action=round.Motion;
+            LocalTime=round.MotionTime;
+            Seconds=round.TimeInWave;
+            Damage=round.DamageStage;
+            var level=round.level;
+            var plan=level.finale;
+            float duration=Action switch
+            {
+                "Wake"=>plan.wake,"Idle"=>4,"Hurl"=>plan.hurl,"Shutdown"=>plan.shutdown,
+                "DeployL" or "DeployR"=>plan.lift,"Breach"=>plan.breach,_=>plan.breakPanel
+            };
+            Phase=Action=="Idle"?Mathf.Repeat(LocalTime/duration,1):Mathf.Clamp01(LocalTime/duration);
+            machine.Play(Animator.StringToHash("Base Layer."+Action),0,Phase);
+            machine.Update(0);
+            if(Action=="Hurl")
+            {
+                Target=level.Position(round.CargoLane,round.CargoRow+1)+new Vector3(level.laneWidth*.5f,.064f,0);
+                GroundTilt=level.Tilt(Target.z);
+                cargoOrigin=Joint("Cargo").position;
+                cargoRotation=Joint("Cargo").rotation;
+            }
+            if(passenger)passenger.gameObject.SetActive(false);
+            if(round.Passenger && LocalTime>=Grab)
+            {
+                var type=round.Passenger;
+                if(!riders.TryGetValue(type,out passenger))
+                {
+                    passenger=Instantiate(type.prefab,transform).GetComponent<ActorSkin>();
+                    passenger.animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+                    riders.Add(type,passenger);
+                }
+                passenger.gameObject.SetActive(true);
+                float settle=Ramp(Release-.49f,Release,LocalTime);
+                var angle=Quaternion.Euler(-9*Mathf.Sin(Phase*15),180,11*Mathf.Sin(Phase*19));
+                var socket=Joint(Action=="DeployR"?"HookR":"HookL");
+                var feet=socket.position-angle*Vector3.up*2.04f;
+                passenger.transform.SetPositionAndRotation(Vector3.Lerp(feet,level.Ground(round.DropLane,plan.dropZ),settle),
+                    Quaternion.Slerp(angle,level.Tilt(plan.dropZ)*Quaternion.Euler(0,180,0),settle));
+                passenger.Sample(ActorSkin.Idle,Phase);
+            }
+            electric=Action=="Shutdown"?1-Ramp(.2f,.58f,Phase):Action=="Wake"?Ramp(.15f,.46f,Phase):1;
+            block.SetFloat(heat,electric*(1+.09f*Mathf.Sin(Seconds*7))*(Damage>=3?1.26f:1));
+            block.SetFloat(power,electric);
+            block.SetFloat(hit,round.HitFlash*5);
+        }
+
+        void AimCargo()
+        {
+            if(Action!="Hurl")return;
+            // Keep the grab unchanged. Adjust the airborne car to the selected pair of lanes.
+            float bend=Ramp(Impact-1.42f,Impact,LocalTime);
+            var offset=Target-new Vector3(-4.2f,.064f,Deck+Landing);
+            Joint("Cargo").SetPositionAndRotation(cargoOrigin+offset*bend,
+                Quaternion.Slerp(Quaternion.identity,GroundTilt,bend)*cargoRotation);
         }
 
         void ApplyWear()

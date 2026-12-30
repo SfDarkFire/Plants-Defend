@@ -89,7 +89,7 @@ namespace Daybreak
         void Lob(Plant plant)
         {
             var target=First(plant.lane,plant.z,plant.type);
-            if(target==null)return;
+            if(target==null && !AimRobot(plant))return;
             float lift=SupportHeight(plant);
             var offset=Vector3.up*lift;
             if(level.roof)offset=level.Tilt(plant.z)*offset;
@@ -97,7 +97,11 @@ namespace Daybreak
             offset+=plant.type.releases is {Length:>0} ? plant.type.releases[index] : Vector3.up*1.2f;
             float start=level.Surface(plant.z)+offset.y;
             float origin=plant.z+offset.z;
-            shots.Add(new Pellet{source=plant.type,damage=plant.type.damage,lane=plant.lane,offset=offset.x,
+            int power=plant.type.damage*(plant.charged?2:1);
+            plant.charged=false;
+            plant.light=0;
+            if(target==null){ShootRobot(plant,offset.x,start,origin,power);return;}
+            shots.Add(new Pellet{source=plant.type,damage=power,lane=plant.lane,offset=offset.x,
                 origin=origin,z=origin,target=target,rise=start,arc=plant.type.ability==Botany.Hazel?1.55f:2.55f,
                 flight=.32f+(target.z-plant.z)/level.shotSpeed});
         }

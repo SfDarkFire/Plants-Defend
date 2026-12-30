@@ -54,6 +54,11 @@ namespace Daybreak
 
         public float ShotHeight(Pellet shot)
         {
+            if(shot.boss)
+            {
+                float t=Mathf.Clamp01(shot.age/shot.flight);
+                return Mathf.Lerp(shot.rise,shot.aim,t)+4*t*(1-t)*shot.arc;
+            }
             if(shot.target==null)
                 return Mathf.Lerp(shot.rise,shot.aim,Mathf.InverseLerp(shot.origin,shot.endpoint,shot.z));
             float end=shot.target.z;
@@ -99,6 +104,11 @@ namespace Daybreak
                 }
                 patch.time=source.duration;
                 hit.braked=true;
+            }
+            if(source.ability==Botany.Pomegranate)
+            {
+                Area(hit.lane,RowAt(hit.z),source);
+                return;
             }
             if(source.ability!=Botany.Firepoppy){Contact(shot,hit);return;}
 

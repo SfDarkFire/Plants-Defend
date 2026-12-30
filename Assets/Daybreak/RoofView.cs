@@ -144,11 +144,13 @@ namespace Daybreak
                 else
                 {
                     float t=1-patch.time/patch.source.duration;
-                    for(int i=0;i<12;i++)
+                    bool wide=patch.source.ability is Botany.Sparkcone or Botany.Pomegranate;
+                    int count=wide?24:12;
+                    for(int i=0;i<count;i++)
                     {
-                        float a=Mathf.PI*.5f*i+.08f*(i/4-1);
+                        float a=i*Mathf.PI*(wide?.25f:.5f)+.08f*(i/(count/3)-1);
                         var v=new Vector3(level.laneWidth*Mathf.Sin(a),0,level.spacing*Mathf.Cos(a));
-                        var p=pos+v*t*(.79f+.1f*(i/4));
+                        var p=pos+v*t*(.79f+.1f*(i/(count/3)));
                         p.y=level.Surface(p.z)+1.4f*(1-t)+.65f*Mathf.Sin(Mathf.PI*t);
                         Bead(p,Quaternion.Euler(0,0,i*30+420*t),new Vector3(.125f,.245f,.125f),
                             new Color(3,.51f,.049f),signalPaint);

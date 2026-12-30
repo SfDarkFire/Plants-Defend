@@ -38,7 +38,7 @@ namespace Daybreak.Tests
         [Test]
         public void TenNightsIntroduceDistinctFormationsAndRewards()
         {
-            Assert.AreEqual(27,plants.Distinct().Count());
+            Assert.AreEqual(32,plants.Distinct().Count());
             Assert.True(plants.All(p=>p.portrait && p.prefab));
             Assert.True(campaign.enemies.All(e=>e.portrait && e.prefab));
             int previous=0;

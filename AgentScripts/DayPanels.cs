@@ -283,7 +283,7 @@ public static class DayPanels
         lighting.poolPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/PoolGarden.prefab");
         lighting.roofPrefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/RoofAccess.prefab");
         Material Paint(string key)=>AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/"+key+".mat");
-        lighting.moonSky=Paint("MoonSky"); lighting.moonGrass=Paint("MoonTurf");
+        lighting.roofSky=Paint("FlywheelSky"); lighting.moonSky=Paint("MoonSky"); lighting.moonGrass=Paint("MoonTurf");
         lighting.windows=Paint("LitWindows"); lighting.moonTown=Paint("MoonTown");
         game.lighting=lighting;
         d.bloom=map.Find("Bloom").GetComponent<Image>();
@@ -306,15 +306,16 @@ public static class DayPanels
         if(!d.poolTab) d.poolTab=Tab("Pool","Бассейн",48);
         if(!d.mistTab)d.mistTab=Tab("Mist","Туман",120);
         if(!d.roofTab)d.roofTab=Tab("Roof","Крыша",188);
-        var tabs=new[]{d.dayTab,d.nightTab,d.poolTab,d.mistTab,d.roofTab};
-        var captions=new[]{"Двор днём","Двор ночью","Бассейн","Туман","Крыша"};
+        if(!d.moonTab)d.moonTab=Tab("MoonRoof","Крыша ночью",212);
+        var tabs=new[]{d.dayTab,d.nightTab,d.poolTab,d.mistTab,d.roofTab,d.moonTab};
+        var captions=new[]{"Двор днём","Двор ночью","Бассейн","Туман","Крыша","Крыша ночью"};
         for(int i=0;i<tabs.Length;i++)
         {
-            Fit(tabs[i].transform,-200+100*i,45,96,38);
+            Fit(tabs[i].transform,-210+84*i,45,81,38);
             var text=tabs[i].GetComponentInChildren<TMP_Text>(true);
-            Fit(text.transform,0,0,90,32);
+            Fit(text.transform,0,0,80,34);
             text.text=captions[i];
-            text.fontSize=14;
+            text.fontSize=12;
         }
         if(h.lines.Length<6)
         {
@@ -372,13 +373,16 @@ public static class DayPanels
                 d.costs[i]=row.GetChild(4).GetComponent<TMP_Text>();
             }
             var t=h.options[i].transform;
-            Fit(t,-411+i/9*256,188-i%9*47,249,45);
-            Fit(t.Find("Inside"),12,0,221,43);
+            Fit(t,-411+i/11*256,191-i%11*39,249,37);
+            Fit(t.Find("Inside"),12,0,221,36);
             Fit(h.numbers[i].transform,-112,0,22,28);
-            Fit(d.portraits[i].transform,-77,0,41,41);
-            Fit(d.rosterText[i].transform,30,0,160,45);
+            Fit(d.portraits[i].transform,-77,0,36,36);
+            Fit(d.rosterText[i].transform,31,0,172,37);
             d.rosterText[i].fontSize=13;
-            d.rosterText[i].textWrappingMode=TextWrappingModes.Normal;
+            d.rosterText[i].fontSizeMin=9;
+            d.rosterText[i].fontSizeMax=13;
+            d.rosterText[i].enableAutoSizing=true;
+            d.rosterText[i].textWrappingMode=TextWrappingModes.NoWrap;
             Fit(d.costs[i].transform,103,12,37,19);
             d.costs[i].fontSize=15;
         }
@@ -414,6 +418,9 @@ public static class DayPanels
             d.bossHealth.rectTransform.pivot=Left;
             d.bossPanel.SetActive(false);
         }
+        d.bossIcon=d.bossPanel.transform.Find("Portrait").GetComponent<Image>();
+        d.stove=Art("Stovemaker");
+        d.flywheel=Art("Flywheel");
         if(!d.clear) d.clear=Action(panel,"Clear","Сбросить набор",-208,-292,218,Pine);
         EditorUtility.SetDirty(lighting);
         EditorUtility.SetDirty(game);

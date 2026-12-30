@@ -6,6 +6,7 @@ namespace Daybreak
     public sealed class YardLighting : MonoBehaviour
     {
         public Light sun;
+        public Material roofSky;
         public Material moonSky, moonGrass, moonTown, windows;
         public Transform garden;
         public GameObject poolPrefab;
@@ -44,7 +45,7 @@ namespace Daybreak
             lanterns.SetActive(false);
         }
 
-        public void SetYard(bool backyard,bool night,bool rooftop=false)
+        public void SetYard(bool backyard,bool night,bool rooftop=false,bool final=false)
         {
             if(dayPaint==null)
             {
@@ -53,7 +54,8 @@ namespace Daybreak
             }
             SetNight(night);
             if(rooftop && !roof)roof=Instantiate(roofPrefab);
-            if(roof)roof.SetActive(rooftop);
+            if(roof)roof.SetActive(rooftop && !final);
+            if(night)RenderSettings.skybox=rooftop && roofSky?roofSky:moonSky;
             if(rooftop)garden.SetPositionAndRotation(new Vector3(0,-10.678f,-4.74f),Quaternion.Euler(0,180,0));
             else garden.SetPositionAndRotation(gardenPosition,gardenRotation);
             if(backyard && !pool)
