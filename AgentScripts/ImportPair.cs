@@ -25,9 +25,9 @@ public static class ImportPair
         return m;
     }
 
-    static GameObject Import(string name, Material paint, Scene sandbox = default)
+    static GameObject Import(string name, Material paint, Scene sandbox = default, string directory = Art)
     {
-        var path=Art+"Models/"+name+".fbx";
+        var path=directory+"Models/"+name+".fbx";
         var importer=(ModelImporter)AssetImporter.GetAtPath(path);
         importer.animationType=ModelImporterAnimationType.Generic;
         importer.avatarSetup=ModelImporterAvatarSetup.CreateFromThisModel;
@@ -55,7 +55,7 @@ public static class ImportPair
         var model=AssetDatabase.LoadAssetAtPath<GameObject>(path);
         var motions=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
             .Where(a=>!a.name.StartsWith("__")).ToDictionary(a=>a.name);
-        string controllerPath=Art+name+".controller";
+        string controllerPath=directory+name+".controller";
         var ctrl=AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
         if(!ctrl)ctrl=AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
         var sm=ctrl.layers[0].stateMachine;
@@ -70,6 +70,7 @@ public static class ImportPair
             j++;
         }
         EditorUtility.SetDirty(ctrl);
+        if(directory!=Art)AssetDatabase.SaveAssetIfDirty(ctrl);
         var parent=new GameObject(name+"Actor");
         if(sandbox.IsValid()) SceneManager.MoveGameObjectToScene(parent,sandbox);
         var mesh=(GameObject)Object.Instantiate(model,parent.transform);
@@ -97,10 +98,78 @@ public static class ImportPair
         skin.animator.runtimeAnimatorController=ctrl;
         skin.animator.applyRootMotion=false;
         skin.deathDuration=motions["Death"].length;
-        string prefabPath=Art+name+"Actor.prefab";
+        string prefabPath=directory+name+"Actor.prefab";
         var prefab=PrefabUtility.SaveAsPrefabAsset(parent,prefabPath);
         Object.DestroyImmediate(parent);
         return prefab;
+    }
+
+    // Build an isolated gallery. The campaign keeps its own FBXs, controllers and prefabs.
+    public static string Daylight()
+    {
+        const string output=Art+"Daylight/";
+        const string path="Assets/Scenes/DaylightReview.unity";
+        if(Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Save open scenes first.");
+        AssetDatabase.Refresh();
+        var paint=MaterialAsset("Orchard");
+        var floor=AssetDatabase.LoadAssetAtPath<Material>(output+"Studio.mat");
+        var shader=Shader.Find("Daybreak/DaylightStudio");
+        if(!shader || ShaderUtil.ShaderHasError(shader))throw new Exception("Check DaylightStudio shader");
+        if(!floor)
+        {
+            floor=new Material(shader);
+            AssetDatabase.CreateAsset(floor,output+"Studio.mat");
+        }
+        floor.SetFloat("_Spacing",DaylightReview.Spacing);
+        floor.SetFloat("_Aisle",DaylightReview.Aisle);
+        AssetDatabase.SaveAssetIfDirty(floor);
+        var names=new[]{"Halo","Pod","Bastion","Chime","Ember","Thorn","Duet",
+            "Gardener","Rivets","Courier","Apiarist","Potter"};
+        var preview=EditorSceneManager.NewPreviewScene();
+        GameObject[] actors;
+        try { actors=names.Select(n=>Import(n,paint,preview,output)).ToArray(); }
+        finally { EditorSceneManager.ClosePreviewScene(preview); }
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var room=new GameObject("Daylight").AddComponent<DaylightReview>();
+        room.cast=new ActorSkin[names.Length];
+        for(int i=0;i<names.Length;++i)
+        {
+            bool plant=i<DaylightReview.Plants;
+            float mid=plant ? (DaylightReview.Plants-1)*.5f : (DaylightReview.Plants+names.Length-1)*.5f;
+            var instance=(GameObject)PrefabUtility.InstantiatePrefab(actors[i],scene);
+            instance.transform.SetPositionAndRotation(
+                new Vector3((i-mid)*DaylightReview.Spacing,0,plant?DaylightReview.Aisle:-DaylightReview.Aisle),
+                Quaternion.Euler(0,plant?180:0,0));
+            PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+            room.cast[i]=instance.GetComponent<ActorSkin>();
+        }
+        var plane=GameObject.CreatePrimitive(PrimitiveType.Plane);
+        plane.name="Floor";
+        plane.transform.localScale=Vector3.one*24;
+        var surface=plane.GetComponent<Renderer>();
+        surface.sharedMaterial=floor;
+        surface.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        var light=new GameObject("Softbox").AddComponent<Light>();
+        light.type=LightType.Directional;
+        light.transform.rotation=Quaternion.Euler(55,32,0);
+        light.shadows=LightShadows.Soft;
+        light.shadowStrength=.78f;
+        light.shadowBias=.03f;
+        light.shadowNormalBias=.18f;
+        RenderSettings.sun=light;
+        var lens=room.lens=new GameObject("Main Camera").AddComponent<Camera>();
+        lens.tag="MainCamera";
+        lens.clearFlags=CameraClearFlags.SolidColor;
+        lens.backgroundColor=floor.GetColor("_Backdrop");
+        lens.nearClipPlane=.035f;
+        lens.farClipPlane=85;
+        lens.allowMSAA=true;
+        room.Home();
+        if(!EditorSceneManager.SaveScene(scene,path))throw new Exception(path);
+        if(SceneView.lastActiveSceneView)
+            SceneView.lastActiveSceneView.LookAtDirect(Vector3.up*.62f,Quaternion.Euler(39,-24,0),10);
+        return scene.path+" / "+room.cast.Length;
     }
 
     public static string MoonRoofCast() => ImportNight("Sparkcone","Starleaf","Parasol","Lungwort","Signalman");
