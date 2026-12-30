@@ -37,7 +37,9 @@ Shader "Daybreak/DaylightStudio"
                 float pool=smoothstep(3*_Spacing,4*_Spacing,-p.x);
                 float night=smoothstep(3*_Spacing,4*_Spacing,p.x);
                 float row=p.y>0 ? 3 : 2;
-                if(abs(p.x)>3.5*_Spacing){p.x-=sign(p.x)*6*_Spacing;row-=1;}
+                float mist=smoothstep(8.5*_Spacing,9.5*_Spacing,p.x);
+                if(p.x>9*_Spacing){p.x-=12*_Spacing;row-=1;}
+                else if(abs(p.x)>3.5*_Spacing){p.x-=sign(p.x)*6*_Spacing;row-=1;}
                 float2 d=float2(p.x-clamp(round(p.x/_Spacing),-row,row)*_Spacing,abs(p.y)-_Aisle);
                 float r2=dot(d,d);
                 float ao=.33*exp2(-r2*16)+.14*exp2(-r2*3.1);
@@ -45,6 +47,7 @@ Shader "Daybreak/DaylightStudio"
                 float3 base=lerp(float3(.29,.386,.402),float3(.56,.59,.56),exp2(-r2*.75));
                 float3 slate=lerp(float3(.077,.116,.19),float3(.209,.262,.315),exp2(-r2*.75));
                 base=lerp(base,slate,night);
+                base=lerp(base,float3(.104,.105,.198)+float3(.136,.16,.22)*exp2(-r2*.75),mist);
                 base=lerp(base,base*float3(.65,1.1,1.16),pool);
                 base*=lerp(float3(.58,.68,.77),1,sun.shadowAttenuation)*(1-ao);
                 float haze=smoothstep(4,21,distance(i.ws,_WorldSpaceCameraPos));

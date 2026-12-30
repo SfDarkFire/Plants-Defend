@@ -9,10 +9,11 @@ namespace Daybreak
         public Camera lens;
         public ActorSkin[] cast;
         public const int Plants = 7, DayCount = 12, NightPlants = 5, PoolStart = 20, PoolPlants = 5;
-        public const float NightCenter = 6*Spacing, PoolCenter = -6*Spacing;
+        public const int MistStart = 28, MistPlants = 5;
+        public const float NightCenter = 6*Spacing, PoolCenter = -6*Spacing, MistCenter = 12*Spacing;
         public ActorSkin lamplighter;
         public static bool IsPlant(int i) => i<Plants || (i>=DayCount && i<DayCount+NightPlants)
-            || (i>=PoolStart && i<PoolStart+PoolPlants);
+            || (i>=PoolStart && i<PoolStart+PoolPlants) || (i>=MistStart && i<MistStart+MistPlants);
         public const float Spacing = 2.25f, Aisle = 4;
         public bool Paused { get; set; }
         public float Clock { get; private set; }
@@ -21,7 +22,8 @@ namespace Daybreak
         float[,] seconds;
         bool armour = true;
         static readonly int[] States = {0, ActorSkin.Idle, ActorSkin.Walk, ActorSkin.Attack, ActorSkin.Death, ActorSkin.Dash,
-            Hash("Row"),Hash("Climb"),Hash("Descend"),Hash("Dive"),Hash("Swim"),Hash("Surface"),Hash("Catch")};
+            Hash("Row"),Hash("Climb"),Hash("Descend"),Hash("Dive"),Hash("Swim"),Hash("Surface"),Hash("Catch"),
+            Hash("Vent"),Hash("Prepare"),Hash("Heal")};
         static int Hash(string name) => Animator.StringToHash("Base Layer."+name);
         static readonly Key[] Modes = {Key.Digit0,Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5,Key.Digit6,Key.Digit7,Key.Digit8};
 
@@ -37,7 +39,8 @@ namespace Daybreak
                         if (Animator.StringToHash("Base Layer."+clip.name)==States[j])
                             seconds[i,j] = clip.length;
             }
-            if(cast.Length>PoolStart)Pool();
+            if(cast.Length>MistStart)Mist();
+            else if(cast.Length>PoolStart)Pool();
             else if(cast.Length>DayCount)Night();
             else Home();
             if(lamplighter)lamplighter.Lamp(true);
@@ -63,11 +66,17 @@ namespace Daybreak
             Aim(new Vector3(PoolCenter,1.39f,-.55f),0,8);
         }
 
+        public void Mist()
+        {
+            focus=MistStart-1;
+            Aim(new Vector3(MistCenter,1.31f,-.58f),0,8);
+        }
+
         public void Inspect(int index)
         {
             focus = (index+cast.Length)%cast.Length;
             bool plant = IsPlant(focus);
-            bool water = focus==DayCount+NightPlants-1;
+            bool water = focus==DayCount+NightPlants-1 || focus==MistStart+MistPlants-1;
             float height = water ? .79f : plant ? 1.06f : 1.54f;
             float distance = water ? 1.88f : plant ? 2.45f : 3.38f;
             Vector3 point = cast[focus].transform.position;
@@ -99,13 +108,27 @@ namespace Daybreak
             Pose();
         }
 
-        float SpecialLength(int i) => 2*seconds[i,6]+seconds[i,9]+2*seconds[i,10]+seconds[i,11]+2*seconds[i,12];
+        const int Vent=13, Prepare=14, Heal=15;
+        float SpecialLength(int i) => 2*seconds[i,6]+seconds[i,9]+2*seconds[i,10]+seconds[i,11]
+            +2*seconds[i,12]+seconds[i,Vent]+seconds[i,Prepare]+2*seconds[i,Heal]
+            +(seconds[i,Prepare]>0?2*seconds[i,5]:0);
 
-        // Row continuously, catch twice, or dive, swim two strokes and surface.
+        // Pool actions share one key. The bobber flashes before the burst of speed.
         int Special(int i,ref float t)
         {
             if(seconds[i,6]>0)return 6;
             if(seconds[i,12]>0)return 12;
+            if(seconds[i,Vent]>0)return Vent;
+            if(seconds[i,Heal]>0)return Heal;
+            if(seconds[i,Prepare]>0)
+            {
+                t%=SpecialLength(i);
+                if(t<seconds[i,10]*2)return 10;
+                t-=2*seconds[i,10];
+                if(t<seconds[i,Prepare])return Prepare;
+                t-=seconds[i,Prepare];
+                return 5;
+            }
             if(seconds[i,9]==0)return 1;
             t%=SpecialLength(i);
             if(t<seconds[i,9])return 9;
@@ -125,7 +148,7 @@ namespace Daybreak
                 {
                     float idle=seconds[i,1]*2;
                     float endWalk=idle+seconds[i,2]*3;
-                    float endDash=endWalk+seconds[i,5]*3;
+                    float endDash=endWalk+(seconds[i,Prepare]>0?0:seconds[i,5]*3);
                     float endSpecial=endDash+SpecialLength(i);
                     float endClimb=endSpecial+seconds[i,7]*2;
                     float endDown=endClimb+seconds[i,8]*2;
@@ -163,7 +186,7 @@ namespace Daybreak
         {
             var step=Vector2.ClampMagnitude(direction,1)*distance;
             var p=lens.transform.position+Quaternion.Euler(0,yaw,0)*new Vector3(step.x,0,step.y);
-            lens.transform.position=new Vector3(Mathf.Clamp(p.x,PoolCenter-10,NightCenter+10),p.y,Mathf.Clamp(p.z,-10,10));
+            lens.transform.position=new Vector3(Mathf.Clamp(p.x,PoolCenter-10,MistCenter+10),p.y,Mathf.Clamp(p.z,-10,10));
         }
 
         void Update()
@@ -179,6 +202,7 @@ namespace Daybreak
                 if(k.rKey.wasPressedThisFrame)Home();
                 if(k.nKey.wasPressedThisFrame)Night();
                 if(k.pKey.wasPressedThisFrame && cast.Length>PoolStart)Pool();
+                if(k.mKey.wasPressedThisFrame && cast.Length>MistStart)Mist();
                 if(k.tabKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame)Inspect(focus+1);
                 if(k.leftArrowKey.wasPressedThisFrame)Inspect(focus<0?cast.Length-1:focus-1);
                 if(k.kKey.wasPressedThisFrame)InspectFall();

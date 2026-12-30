@@ -65,17 +65,18 @@ def fall(scene,rig,obj):
         # Absolute pitches derived from the bind pose, including its initial knee flex.
         # Fit the shin to the floor when a rigid hood or carried bell
         # arrests the torso a little earlier than the other costumes.
-        finish={'Lamplighter':51.7,'Bellringer':52.5}.get(name,59)
+        finish={'Lamplighter':51.7,'Bellringer':52.5,'Bobber':51.7}.get(name,59)
         thigh=-14*brace+18*drop-9*hit+finish*tip
         shin=9*brace+95*fold
         shoe=154*ease(8,19,f)
-        waist={'Oarsman':5,'Lamplighter':-2,'Sleepwalker':32,'Bellringer':18}.get(name,49)
+        waist={'Oarsman':5,'Lamplighter':-2,'Sleepwalker':32,'Bellringer':18,
+               'MistBrewer':26,'Bobber':16,'Organist':21}.get(name,49)
         hips=4*brace+5*drop+waist*tip
         if name=='Bellringer':
             hips-=10*hit
             thigh+=10*hit
         pitch={'Oarsman':78,'Lamplighter':80,'Bellringer':89,'Diver':70,'Skimmer':77,'Sleepwalker':87,
-               'Apiarist':68,'Potter':72}.get(name,74)
+               'Apiarist':68,'Potter':72,'MistBrewer':88.2,'Bobber':89.35,'Organist':81.6}.get(name,74)
         spine=-7*brace+10*drop+9*hit-5*breathe+(pitch-10)*tip-3*recoil
         pose('Pelvis',hips)
         pose('Back',spine,face*(2*brace+3*breathe),0,True)
@@ -122,10 +123,34 @@ def fall(scene,rig,obj):
                     upper+=65*tip
                     fore=7*drop+37*tip
                     wrist=15*tip
+            if name=='Organist' and k>0:
+                # The hand is a child of the crank, which stays with the case.
+                pose('Arm_L',0,-38*tip)
+                pose('Elbow_L',-8*tip)
+                pose('Wrist_L')
+                continue
             pose('Arm_'+side,upper,-k*spread,0,True)
             pose('Elbow_'+side,fore,-k*.68*spread,k*(8*drop+11*tip),True)
             pose('Wrist_'+side,wrist,0,k*11*tip,True)
             pose('Tail'+side,14*brace-16*hit+9*impact+16*tip,k*7*recoil)
+            pose('Whisker'+side,6*hit-9*impact,7*k*recoil)
+            pose('Flipper'+side,-12*hit+7*recoil)
+        if name=='MistBrewer':
+            pose('Copper',8*hit-6*breathe+6*impact-4*recoil)
+            pose('Lid',-24*hit-41*impact+6*recoil)
+            pose('Needle',33*hit-65*impact+17*recoil)
+            pose('Valve',0,64*impact)
+            for i in range(2):bones['Vapour'+str(i)].scale=(.001,)*3
+        if name=='Bobber':
+            pose('Float',-4*hit+7*recoil)
+            pose('Rod',-18*hit+9*breathe-41*tip+7*recoil)
+            pose('Feather',24*hit-4*impact)
+        if name=='Organist':
+            # The instrument swings out on its straps. The crank and hand travel with it.
+            pose('Case',-5*drop-4*tip,-8*tip,29*tip)
+            bones['Case'].location=rest['Case'].inverted() @ Vector((.378*tip,.298*tip,.049*tip))
+            pose('Crank',12*hit-31*tip+7*recoil)
+            pose('Wrist_L',-12*hit+31*tip-7*recoil)
         if 'Pillow' in rest:
             pose('Pillow',0,0,0)
             bones['Pillow'].scale=(1-.999*ease(0,12,f),)*3

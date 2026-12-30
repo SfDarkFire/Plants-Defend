@@ -255,6 +255,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &56252505
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 355494256562675813, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_Name
+      value: RootpotActor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 31.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3151414432127101532, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+--- !u!114 &56252506 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6171419676989015206, guid: 240ca68d86813744b924564a9a1b165e, type: 3}
+  m_PrefabInstance: {fileID: 56252505}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
 --- !u!1001 &128373022
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -316,6 +384,74 @@ PrefabInstance:
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7608973315891174686, guid: 9915cdf352c749b4ebbbd2a78bc3e1f4, type: 3}
   m_PrefabInstance: {fileID: 128373022}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &137567755
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 7145092607549765099, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_Name
+      value: MistBrewerActor
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 24.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8055671304021275303, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+--- !u!114 &137567756 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7442474436814811326, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
+  m_PrefabInstance: {fileID: 137567755}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -740,7 +876,7 @@ Transform:
   m_GameObject: {fileID: 428225346}
   serializedVersion: 2
   m_LocalRotation: {x: 0.06975647, y: 0, z: 0, w: 0.9975641}
-  m_LocalPosition: {x: -13.5, y: 1.39, z: -0.55}
+  m_LocalPosition: {x: 27, y: 1.31, z: -0.58}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1011,6 +1147,74 @@ PrefabInstance:
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3027666995639349985, guid: c6040fe7edc8e4d439ebc2147854ba34, type: 3}
   m_PrefabInstance: {fileID: 642741859}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &662507690
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 29.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3125413754295125991, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5379986404317832004, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+      propertyPath: m_Name
+      value: OrganistActor
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+--- !u!114 &662507691 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2172917959515082844, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
+  m_PrefabInstance: {fileID: 662507690}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -1351,6 +1555,74 @@ PrefabInstance:
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3965429322776052892, guid: 66f1ea59549b60a4f8917d5dc3b66374, type: 3}
   m_PrefabInstance: {fileID: 859930725}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &907548018
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 22.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6972719430333390914, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8879266386165584812, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+      propertyPath: m_Name
+      value: SundewActor
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+--- !u!114 &907548019 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5447119364397846239, guid: 8e611ecc90523354cac8f571dcb0d5bf, type: 3}
+  m_PrefabInstance: {fileID: 907548018}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -1834,6 +2106,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &1282269400
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 632568743119857417, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_Name
+      value: HazelActor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 29.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3190795969123969493, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+--- !u!114 &1282269401 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8123232034036900238, guid: ea541f8ec86c8db4bb6b2dcb6256c844, type: 3}
+  m_PrefabInstance: {fileID: 1282269400}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
 --- !u!1001 &1323609717
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2083,6 +2423,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &1575798542
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1933304239386271551, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_Name
+      value: BobberActor
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -4
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5176010476565368071, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+--- !u!114 &1575798543 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7513065295350965956, guid: 538ae33961d92fd469cd3f34d8b44f32, type: 3}
+  m_PrefabInstance: {fileID: 1575798542}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
 --- !u!1 &1674569188
 GameObject:
   m_ObjectHideFlags: 0
@@ -2142,6 +2550,14 @@ MonoBehaviour:
   - {fileID: 945950060}
   - {fileID: 607171703}
   - {fileID: 382036366}
+  - {fileID: 907548019}
+  - {fileID: 1733362002}
+  - {fileID: 2005048045}
+  - {fileID: 1282269401}
+  - {fileID: 56252506}
+  - {fileID: 137567756}
+  - {fileID: 1575798543}
+  - {fileID: 662507691}
   lamplighter: {fileID: 943160467}
 --- !u!4 &1674569190
 Transform:
@@ -2158,6 +2574,74 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1733362001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 24.75
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 775383279274537202, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2526531178814554801, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+      propertyPath: m_Name
+      value: CattailActor
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+--- !u!114 &1733362002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6812011361157600279, guid: f6bb3ce1fb1dad04b867f388a0bc6db6, type: 3}
+  m_PrefabInstance: {fileID: 1733362001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
 --- !u!1 &1823409276
 GameObject:
   m_ObjectHideFlags: 0
@@ -2353,6 +2837,74 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
+--- !u!1001 &2005048044
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.00000004371139
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1754661096233616449, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8034611026198966161, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+      propertyPath: m_Name
+      value: WindflowerActor
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+--- !u!114 &2005048045 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 304208767103961458, guid: 4533776cc5ad2304da9768a4cd398671, type: 3}
+  m_PrefabInstance: {fileID: 2005048044}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9026517b12143b64dbf47e314b04163f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Daybreak::Daybreak.ActorSkin
 --- !u!1001 &2046456418
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2457,3 +3009,11 @@ SceneRoots:
   - {fileID: 945950059}
   - {fileID: 607171702}
   - {fileID: 382036365}
+  - {fileID: 907548018}
+  - {fileID: 1733362001}
+  - {fileID: 2005048044}
+  - {fileID: 1282269400}
+  - {fileID: 56252505}
+  - {fileID: 137567755}
+  - {fileID: 1575798542}
+  - {fileID: 662507690}

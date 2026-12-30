@@ -35,7 +35,7 @@ namespace Daybreak.Tests
             var p=camera.transform.position;
             review.Walk(Vector2.up,1);
             Assert.AreEqual(p+Vector3.forward,camera.transform.position);
-            Assert.AreEqual(28,review.cast.Length);
+            Assert.AreEqual(36,review.cast.Length);
             for(int i=0;i<review.cast.Length;i++)
             {
                 review.Inspect(i);
@@ -63,8 +63,8 @@ namespace Daybreak.Tests
             for(int i=0;i<review.cast.Length;i++)
             {
                 bool flower=DaylightReview.IsPlant(i);
-                float mid=i<12?(flower?3:9):i<20?(flower?14:18):(flower?22:26);
-                float shift=i<12?0:i<20?DaylightReview.NightCenter:DaylightReview.PoolCenter;
+                float mid=i<12?(flower?3:9):i<20?(flower?14:18):i<28?(flower?22:26):(flower?30:34);
+                float shift=i<12?0:i<20?DaylightReview.NightCenter:i<28?DaylightReview.PoolCenter:DaylightReview.MistCenter;
                 Assert.AreEqual(new Vector3(shift+(i-mid)*2.25f,0,flower?4:-4),review.cast[i].transform.position);
             }
             var sleeper=review.cast.Single(c=>c.name=="SleepwalkerActor");
@@ -98,6 +98,28 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator NightPoolHasItsOwnSpecials()
+        {
+            review.Paused=true;
+            review.Mist();
+            Assert.AreEqual(DaylightReview.MistCenter,review.lens.transform.position.x);
+            review.Walk(Vector2.right,4.5f);
+            Assert.AreEqual(DaylightReview.MistCenter+4.5f,review.lens.transform.position.x);
+            foreach(var slot in new[]{6,7,8})
+            {
+                review.Select(slot);
+                yield return null;
+                for(int i=33;i<36;i++)
+                {
+                    var clip=slot==7?"Climb":slot==8?"Descend":i==33?"Vent":i==34?"Swim":"Heal";
+                    Assert.True(review.cast[i].animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer."+clip),clip);
+                }
+            }
+            review.Select(5);
+            Assert.IsTrue(review.cast[34].animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Dash"));
+        }
+
+        [UnityTest]
         public IEnumerator BothKneesLandBeforeTheTorso()
         {
             review.Paused=true;
@@ -112,7 +134,7 @@ namespace Daybreak.Tests
                 Assert.That(uv.y,Is.InRange(.02f,.98f));
             }
             var enemies=review.cast.Where(a=>a.animator.HasState(0,ActorSkin.Walk)).ToArray();
-            Assert.AreEqual(11,enemies.Length);
+            Assert.AreEqual(14,enemies.Length);
             foreach(var actor in enemies)
             {
                 var bones=actor.GetComponentsInChildren<Transform>();
@@ -131,7 +153,8 @@ namespace Daybreak.Tests
                     Assert.AreEqual(left.z,right.z,.008f,label);
                     if(frame<24)
                     {
-                        Assert.That(left.y,Is.InRange(.03f,.12f),label);
+                        bool wide=actor.name is "MistBrewerActor" or "OrganistActor";
+                        Assert.That(left.y,Is.InRange(.03f,wide?.16f:.12f),label);
                         Assert.Greater(head.y,.78f,label);
                     }
                     else
@@ -175,6 +198,22 @@ namespace Daybreak.Tests
                             {
                                 part.BakeMesh(mesh);
                                 var matrix=part.transform.localToWorldMatrix;
+                                if(clip.name=="Death" && f==18 && part==body
+                                   && (actor.name is "MistBrewerActor" or "BobberActor" or "OrganistActor"))
+                                {
+                                    var weights=part.sharedMesh.boneWeights;
+                                    var points=mesh.vertices;
+                                    var joints=part.bones;
+                                    foreach(var id in new[]{"Knee_L","Knee_R"})
+                                    {
+                                        int index=System.Array.FindIndex(joints,b=>b.name==id);
+                                        float gap=float.MaxValue;
+                                        for(int j=0;j<points.Length;j++)
+                                            if(weights[j].boneIndex0==index)
+                                                gap=Mathf.Min(gap,matrix.MultiplyPoint3x4(points[j]).y);
+                                        Assert.That(gap,Is.InRange(-.006f,.006f),info+" "+id);
+                                    }
+                                }
                                 foreach(var v in mesh.vertices)
                                 {
                                     float y=matrix.MultiplyPoint3x4(v).y;
@@ -183,7 +222,7 @@ namespace Daybreak.Tests
                                 }
                             }
                             Assert.That(min,Is.InRange(-.006f,.006f),info+" frame "+f);
-                            if(clip.name=="Idle")Assert.That(max,Is.InRange(enemy?2f:actor.name=="FloatbudActor"?.65f:.89f,enemy?2.8f:2.08f),info);
+                            if(clip.name=="Idle")Assert.That(max,Is.InRange(enemy?2f:actor.name=="RootpotActor"?.47f:actor.name=="FloatbudActor"?.65f:.89f,enemy?2.8f:2.08f),info);
                         }
                     }
                     yield return null;

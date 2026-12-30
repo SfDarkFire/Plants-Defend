@@ -170,12 +170,20 @@ public static class ImportPair
         if(SceneView.lastActiveSceneView)
             SceneView.lastActiveSceneView.LookAtDirect(Vector3.up*.62f,Quaternion.Euler(39,-24,0),10);
         Moonlight();
-        return Poolside();
+        Poolside();
+        return Mistlight();
     }
 
     // Extend the saved gallery in place. Never rebuild or replace the approved day instances.
-    public static string Moonlight() => ExtendGallery(false);
-    public static string Poolside() => ExtendGallery(true);
+    public static string Moonlight() => ExtendGallery("Moonlight","MoonGarden",DaylightReview.DayCount,
+        DaylightReview.NightCenter,DaylightReview.NightPlants,
+        "Mooncap","Spore","Inkcap","Shieldcap","Floatbud","Lamplighter","Sleepwalker","Bellringer");
+    public static string Poolside() => ExtendGallery("Poolside","Orchard",DaylightReview.PoolStart,
+        DaylightReview.PoolCenter,DaylightReview.PoolPlants,
+        "Arrowleaf","Bladderwort","Pitcher","Thunderpear","Physalis","Oarsman","Diver","Skimmer");
+    public static string Mistlight() => ExtendGallery("Mistlight","MoonGarden",DaylightReview.MistStart,
+        DaylightReview.MistCenter,DaylightReview.MistPlants,
+        "Sundew","Cattail","Windflower","Hazel","Rootpot","MistBrewer","Bobber","Organist");
 
     // Reimport the approved exhibition rigs only when the shared Death clip changes.
     public static string RefreshFalls()
@@ -193,25 +201,21 @@ public static class ImportPair
                 Import(name,MaterialAsset("MoonGarden"),preview,Art+"Moonlight/");
         }
         finally { EditorSceneManager.ClosePreviewScene(preview); }
-        return Poolside();
+        Poolside();
+        return Mistlight();
     }
 
-    static string ExtendGallery(bool pool)
+    static string ExtendGallery(string section,string material,int start,float center,int plants,params string[] names)
     {
-        string output=Art+(pool?"Poolside/":"Moonlight/");
-        float center=pool?DaylightReview.PoolCenter:DaylightReview.NightCenter;
-        int plants=pool?DaylightReview.PoolPlants:DaylightReview.NightPlants;
+        string output=Art+section+"/";
         var scene=SceneManager.GetActiveScene();
         if(EditorApplication.isPlaying || scene.path!="Assets/Scenes/DaylightReview.unity" || scene.isDirty)
             throw new InvalidOperationException("Open a saved DaylightReview in Edit Mode.");
         var room=Object.FindAnyObjectByType<DaylightReview>();
-        int start=pool?DaylightReview.PoolStart:DaylightReview.DayCount;
-        var names=pool?new[]{"Arrowleaf","Bladderwort","Pitcher","Thunderpear","Physalis","Oarsman","Diver","Skimmer"}
-            :new[]{"Mooncap","Spore","Inkcap","Shieldcap","Floatbud","Lamplighter","Sleepwalker","Bellringer"};
         if(!room || room.gameObject.scene!=scene || (room.cast.Length!=start && room.cast.Length<start+names.Length))
             throw new InvalidOperationException("Unexpected gallery layout");
         AssetDatabase.Refresh();
-        var paint=MaterialAsset(pool?"Orchard":"MoonGarden");
+        var paint=MaterialAsset(material);
         var preview=EditorSceneManager.NewPreviewScene();
         GameObject[] actors;
         try { actors=names.Select(n=>Import(n,paint,preview,output)).ToArray(); }
@@ -231,7 +235,8 @@ public static class ImportPair
                 room.cast[i+start]=instance.GetComponent<ActorSkin>();
                 if(names[i]=="Lamplighter")room.lamplighter=room.cast[i+start];
             }
-            if(pool)room.Pool();
+            if(start==DaylightReview.MistStart)room.Mist();
+            else if(start==DaylightReview.PoolStart)room.Pool();
             else room.Night();
             EditorSceneManager.MarkSceneDirty(scene);
             if(!EditorSceneManager.SaveScene(scene))throw new Exception(scene.path);
