@@ -169,6 +169,49 @@ public static class ImportPair
         if(!EditorSceneManager.SaveScene(scene,path))throw new Exception(path);
         if(SceneView.lastActiveSceneView)
             SceneView.lastActiveSceneView.LookAtDirect(Vector3.up*.62f,Quaternion.Euler(39,-24,0),10);
+        return Moonlight();
+    }
+
+    // Extend the saved gallery in place. Never rebuild or replace the approved day instances.
+    public static string Moonlight()
+    {
+        const string output=Art+"Moonlight/";
+        var scene=SceneManager.GetActiveScene();
+        if(EditorApplication.isPlaying || scene.path!="Assets/Scenes/DaylightReview.unity" || scene.isDirty)
+            throw new InvalidOperationException("Open a saved DaylightReview in Edit Mode.");
+        var room=Object.FindAnyObjectByType<DaylightReview>();
+        int start=DaylightReview.DayCount;
+        var names=new[]{"Mooncap","Spore","Inkcap","Shieldcap","Floatbud","Lamplighter","Sleepwalker","Bellringer"};
+        if(!room || room.gameObject.scene!=scene || (room.cast.Length!=start && room.cast.Length!=start+names.Length))
+            throw new InvalidOperationException("Unexpected gallery layout");
+        AssetDatabase.Refresh();
+        var paint=MaterialAsset("MoonGarden");
+        var preview=EditorSceneManager.NewPreviewScene();
+        GameObject[] actors;
+        try { actors=names.Select(n=>Import(n,paint,preview,output)).ToArray(); }
+        finally { EditorSceneManager.ClosePreviewScene(preview); }
+        if(room.cast.Length==start)
+        {
+            Array.Resize(ref room.cast,start+names.Length);
+            for(int i=0;i<names.Length;i++)
+            {
+                bool flower=i<DaylightReview.NightPlants;
+                float mid=flower?(DaylightReview.NightPlants-1)*.5f:(DaylightReview.NightPlants+names.Length-1)*.5f;
+                var instance=(GameObject)PrefabUtility.InstantiatePrefab(actors[i],scene);
+                float x=DaylightReview.NightCenter+(i-mid)*DaylightReview.Spacing;
+                instance.transform.SetPositionAndRotation(new Vector3(x,0,flower?DaylightReview.Aisle:-DaylightReview.Aisle),
+                    Quaternion.Euler(0,flower?180:0,0));
+                PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
+                room.cast[i+start]=instance.GetComponent<ActorSkin>();
+                if(names[i]=="Lamplighter")room.lamplighter=room.cast[i+start];
+            }
+            room.Night();
+            EditorSceneManager.MarkSceneDirty(scene);
+            if(!EditorSceneManager.SaveScene(scene))throw new Exception(scene.path);
+        }
+        if(SceneView.lastActiveSceneView)
+            SceneView.lastActiveSceneView.LookAtDirect(new Vector3(DaylightReview.NightCenter,.83f,0),
+                Quaternion.Euler(34,-17,0),8);
         return scene.path+" / "+room.cast.Length;
     }
 

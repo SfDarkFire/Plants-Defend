@@ -8,6 +8,7 @@ namespace Daybreak.Tests
     public sealed class DaylightTests
     {
         const string Art="Assets/Art/Daylight/";
+        const string Night="Assets/Art/Moonlight/";
         const string Room="Assets/Scenes/DaylightReview.unity";
 
         [Test]
@@ -15,7 +16,8 @@ namespace Daybreak.Tests
         {
             Assert.False(EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Room));
             Assert.False(AssetDatabase.GetDependencies("Assets/Scenes/FrontYardDay.unity")
-                .Any(p=>p.StartsWith(Art) || p==Room));
+                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p==Room));
+            Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Night) && p.EndsWith(".prefab")));
             Assert.AreEqual(12,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Art) && p.EndsWith(".prefab")));
         }
 
@@ -23,32 +25,39 @@ namespace Daybreak.Tests
         [TestCase("Ember",false),TestCase("Thorn",false),TestCase("Duet",false)]
         [TestCase("Gardener",true),TestCase("Rivets",true),TestCase("Courier",true)]
         [TestCase("Apiarist",true),TestCase("Potter",true)]
-        public void SeparateRigWithCompleteClips(string id,bool walks)
+        [TestCase("Mooncap",false,true),TestCase("Spore",false,true),TestCase("Inkcap",false,true)]
+        [TestCase("Shieldcap",false,true),TestCase("Floatbud",false,true)]
+        [TestCase("Lamplighter",true,true),TestCase("Sleepwalker",true,true),TestCase("Bellringer",true,true)]
+        public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false)
         {
-            var obj=AssetDatabase.LoadAssetAtPath<GameObject>(Art+id+"Actor.prefab");
+            var folder=night?Night:Art;
+            var obj=AssetDatabase.LoadAssetAtPath<GameObject>(folder+id+"Actor.prefab");
             var skin=obj.GetComponent<ActorSkin>();
             var original=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+id+"Actor.prefab");
             Assert.IsNotNull(original);
             Assert.AreNotSame(original.GetComponent<ActorSkin>().animator.runtimeAnimatorController,
                 skin.animator.runtimeAnimatorController);
-            Assert.AreEqual(id=="Rivets" || id=="Potter",skin.plates!=null);
+            Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker",skin.plates!=null);
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             var expected=walks ? new[]{"Idle","Walk","Attack","Death"} : new[]{"Idle","Attack","Death"};
+            if(id=="Sleepwalker")expected=expected.Append("Dash").ToArray();
+            if(id=="Mooncap")Assert.AreEqual("Dew",skin.lantern.name);
+            if(id=="Lamplighter")Assert.True(obj.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.name=="Glass"));
             var clips=skin.animator.runtimeAnimatorController.animationClips;
             CollectionAssert.AreEquivalent(expected,clips.Select(c=>c.name));
-            var model=Art+"Models/"+id+".fbx";
+            var model=folder+"Models/"+id+".fbx";
             foreach(var clip in clips)
             {
                 Assert.AreEqual(model,AssetDatabase.GetAssetPath(clip));
                 Assert.Greater(clip.length,.5f);
-                Assert.AreEqual(clip.name=="Idle" || clip.name=="Walk",clip.isLooping);
+                Assert.AreEqual(clip.name=="Idle" || clip.name=="Walk" || clip.name=="Dash",clip.isLooping);
             }
             int triangles=0;
             foreach(var part in obj.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var mesh=part.sharedMesh;
                 Assert.AreEqual(model,AssetDatabase.GetAssetPath(mesh));
-                Assert.AreEqual("Assets/Art/Orchard.mat",AssetDatabase.GetAssetPath(part.sharedMaterial));
+                Assert.AreEqual(night?"Assets/Art/MoonGarden.mat":"Assets/Art/Orchard.mat",AssetDatabase.GetAssetPath(part.sharedMaterial));
                 Assert.AreEqual(1,mesh.subMeshCount);
                 triangles+=(int)mesh.GetIndexCount(0)/3;
                 Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);

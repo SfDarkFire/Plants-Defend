@@ -35,7 +35,7 @@ namespace Daybreak.Tests
             var p=camera.transform.position;
             review.Walk(Vector2.up,1);
             Assert.AreEqual(p+Vector3.forward,camera.transform.position);
-            Assert.AreEqual(12,review.cast.Length);
+            Assert.AreEqual(20,review.cast.Length);
             for(int i=0;i<review.cast.Length;i++)
             {
                 review.Inspect(i);
@@ -44,7 +44,7 @@ namespace Daybreak.Tests
                 var center=camera.WorldToViewportPoint(actor.transform.position+Vector3.up);
                 Assert.That(center.x,Is.InRange(.47f,.53f));
                 Assert.Greater(center.z,0);
-                Assert.AreEqual(i<DaylightReview.Plants?ActorSkin.Idle:ActorSkin.Walk,
+                Assert.AreEqual(DaylightReview.IsPlant(i)?ActorSkin.Idle:ActorSkin.Walk,
                     actor.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
             }
             yield return null;
@@ -52,6 +52,31 @@ namespace Daybreak.Tests
             review.Home();
             review.Select(0);
             review.Paused=false;
+        }
+
+        [UnityTest]
+        public IEnumerator GalleryRetainsDayPositionsAndShowsTheDash()
+        {
+            review.Paused=true;
+            review.Night();
+            Assert.AreEqual(DaylightReview.NightCenter,review.lens.transform.position.x);
+            for(int i=0;i<review.cast.Length;i++)
+            {
+                bool flower=DaylightReview.IsPlant(i);
+                float mid=i<12?(flower?3:9):(flower?14:18);
+                float shift=i<12?0:DaylightReview.NightCenter;
+                Assert.AreEqual(new Vector3(shift+(i-mid)*2.25f,0,flower?4:-4),review.cast[i].transform.position);
+            }
+            var sleeper=review.cast.Single(c=>c.name=="SleepwalkerActor");
+            review.Select(5);
+            yield return null;
+            Assert.IsFalse(sleeper.plates.enabled);
+            Assert.AreEqual(ActorSkin.Dash,sleeper.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            review.Select(1);
+            Assert.IsTrue(sleeper.plates.enabled);
+            Assert.IsTrue(review.lamplighter.GetComponentInChildren<Light>().enabled);
+            review.lamplighter.Lamp(false);
+            Assert.IsFalse(review.lamplighter.GetComponentInChildren<Light>().enabled);
         }
 
         [UnityTest]
@@ -64,7 +89,7 @@ namespace Daybreak.Tests
                 foreach(var actor in review.cast)
                 {
                     var all=actor.GetComponentsInChildren<SkinnedMeshRenderer>();
-                    var body=all.Single(r=>r!=actor.plates);
+                    var body=all.Single(r=>r!=actor.plates && r.name!="Glass" && r.name!="Dew");
                     foreach(var clip in actor.animator.runtimeAnimatorController.animationClips)
                     {
                         string info=actor.name+" "+clip.name;
@@ -93,7 +118,7 @@ namespace Daybreak.Tests
                                 }
                             }
                             Assert.That(min,Is.InRange(-.006f,.006f),info+" frame "+f);
-                            if(clip.name=="Idle")Assert.That(max,Is.InRange(enemy?2f:.89f,enemy?2.8f:2.08f),info);
+                            if(clip.name=="Idle")Assert.That(max,Is.InRange(enemy?2f:actor.name=="FloatbudActor"?.65f:.89f,enemy?2.8f:2.08f),info);
                         }
                     }
                     yield return null;
