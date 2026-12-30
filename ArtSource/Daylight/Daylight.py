@@ -7,6 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import Characters as base, DayCast as day
 from DayCast import *
 from MistCrew import toe_clearance
+from GalleryFall import fall as gallery_fall
 
 base.BASE=Path(__file__).resolve().parent
 base.OUT=base.BASE.parents[1]/'Assets/Art/Daylight/Models'
@@ -663,11 +664,12 @@ def perform(rig,pose,clip,t,w,ease):
     if hero in ('Gardener','Potter'):pose('Sprout',-12*trail,11*swing+6*trail,11*bob)
 
 def ground(scene,rig,obj):
+    if hero in town:gallery_fall(scene,rig,obj)
     # Evaluate the skinned costume too. The pot rim can hit the ground before the shoulders.
     root=rig.pose.bones['Root']
     basis=root.bone.matrix_local.to_quaternion().inverted()
     meshes=[o for o in scene.objects if o.type=='MESH']
-    clips=('Death','Attack','Idle') if hero in botanical else ('Death','Walk','Idle','Attack')
+    clips=('Death','Attack','Idle') if hero in botanical else ('Walk','Idle','Attack')
     for clip in clips:
         rig.animation_data.action=bpy.data.actions[clip]
         for frame in range(1,int(rig.animation_data.action.frame_range[1])+1):

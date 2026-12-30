@@ -35,7 +35,7 @@ namespace Daybreak.Tests
             var p=camera.transform.position;
             review.Walk(Vector2.up,1);
             Assert.AreEqual(p+Vector3.forward,camera.transform.position);
-            Assert.AreEqual(20,review.cast.Length);
+            Assert.AreEqual(28,review.cast.Length);
             for(int i=0;i<review.cast.Length;i++)
             {
                 review.Inspect(i);
@@ -63,8 +63,8 @@ namespace Daybreak.Tests
             for(int i=0;i<review.cast.Length;i++)
             {
                 bool flower=DaylightReview.IsPlant(i);
-                float mid=i<12?(flower?3:9):(flower?14:18);
-                float shift=i<12?0:DaylightReview.NightCenter;
+                float mid=i<12?(flower?3:9):i<20?(flower?14:18):(flower?22:26);
+                float shift=i<12?0:i<20?DaylightReview.NightCenter:DaylightReview.PoolCenter;
                 Assert.AreEqual(new Vector3(shift+(i-mid)*2.25f,0,flower?4:-4),review.cast[i].transform.position);
             }
             var sleeper=review.cast.Single(c=>c.name=="SleepwalkerActor");
@@ -80,6 +80,71 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator PoolCrewPerformsSpecialsAndCrossesTheFence()
+        {
+            review.Paused=true;
+            review.Pool();
+            Assert.AreEqual(DaylightReview.PoolCenter,review.lens.transform.position.x);
+            foreach(var slot in new[]{6,7,8})
+            {
+                review.Select(slot);
+                yield return null;
+                for(int i=25;i<=27;i++)
+                {
+                    string clip=slot==7?"Climb":slot==8?"Descend":i==25?"Row":i==26?"Dive":"Catch";
+                    Assert.True(review.cast[i].animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer."+clip),clip);
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BothKneesLandBeforeTheTorso()
+        {
+            review.Paused=true;
+            review.Pool();
+            review.InspectFall();
+            var camera=review.lens;
+            var boat=review.cast[25];
+            foreach(var p in new[]{Vector3.up*2.35f,Vector3.forward*2.1f,Vector3.back*.72f})
+            {
+                var uv=camera.WorldToViewportPoint(boat.transform.position+p);
+                Assert.That(uv.x,Is.InRange(.02f,.98f));
+                Assert.That(uv.y,Is.InRange(.02f,.98f));
+            }
+            var enemies=review.cast.Where(a=>a.animator.HasState(0,ActorSkin.Walk)).ToArray();
+            Assert.AreEqual(11,enemies.Length);
+            foreach(var actor in enemies)
+            {
+                var bones=actor.GetComponentsInChildren<Transform>();
+                Vector3 Joint(string id) => actor.transform.InverseTransformPoint(bones.Single(b=>b.name==id).position);
+                actor.Sample(ActorSkin.Death,0);
+                float from=Joint("Knee_L").z;
+                foreach(int frame in new[]{18,23,43,54})
+                {
+                    actor.Sample(ActorSkin.Death,frame/54f);
+                    var left=Joint("Knee_L");
+                    var right=Joint("Knee_R");
+                    var head=Joint("Head");
+                    string label=actor.name+" "+frame;
+                    Assert.That(left.z-from,Is.InRange(.28f,.36f),label);
+                    Assert.AreEqual(left.y,right.y,.008f,label);
+                    Assert.AreEqual(left.z,right.z,.008f,label);
+                    if(frame<24)
+                    {
+                        Assert.That(left.y,Is.InRange(.03f,.12f),label);
+                        Assert.Greater(head.y,.78f,label);
+                    }
+                    else
+                    {
+                        Assert.Less(head.y,.65f,label);
+                        Assert.Greater(head.z,left.z+.48f,label);
+                    }
+                }
+                yield return null;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AllClipsDeformAndFeetStayOnFloor()
         {
             review.Paused=true;
@@ -89,7 +154,7 @@ namespace Daybreak.Tests
                 foreach(var actor in review.cast)
                 {
                     var all=actor.GetComponentsInChildren<SkinnedMeshRenderer>();
-                    var body=all.Single(r=>r!=actor.plates && r.name!="Glass" && r.name!="Dew");
+                    var body=all.Single(r=>r!=actor.plates && r.name!="Glass" && r.name!="Dew" && r.name!="Highlight");
                     foreach(var clip in actor.animator.runtimeAnimatorController.animationClips)
                     {
                         string info=actor.name+" "+clip.name;

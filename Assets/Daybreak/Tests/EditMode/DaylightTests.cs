@@ -9,14 +9,16 @@ namespace Daybreak.Tests
     {
         const string Art="Assets/Art/Daylight/";
         const string Night="Assets/Art/Moonlight/";
+        const string Pool="Assets/Art/Poolside/";
         const string Room="Assets/Scenes/DaylightReview.unity";
 
         [Test]
         public void GalleryIsIndependentOfCampaign()
         {
             Assert.False(EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Room));
-            Assert.False(AssetDatabase.GetDependencies("Assets/Scenes/FrontYardDay.unity")
-                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p==Room));
+            Assert.False(EditorBuildSettings.scenes.Where(s=>s.enabled).SelectMany(s=>AssetDatabase.GetDependencies(s.path))
+                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p==Room));
+            Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Pool) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Night) && p.EndsWith(".prefab")));
             Assert.AreEqual(12,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Art) && p.EndsWith(".prefab")));
         }
@@ -28,19 +30,26 @@ namespace Daybreak.Tests
         [TestCase("Mooncap",false,true),TestCase("Spore",false,true),TestCase("Inkcap",false,true)]
         [TestCase("Shieldcap",false,true),TestCase("Floatbud",false,true)]
         [TestCase("Lamplighter",true,true),TestCase("Sleepwalker",true,true),TestCase("Bellringer",true,true)]
-        public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false)
+        [TestCase("Arrowleaf",false,false,true),TestCase("Bladderwort",false,false,true)]
+        [TestCase("Pitcher",false,false,true),TestCase("Thunderpear",false,false,true),TestCase("Physalis",false,false,true)]
+        [TestCase("Oarsman",true,false,true),TestCase("Diver",true,false,true),TestCase("Skimmer",true,false,true)]
+        public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false,bool pool=false)
         {
-            var folder=night?Night:Art;
+            var folder=pool?Pool:night?Night:Art;
             var obj=AssetDatabase.LoadAssetAtPath<GameObject>(folder+id+"Actor.prefab");
             var skin=obj.GetComponent<ActorSkin>();
             var original=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+id+"Actor.prefab");
             Assert.IsNotNull(original);
             Assert.AreNotSame(original.GetComponent<ActorSkin>().animator.runtimeAnimatorController,
                 skin.animator.runtimeAnimatorController);
-            Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker",skin.plates!=null);
+            Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker" || id=="Skimmer",skin.plates!=null);
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             var expected=walks ? new[]{"Idle","Walk","Attack","Death"} : new[]{"Idle","Attack","Death"};
             if(id=="Sleepwalker")expected=expected.Append("Dash").ToArray();
+            if(pool && walks)expected=expected.Concat(new[]{"Climb","Descend"}).Concat(
+                id=="Diver"?new[]{"Dive","Swim","Surface"}:new[]{id=="Oarsman"?"Row":"Catch"}).ToArray();
+            if(walks)Assert.AreEqual(1.8f,skin.deathDuration,.001f);
+            if(id=="Physalis" || id=="Thunderpear")Assert.AreEqual("Highlight",skin.lantern.name);
             if(id=="Mooncap")Assert.AreEqual("Dew",skin.lantern.name);
             if(id=="Lamplighter")Assert.True(obj.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r=>r.name=="Glass"));
             var clips=skin.animator.runtimeAnimatorController.animationClips;
@@ -50,14 +59,15 @@ namespace Daybreak.Tests
             {
                 Assert.AreEqual(model,AssetDatabase.GetAssetPath(clip));
                 Assert.Greater(clip.length,.5f);
-                Assert.AreEqual(clip.name=="Idle" || clip.name=="Walk" || clip.name=="Dash",clip.isLooping);
+                Assert.AreEqual(clip.name is "Idle" or "Walk" or "Dash" or "Row" or "Swim" or "Climb" or "Descend",clip.isLooping);
             }
             int triangles=0;
             foreach(var part in obj.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 var mesh=part.sharedMesh;
                 Assert.AreEqual(model,AssetDatabase.GetAssetPath(mesh));
-                Assert.AreEqual(night?"Assets/Art/MoonGarden.mat":"Assets/Art/Orchard.mat",AssetDatabase.GetAssetPath(part.sharedMaterial));
+                Assert.AreEqual(id=="Bladderwort" && part.name=="Highlight"?"Assets/Art/DewBubble.mat":
+                    night?"Assets/Art/MoonGarden.mat":"Assets/Art/Orchard.mat",AssetDatabase.GetAssetPath(part.sharedMaterial));
                 Assert.AreEqual(1,mesh.subMeshCount);
                 triangles+=(int)mesh.GetIndexCount(0)/3;
                 Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);

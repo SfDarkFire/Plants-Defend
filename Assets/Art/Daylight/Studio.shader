@@ -34,10 +34,10 @@ Shader "Daybreak/DaylightStudio"
             half4 frag(Varyings i):SV_Target
             {
                 float2 p=i.ws.xz;
-                // The second section continues the two rows to the right of the day cast.
+                float pool=smoothstep(3*_Spacing,4*_Spacing,-p.x);
                 float night=smoothstep(3*_Spacing,4*_Spacing,p.x);
                 float row=p.y>0 ? 3 : 2;
-                if(p.x>3.5*_Spacing){p.x-=6*_Spacing;row-=1;}
+                if(abs(p.x)>3.5*_Spacing){p.x-=sign(p.x)*6*_Spacing;row-=1;}
                 float2 d=float2(p.x-clamp(round(p.x/_Spacing),-row,row)*_Spacing,abs(p.y)-_Aisle);
                 float r2=dot(d,d);
                 float ao=.33*exp2(-r2*16)+.14*exp2(-r2*3.1);
@@ -45,6 +45,7 @@ Shader "Daybreak/DaylightStudio"
                 float3 base=lerp(float3(.29,.386,.402),float3(.56,.59,.56),exp2(-r2*.75));
                 float3 slate=lerp(float3(.077,.116,.19),float3(.209,.262,.315),exp2(-r2*.75));
                 base=lerp(base,slate,night);
+                base=lerp(base,base*float3(.65,1.1,1.16),pool);
                 base*=lerp(float3(.58,.68,.77),1,sun.shadowAttenuation)*(1-ao);
                 float haze=smoothstep(4,21,distance(i.ws,_WorldSpaceCameraPos));
                 haze*=1-smoothstep(5,10,_WorldSpaceCameraPos.y);

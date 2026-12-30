@@ -10,12 +10,16 @@ public static class DaylightFrames
     static readonly string[] Names={"01-Plants","02-Town","03-Pods","04-Chime","05-Duet",
         "06-Helmets","07-Courier","08-Potter","09-Volley","10-Stride","11-Lunge","12-Ice"};
     static readonly string[] Moon={"01-Mushrooms","02-NightShift","03-Crescent","04-Canopy","05-Lotus","06-Lantern","07-Pillow","08-Bronze","09-Volley","10-Guard","11-Dash","12-Toll","13-Gallery"};
+    static readonly string[] Pool={"01-Shore","02-Crew","03-Arrowleaf","04-Bladderwort","05-Pitcher","06-Thunderpear","07-Physalis","08-Oarsman","09-Diver","10-Skimmer","11-Gallery","12-Shot","13-Spark","14-Row","15-Swim","16-Catch","17-Knees","18-Landing",
+        "19-DayKnees","20-DayLanding","21-NightKnees","22-NightLanding","23-ProfileKnees","24-ProfileLanding"};
+    public static Task<string> PoolProbe()=>Capture("Temp/Poolside",960,540,true,false,true);
+    public static Task<string> PoolStills()=>Capture("Docs/Screenshots/Stage-3/Poolside",1920,1080,false,false,true);
     public static Task<string> MoonProbe()=>Capture("Temp/Moonlight",960,540,true,true);
     public static Task<string> MoonStills()=>Capture("Docs/Screenshots/Stage-2/Moonlight",1920,1080,false,true);
     public static Task<string> Probe()=>Capture("Temp/Daylight",960,540,true);
     public static Task<string> Stills()=>Capture("Docs/Screenshots/Stage-1/Daylight",1920,1080,false);
 
-    static async Task<string> Capture(string folder,int width,int height,bool portraits,bool night=false)
+    static async Task<string> Capture(string folder,int width,int height,bool portraits,bool night=false,bool pool=false)
     {
         var scene=Object.FindAnyObjectByType<DaylightReview>();
         if(!Application.isPlaying || !scene)throw new InvalidOperationException("Run DaylightReview");
@@ -52,13 +56,66 @@ public static class DaylightFrames
                     foreach(var part in scene.cast[i].GetComponentsInChildren<SkinnedMeshRenderer>())
                         part.forceRenderingOff=i<start || i>end;
                 var point=(scene.cast[start].transform.position+scene.cast[end].transform.position)*.5f;
-                Shot((night?Moon:Names)[shot],point+Vector3.up*y,new Vector3(side,rise,DaylightReview.IsPlant(start)?-distance:distance),angle);
+                Shot((pool?Pool:night?Moon:Names)[shot],point+Vector3.up*y,new Vector3(side,rise,DaylightReview.IsPlant(start)?-distance:distance),angle);
                 Isolate(null);
             }
             for(int i=0;i<scene.cast.Length;i++)
                 scene.cast[i].Sample(ActorSkin.Idle,(i*.18f+.07f)%.52f);
             await Awaitable.NextFrameAsync();
             await Awaitable.NextFrameAsync();
+            if(pool)
+            {
+                scene.cast[18].plates.enabled=true;
+                scene.cast[27].plates.enabled=true;
+                Row(0,20,24,.81f,6.83f,1.05f,0,51);
+                Row(1,25,27,1.18f,6.37f,.54f,0,40);
+                for(int i=20;i<=27;i++)
+                {
+                    bool flower=i<25;
+                    Row(i-18,i,i,flower?.806f:1.168f,flower?3.09f:4.09f,flower?.32f:.27f,
+                        i==20?-.91f:i==25?1.12f:i==26?-1.27f:i==27?-1.26f:.42f,flower?41:38);
+                }
+                Shot(Pool[10],new Vector3(0,.69f,0),new Vector3(-1.42f,14.55f,-15.58f),61);
+                async Task RenderPose()
+                {
+                    await Awaitable.NextFrameAsync();
+                    await Awaitable.NextFrameAsync();
+                }
+                for(int i=20;i<25;i++)scene.cast[i].Sample(ActorSkin.Attack,i==20?.36f:.454f);
+                scene.cast[25].Sample(Animator.StringToHash("Base Layer.Row"),.78f);
+                scene.cast[26].Sample(Animator.StringToHash("Base Layer.Swim"),.26f);
+                scene.cast[27].Sample(Animator.StringToHash("Base Layer.Catch"),.48f);
+                await RenderPose();
+                Row(11,20,21,.85f,3.92f,.56f,-.52f);
+                Row(12,22,24,.83f,5.11f,.72f,.28f,43);
+                Row(13,25,25,1.12f,2.77f,.59f,3.23f,39);
+                Row(14,26,26,.76f,1.56f,.76f,-3.48f,37);
+                Row(15,27,27,1.19f,3.2f,.34f,3.02f,39);
+                scene.Select(4);
+                foreach(int f in new[]{18,54})
+                {
+                    foreach(var actor in scene.cast)
+                        if(actor.animator.HasState(0,ActorSkin.Walk))actor.Sample(ActorSkin.Death,f/54f);
+                    await RenderPose();
+                    Row(f==18?16:17,25,27,f==18?.78f:.44f,6.08f,1.65f,1.21f,39);
+                    Row(f==18?18:19,7,11,f==18?.79f:.52f,8.84f,2.27f,.46f,48);
+                    Row(f==18?20:21,17,19,f==18?.83f:.5f,7.05f,1.72f,.68f,39);
+                    Isolate(scene.cast[7]);
+                    Shot(Pool[f==18?22:23],scene.cast[7].transform.position+new Vector3(0,f==18?.79f:.52f,.61f),
+                        new Vector3(3.55f,.39f,.21f),36);
+                    Isolate(null);
+                    if(portraits)
+                        foreach(var actor in scene.cast)
+                        {
+                            if(!actor.animator.HasState(0,ActorSkin.Walk))continue;
+                            Isolate(actor);
+                            Shot(actor.name+f,actor.transform.position+new Vector3(0,f==18?.79f:.42f,.64f),
+                                new Vector3(3.55f,.39f,.21f),36);
+                        }
+                    Isolate(null);
+                }
+                return folder;
+            }
             if(night)
             {
                 scene.cast[18].plates.enabled=true;
@@ -73,7 +130,7 @@ public static class DaylightFrames
                 Row(7,19,19,1.19f,3.83f,.32f,-1.67f,38);
                 Shot(Moon[12],new Vector3(5.77f,.72f,0),new Vector3(-1.45f,11.38f,-11.8f),56);
                 if(portraits)
-                    for(int i=12;i<scene.cast.Length;i++)
+                    for(int i=12;i<DaylightReview.PoolStart;i++)
                     {
                         var actor=scene.cast[i];
                         bool plant=DaylightReview.IsPlant(i);
@@ -149,7 +206,7 @@ public static class DaylightFrames
             RenderTexture.active=active;
             RenderTexture.ReleaseTemporary(rt);
             Object.Destroy(image);
-            if(night)scene.Night();else scene.Home();
+            if(pool)scene.Pool();else if(night)scene.Night();else scene.Home();
             scene.Select(0);
             scene.Paused=false;
         }

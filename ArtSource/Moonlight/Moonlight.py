@@ -643,9 +643,11 @@ def act(rig,pose,clip,t,w,ease):
         pose('Beard',6*trail-8*snap,5*wave)
 
 def settle(scene,rig,obj):
+    if hero in crew:studio.gallery_fall(scene,rig,obj)
     root=rig.pose.bones['Root']
     up=root.bone.matrix_local.to_quaternion().inverted() @ V((0,0,1))
     for clip in bpy.data.actions:
+        if hero in crew and clip.name=="Death":continue
         rig.animation_data.action=clip
         keys=[]
         meshes=[o for o in scene.objects if o.type=='MESH' and not (hero=='Sleepwalker' and o.name=='Plates')]

@@ -645,7 +645,7 @@ MonoBehaviour:
   animator: {fileID: 1660844139403506208}
   plates: {fileID: 0}
   lantern: {fileID: 0}
-  deathDuration: 1.3000001
+  deathDuration: 1.8000001
 --- !u!1 &5057905825289613326
 GameObject:
   m_ObjectHideFlags: 0

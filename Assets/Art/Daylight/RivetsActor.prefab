@@ -393,8 +393,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8491356443359538152}
   m_AABB:
-    m_Center: {x: 0, y: 1.4626298, z: 0.09115532}
-    m_Extent: {x: 0.6294091, y: 0.85135627, z: 0.5158756}
+    m_Center: {x: 0, y: 1.489915, z: 0.09718229}
+    m_Extent: {x: 0.63009477, y: 0.87530315, z: 0.5167007}
   m_DirtyAABB: 0
 --- !u!1 &3762206445481829731
 GameObject:
@@ -538,7 +538,7 @@ MonoBehaviour:
   animator: {fileID: 4909040161421649713}
   plates: {fileID: 2139693416984133675}
   lantern: {fileID: 0}
-  deathDuration: 1.2333333
+  deathDuration: 1.8000001
 --- !u!1 &5430648086917162271
 GameObject:
   m_ObjectHideFlags: 0
@@ -911,8 +911,8 @@ SkinnedMeshRenderer:
   m_BlendShapeWeights: []
   m_RootBone: {fileID: 8491356443359538152}
   m_AABB:
-    m_Center: {x: 0, y: 0.9694843, z: 0.19006972}
-    m_Extent: {x: 0.6245052, y: 1.1910264, z: 0.49875724}
+    m_Center: {x: 0, y: 0.9716775, z: 0.191089}
+    m_Extent: {x: 0.6246287, y: 1.1885083, z: 0.49773797}
   m_DirtyAABB: 0
 --- !u!1 &6826060228331261476
 GameObject:
