@@ -10,6 +10,7 @@ namespace Daybreak.Tests
         const string Art="Assets/Art/Daylight/";
         const string Night="Assets/Art/Moonlight/";
         const string Pool="Assets/Art/Poolside/";
+        const string Roof="Assets/Art/Sunroof/";
         const string Mist="Assets/Art/Mistlight/";
         const string Room="Assets/Scenes/DaylightReview.unity";
 
@@ -18,7 +19,8 @@ namespace Daybreak.Tests
         {
             Assert.False(EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Room));
             Assert.False(EditorBuildSettings.scenes.Where(s=>s.enabled).SelectMany(s=>AssetDatabase.GetDependencies(s.path))
-                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p.StartsWith(Mist) || p==Room));
+                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p.StartsWith(Mist) || p.StartsWith(Roof) || p==Room));
+            Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Roof) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Mist) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Pool) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Night) && p.EndsWith(".prefab")));
@@ -38,9 +40,13 @@ namespace Daybreak.Tests
         [TestCase("Sundew",false,true,true),TestCase("Cattail",false,true,true)]
         [TestCase("Windflower",false,true,true),TestCase("Hazel",false,true,true),TestCase("Rootpot",false,true,true)]
         [TestCase("MistBrewer",true,true,true),TestCase("Bobber",true,true,true),TestCase("Organist",true,true,true)]
-        public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false,bool pool=false)
+        [TestCase("Rowan",false,false,false,true),TestCase("ResinPine",false,false,false,true)]
+        [TestCase("Houseleek",false,false,false,true),TestCase("Thistle",false,false,false,true)]
+        [TestCase("Firepoppy",false,false,false,true),TestCase("Roofer",true,false,false,true)]
+        [TestCase("Sweep",true,false,false,true),TestCase("Stovemaker",true,false,false,true)]
+        public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false,bool pool=false,bool roof=false)
         {
-            var folder=pool?(night?Mist:Pool):(night?Night:Art);
+            var folder=roof?Roof:pool?(night?Mist:Pool):(night?Night:Art);
             var obj=AssetDatabase.LoadAssetAtPath<GameObject>(folder+id+"Actor.prefab");
             var skin=obj.GetComponent<ActorSkin>();
             var original=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+id+"Actor.prefab");
@@ -50,6 +56,9 @@ namespace Daybreak.Tests
             Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker" || id=="Skimmer",skin.plates!=null);
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             var expected=walks ? new[]{"Idle","Walk","Attack","Death"} : new[]{"Idle","Attack","Death"};
+            if(id=="Houseleek")expected=expected.Append("Recover").ToArray();
+            if(id=="Roofer")expected=expected.Concat(new[]{"Brace","Shatter"}).ToArray();
+            if(id=="Sweep")expected=expected.Append("Slide").ToArray();
             if(id=="Sleepwalker")expected=expected.Append("Dash").ToArray();
             if(pool && night && walks)expected=expected.Concat(new[]{"Climb","Descend"}).Concat(
                 id=="Bobber"?new[]{"Swim","Prepare","Dash"}:new[]{id=="MistBrewer"?"Vent":"Heal"}).ToArray();
@@ -66,7 +75,7 @@ namespace Daybreak.Tests
             {
                 Assert.AreEqual(model,AssetDatabase.GetAssetPath(clip));
                 Assert.Greater(clip.length,.5f);
-                Assert.AreEqual(clip.name is "Idle" or "Walk" or "Dash" or "Row" or "Swim" or "Climb" or "Descend" or "Heal",clip.isLooping);
+                Assert.AreEqual(clip.name is "Idle" or "Walk" or "Dash" or "Row" or "Swim" or "Climb" or "Descend" or "Heal" or "Slide",clip.isLooping);
             }
             int triangles=0;
             foreach(var part in obj.GetComponentsInChildren<SkinnedMeshRenderer>())

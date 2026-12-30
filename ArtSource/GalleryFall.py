@@ -65,18 +65,24 @@ def fall(scene,rig,obj):
         # Absolute pitches derived from the bind pose, including its initial knee flex.
         # Fit the shin to the floor when a rigid hood or carried bell
         # arrests the torso a little earlier than the other costumes.
-        finish={'Lamplighter':51.7,'Bellringer':52.5,'Bobber':51.7}.get(name,59)
+        finish={'Lamplighter':51.7,'Bellringer':52.5,'Bobber':51.7,'Stovemaker':1,'Roofer':10,'Sweep':53}.get(name,59)
         thigh=-14*brace+18*drop-9*hit+finish*tip
         shin=9*brace+95*fold
+        if name=='Stovemaker':shin+=10*fold
+        # The heavy apron and shield prop the chest up. Rock from knees
+        # onto the toes as the torso settles on the rigid equipment.
+        if name=='Roofer':shin-=32.75*ease(25,35,f)+19*tip*(1-tip)
+        if name=='Stovemaker':shin-=49*ease(31,43,f)
         shoe=154*ease(8,19,f)
         waist={'Oarsman':5,'Lamplighter':-2,'Sleepwalker':32,'Bellringer':18,
-               'MistBrewer':26,'Bobber':16,'Organist':21}.get(name,49)
+               'MistBrewer':26,'Bobber':16,'Organist':21,'Roofer':6,'Sweep':24,'Stovemaker':6}.get(name,49)
         hips=4*brace+5*drop+waist*tip
         if name=='Bellringer':
             hips-=10*hit
             thigh+=10*hit
         pitch={'Oarsman':78,'Lamplighter':80,'Bellringer':89,'Diver':70,'Skimmer':77,'Sleepwalker':87,
-               'Apiarist':68,'Potter':72,'MistBrewer':88.2,'Bobber':89.35,'Organist':81.6}.get(name,74)
+               'Apiarist':68,'Potter':72,'MistBrewer':88.2,'Bobber':89.35,'Organist':81.6,
+               'Roofer':74,'Sweep':85,'Stovemaker':79}.get(name,74)
         spine=-7*brace+10*drop+9*hit-5*breathe+(pitch-10)*tip-3*recoil
         pose('Pelvis',hips)
         pose('Back',spine,face*(2*brace+3*breathe),0,True)
@@ -98,6 +104,18 @@ def fall(scene,rig,obj):
             upper=7*brace-14*drop-32*reach+22*tip+4*ease(44,54,f)-6*recoil
             fore=-7*brace-18*drop-36*reach+7*tip
             wrist=fore-3*reach+9*impact
+            if name=='Roofer':
+                # Both gloved hands stay on the handles throughout the two impacts.
+                pose('Arm_'+side)
+                pose('Elbow_'+side)
+                pose('Wrist_'+side)
+                continue
+            if name=='Stovemaker':
+                spread+=5*drop
+                upper+=24*tip
+                fore+=39*tip
+                wrist=fore+6*impact
+                pose('Plait'+side,-12*hit+22*tip+9*recoil,k*12*tip)
             if name=='Sleepwalker':
                 upper+=52*tip
                 fore+=58*reach
@@ -135,6 +153,17 @@ def fall(scene,rig,obj):
             pose('Tail'+side,14*brace-16*hit+9*impact+16*tip,k*7*recoil)
             pose('Whisker'+side,6*hit-9*impact,7*k*recoil)
             pose('Flipper'+side,-12*hit+7*recoil)
+        if name=='Roofer':
+            pose('Shield',-12*hit+16*tip-3*recoil)
+            bones['Shield'].location=rest['Shield'].inverted() @ Vector((0,.114*tip,.085*hit+.098*reach))
+        if name=='Sweep':
+            pose('Brush',-16*hit+12*breathe,18*tip-7*recoil)
+            pose('Scarf',22*hit-16*breathe+33*tip+16*impact,18*tip)
+            pose('Tails',11*drop+32*tip-14*recoil)
+        if name=='Stovemaker':
+            pose('Grille',z=-18*hit)
+            bones['Embers'].scale=(1-.998*tip,)*3
+            for i in range(3):bones['Puff'+str(i)].scale=(.001,)*3
         if name=='MistBrewer':
             pose('Copper',8*hit-6*breathe+6*impact-4*recoil)
             pose('Lid',-24*hit-41*impact+6*recoil)
