@@ -39,8 +39,16 @@ Shader "Daybreak/DaylightStudio"
                 float row=p.y>0 ? 3 : 2;
                 float mist=smoothstep(8.5*_Spacing,9.5*_Spacing,p.x);
                 float roof=smoothstep(8.5*_Spacing,9.5*_Spacing,-p.x);
+                float stars=smoothstep(14.5*_Spacing,15.5*_Spacing,p.x);
                 float stepX=_Spacing;
                 if(p.x < -9*_Spacing){p.x+=12*_Spacing;row-=1;if(p.y<0)stepX*=1.5;}
+                else if(p.x>15*_Spacing)
+                {
+                    p.x-=18*_Spacing;
+                    row-=1;
+                    // The two night roof workers straddle the centre of their row.
+                    if(p.y<0){stepX*=1.5;p.x=abs(p.x)-.5*stepX;row=0;}
+                }
                 else if(p.x>9*_Spacing){p.x-=12*_Spacing;row-=1;}
                 else if(abs(p.x)>3.5*_Spacing){p.x-=sign(p.x)*6*_Spacing;row-=1;}
                 float2 d=float2(p.x-clamp(round(p.x/stepX),-row,row)*stepX,abs(p.y)-_Aisle);
@@ -53,6 +61,10 @@ Shader "Daybreak/DaylightStudio"
                 base=lerp(base,float3(.104,.105,.198)+float3(.136,.16,.22)*exp2(-r2*.75),mist);
                 base=lerp(base,base*float3(.65,1.1,1.16),pool);
                 base=lerp(base,lerp(float3(.39,.267,.233),float3(.71,.55,.42),exp2(-r2*.75)),roof);
+                base=lerp(base,lerp(float3(.063,.086,.18),float3(.188,.245,.391),exp2(-r2*.75)),stars);
+                // The bright blue floor needs a deeper contact shadow under the night cast.
+                float2 foot=float2(abs(d.x)-.15,d.y+.075);
+                ao+=stars*(p.y<0 ? .43*exp2(-dot(foot,foot)*13) : .24*exp2(-r2*7));
                 base*=lerp(float3(.58,.68,.77),1,sun.shadowAttenuation)*(1-ao);
                 float haze=smoothstep(4,21,distance(i.ws,_WorldSpaceCameraPos));
                 haze*=1-smoothstep(5,10,_WorldSpaceCameraPos.y);

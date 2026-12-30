@@ -35,7 +35,7 @@ namespace Daybreak.Tests
             var p=camera.transform.position;
             review.Walk(Vector2.up,1);
             Assert.AreEqual(p+Vector3.forward,camera.transform.position);
-            Assert.AreEqual(44,review.cast.Length);
+            Assert.AreEqual(51,review.cast.Length);
             for(int i=0;i<review.cast.Length;i++)
             {
                 review.Inspect(i);
@@ -63,9 +63,9 @@ namespace Daybreak.Tests
             for(int i=0;i<review.cast.Length;i++)
             {
                 bool flower=DaylightReview.IsPlant(i);
-                float mid=i<12?(flower?3:9):i<20?(flower?14:18):i<28?(flower?22:26):i<36?(flower?30:34):(flower?38:42);
-                float shift=i<12?0:i<20?DaylightReview.NightCenter:i<28?DaylightReview.PoolCenter:i<36?DaylightReview.MistCenter:DaylightReview.RoofCenter;
-                float spacing=i>=41?3.375f:2.25f;
+                float mid=i<12?(flower?3:9):i<20?(flower?14:18):i<28?(flower?22:26):i<36?(flower?30:34):i<44?(flower?38:42):(flower?46:49.5f);
+                float shift=i<12?0:i<20?DaylightReview.NightCenter:i<28?DaylightReview.PoolCenter:i<36?DaylightReview.MistCenter:i<44?DaylightReview.RoofCenter:DaylightReview.StarCenter;
+                float spacing=i>=41 && !flower?3.375f:2.25f;
                 Assert.AreEqual(new Vector3(shift+(i-mid)*spacing,0,flower?4:-4),review.cast[i].transform.position);
             }
             var sleeper=review.cast.Single(c=>c.name=="SleepwalkerActor");
@@ -139,6 +139,28 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator StarlightPlaysThreeConsecutivePressStrokes()
+        {
+            review.Stars();
+            Assert.AreEqual(DaylightReview.StarCenter,review.lens.transform.position.x);
+            review.Select(6);
+            bool Plays(int i,string clip)=>review.cast[i].animator.GetCurrentAnimatorStateInfo(0).IsName("Base Layer."+clip);
+            Assert.True(Plays(44,"Burst") && Plays(46,"Charge") && Plays(47,"Open") && Plays(50,"Whistle"));
+            Assert.True(Plays(49,"Rivet1"));
+            var plates=review.cast[49].GetComponentsInChildren<Transform>().Where(t=>t.name.StartsWith("Plate")).ToArray();
+            Assert.AreEqual(3,plates.Length);
+            for(int i=1;i<=3;i++)
+            {
+                yield return new WaitUntil(()=>review.Clock>=i*1.5f+.18f);
+                Assert.True(Plays(49,"Rivet"+(i%3+1)));
+                Assert.AreEqual(i%3,plates.Count(p=>p.localScale.x<.01f));
+            }
+            review.InspectFall();
+            Assert.True(Plays(49,"Death"));
+            Assert.True(plates.All(p=>p.localScale.x>.9f));
+        }
+
+        [UnityTest]
         public IEnumerator BothKneesLandBeforeTheTorso()
         {
             review.Paused=true;
@@ -153,7 +175,7 @@ namespace Daybreak.Tests
                 Assert.That(uv.y,Is.InRange(.02f,.98f));
             }
             var enemies=review.cast.Where(a=>a.animator.HasState(0,ActorSkin.Walk)).ToArray();
-            Assert.AreEqual(17,enemies.Length);
+            Assert.AreEqual(19,enemies.Length);
             foreach(var actor in enemies)
             {
                 var bones=actor.GetComponentsInChildren<Transform>();
@@ -174,7 +196,7 @@ namespace Daybreak.Tests
                     bool shield=actor.name=="RooferActor";
                     if(frame<24)
                     {
-                        bool wide=actor.name is "MistBrewerActor" or "OrganistActor";
+                        bool wide=actor.name is "MistBrewerActor" or "OrganistActor" or "RiveterActor";
                         Assert.That(left.y,Is.InRange(.03f,giant?.31f:wide || shield?.16f:.12f),label);
                         Assert.Greater(head.y,giant?1.9f:.78f,label);
                     }
@@ -221,7 +243,8 @@ namespace Daybreak.Tests
                                 var matrix=part.transform.localToWorldMatrix;
                                 if(clip.name=="Death" && f==18 && part==body
                                    && (actor.name is "MistBrewerActor" or "BobberActor" or "OrganistActor"
-                                       or "RooferActor" or "SweepActor" or "StovemakerActor"))
+                                       or "RooferActor" or "SweepActor" or "StovemakerActor"
+                                       or "RiveterActor" or "SignalmanActor"))
                                 {
                                     var weights=part.sharedMesh.boneWeights;
                                     var points=mesh.vertices;

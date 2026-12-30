@@ -10,6 +10,7 @@ namespace Daybreak.Tests
         const string Art="Assets/Art/Daylight/";
         const string Night="Assets/Art/Moonlight/";
         const string Pool="Assets/Art/Poolside/";
+        const string Stars="Assets/Art/Starlight/";
         const string Roof="Assets/Art/Sunroof/";
         const string Mist="Assets/Art/Mistlight/";
         const string Room="Assets/Scenes/DaylightReview.unity";
@@ -19,7 +20,8 @@ namespace Daybreak.Tests
         {
             Assert.False(EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Room));
             Assert.False(EditorBuildSettings.scenes.Where(s=>s.enabled).SelectMany(s=>AssetDatabase.GetDependencies(s.path))
-                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p.StartsWith(Mist) || p.StartsWith(Roof) || p==Room));
+                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p.StartsWith(Mist) || p.StartsWith(Roof) || p.StartsWith(Stars) || p==Room));
+            Assert.AreEqual(7,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Stars) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Roof) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Mist) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Pool) && p.EndsWith(".prefab")));
@@ -44,9 +46,13 @@ namespace Daybreak.Tests
         [TestCase("Houseleek",false,false,false,true),TestCase("Thistle",false,false,false,true)]
         [TestCase("Firepoppy",false,false,false,true),TestCase("Roofer",true,false,false,true)]
         [TestCase("Sweep",true,false,false,true),TestCase("Stovemaker",true,false,false,true)]
+        [TestCase("Sparkcone",false,true,false,true),TestCase("Pomegranate",false,true,false,true)]
+        [TestCase("Starleaf",false,true,false,true),TestCase("Parasol",false,true,false,true)]
+        [TestCase("Lungwort",false,true,false,true),TestCase("Riveter",true,true,false,true)]
+        [TestCase("Signalman",true,true,false,true)]
         public void SeparateRigWithCompleteClips(string id,bool walks,bool night=false,bool pool=false,bool roof=false)
         {
-            var folder=roof?Roof:pool?(night?Mist:Pool):(night?Night:Art);
+            var folder=roof?(night?Stars:Roof):pool?(night?Mist:Pool):(night?Night:Art);
             var obj=AssetDatabase.LoadAssetAtPath<GameObject>(folder+id+"Actor.prefab");
             var skin=obj.GetComponent<ActorSkin>();
             var original=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/"+id+"Actor.prefab");
@@ -56,6 +62,11 @@ namespace Daybreak.Tests
             Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker" || id=="Skimmer",skin.plates!=null);
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             var expected=walks ? new[]{"Idle","Walk","Attack","Death"} : new[]{"Idle","Attack","Death"};
+            if(id=="Sparkcone")expected=expected.Append("Burst").ToArray();
+            if(id=="Starleaf")expected=expected.Append("Charge").ToArray();
+            if(id=="Parasol")expected=expected.Append("Open").ToArray();
+            if(id=="Riveter")expected=expected.Concat(new[]{"Rivet1","Rivet2","Rivet3"}).ToArray();
+            if(id=="Signalman")expected=expected.Append("Whistle").ToArray();
             if(id=="Houseleek")expected=expected.Append("Recover").ToArray();
             if(id=="Roofer")expected=expected.Concat(new[]{"Brace","Shatter"}).ToArray();
             if(id=="Sweep")expected=expected.Append("Slide").ToArray();

@@ -10,12 +10,14 @@ namespace Daybreak
         public ActorSkin[] cast;
         public const int Plants = 7, DayCount = 12, NightPlants = 5, PoolStart = 20, PoolPlants = 5;
         public const int MistStart = 28, MistPlants = 5, RoofStart = 36, RoofPlants = 5;
+        public const int StarStart = 44, StarPlants = 5;
+        public const float StarCenter = 18*Spacing;
         public const float RoofCenter = -12*Spacing, RoofStep = 1.5f*Spacing;
         public const float NightCenter = 6*Spacing, PoolCenter = -6*Spacing, MistCenter = 12*Spacing;
         public ActorSkin lamplighter;
         public static bool IsPlant(int i) => i<Plants || (i>=DayCount && i<DayCount+NightPlants)
             || (i>=PoolStart && i<PoolStart+PoolPlants) || (i>=MistStart && i<MistStart+MistPlants)
-            || (i>=RoofStart && i<RoofStart+RoofPlants);
+            || (i>=RoofStart && i<RoofStart+RoofPlants) || (i>=StarStart && i<StarStart+StarPlants);
         public const float Spacing = 2.25f, Aisle = 4;
         public bool Paused { get; set; }
         public float Clock { get; private set; }
@@ -25,7 +27,8 @@ namespace Daybreak
         bool armour = true;
         static readonly int[] States = {0, ActorSkin.Idle, ActorSkin.Walk, ActorSkin.Attack, ActorSkin.Death, ActorSkin.Dash,
             Hash("Row"),Hash("Climb"),Hash("Descend"),Hash("Dive"),Hash("Swim"),Hash("Surface"),Hash("Catch"),
-            Hash("Vent"),Hash("Prepare"),Hash("Heal"),Hash("Brace"),Hash("Shatter"),Hash("Slide"),Hash("Recover")};
+            Hash("Vent"),Hash("Prepare"),Hash("Heal"),Hash("Brace"),Hash("Shatter"),Hash("Slide"),Hash("Recover"),
+            Hash("Burst"),Hash("Charge"),Hash("Open"),Hash("Whistle"),Hash("Rivet1"),Hash("Rivet2"),Hash("Rivet3")};
         static int Hash(string name) => Animator.StringToHash("Base Layer."+name);
         static readonly Key[] Modes = {Key.Digit0,Key.Digit1,Key.Digit2,Key.Digit3,Key.Digit4,Key.Digit5,Key.Digit6,Key.Digit7,Key.Digit8};
 
@@ -41,7 +44,8 @@ namespace Daybreak
                         if (Animator.StringToHash("Base Layer."+clip.name)==States[j])
                             seconds[i,j] = clip.length;
             }
-            if(cast.Length>RoofStart)Roof();
+            if(cast.Length>StarStart)Stars();
+            else if(cast.Length>RoofStart)Roof();
             else if(cast.Length>MistStart)Mist();
             else if(cast.Length>PoolStart)Pool();
             else if(cast.Length>DayCount)Night();
@@ -81,14 +85,21 @@ namespace Daybreak
             Aim(new Vector3(RoofCenter,1.27f,-.55f),0,8);
         }
 
+        public void Stars()
+        {
+            focus=StarStart-1;
+            Aim(new Vector3(StarCenter,1.34f,-.58f),0,8);
+        }
+
         public void Inspect(int index)
         {
             focus = (index+cast.Length)%cast.Length;
             bool plant = IsPlant(focus);
             bool giant = focus==RoofStart+RoofPlants+2;
             bool low = focus==RoofStart+2 || focus==DayCount+NightPlants-1 || focus==MistStart+MistPlants-1;
-            float height = giant ? 2.64f : low ? .79f : plant ? 1.06f : 1.54f;
-            float distance = giant ? 5.84f : low ? 1.88f : plant ? 2.45f : 3.38f;
+            bool launcher = focus==StarStart+1 || focus==StarStart+2;
+            float height = giant ? 2.64f : launcher ? 1.52f : low ? .79f : plant ? 1.06f : 1.54f;
+            float distance = giant ? 5.84f : launcher ? 3.43f : low ? 1.88f : plant ? 2.45f : 3.38f;
             Vector3 point = cast[focus].transform.position;
             Aim(point+Vector3.up*height+Vector3.forward*(plant ? -distance : distance),plant ? 0 : 180,low?13:6);
         }
@@ -121,14 +132,31 @@ namespace Daybreak
         }
 
         const int Vent=13, Prepare=14, Heal=15, Brace=16, Shatter=17, Slide=18, Recover=19;
+        const int Burst=20, Charge=21, Open=22, Whistle=23, Rivet1=24, Rivet2=25, Rivet3=26;
         float SpecialLength(int i) => 2*seconds[i,6]+seconds[i,9]+2*seconds[i,10]+seconds[i,11]
             +2*seconds[i,12]+seconds[i,Vent]+seconds[i,Prepare]+2*seconds[i,Heal]
             +seconds[i,Brace]+seconds[i,Shatter]+2*seconds[i,Slide]+seconds[i,Recover]
+            +seconds[i,Burst]+seconds[i,Charge]+seconds[i,Open]+seconds[i,Whistle]
+            +seconds[i,Rivet1]+seconds[i,Rivet2]+seconds[i,Rivet3]
             +(seconds[i,Prepare]>0?2*seconds[i,5]:0);
 
         // Use one key for the location-specific actions, including multi-clip sequences.
         int Special(int i,ref float t)
         {
+            if(seconds[i,Rivet1]>0)
+            {
+                // Reach for the next plate only after the previous press stroke ends.
+                t%=SpecialLength(i);
+                if(t<seconds[i,Rivet1])return Rivet1;
+                t-=seconds[i,Rivet1];
+                if(t<seconds[i,Rivet2])return Rivet2;
+                t-=seconds[i,Rivet2];
+                return Rivet3;
+            }
+            if(seconds[i,Burst]>0)return Burst;
+            if(seconds[i,Charge]>0)return Charge;
+            if(seconds[i,Open]>0)return Open;
+            if(seconds[i,Whistle]>0)return Whistle;
             if(seconds[i,Recover]>0)return Recover;
             if(seconds[i,Slide]>0)return Slide;
             if(seconds[i,Brace]>0)
@@ -208,7 +236,7 @@ namespace Daybreak
         {
             var step=Vector2.ClampMagnitude(direction,1)*distance;
             var p=lens.transform.position+Quaternion.Euler(0,yaw,0)*new Vector3(step.x,0,step.y);
-            lens.transform.position=new Vector3(Mathf.Clamp(p.x,RoofCenter-10,MistCenter+10),p.y,Mathf.Clamp(p.z,-10,10));
+            lens.transform.position=new Vector3(Mathf.Clamp(p.x,RoofCenter-10,StarCenter+10),p.y,Mathf.Clamp(p.z,-10,10));
         }
 
         void Update()
@@ -226,6 +254,7 @@ namespace Daybreak
                 if(k.pKey.wasPressedThisFrame && cast.Length>PoolStart)Pool();
                 if(k.mKey.wasPressedThisFrame && cast.Length>MistStart)Mist();
                 if(k.tKey.wasPressedThisFrame && cast.Length>RoofStart)Roof();
+                if(k.yKey.wasPressedThisFrame && cast.Length>StarStart)Stars();
                 if(k.tabKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame)Inspect(focus+1);
                 if(k.leftArrowKey.wasPressedThisFrame)Inspect(focus<0?cast.Length-1:focus-1);
                 if(k.kKey.wasPressedThisFrame)InspectFall();

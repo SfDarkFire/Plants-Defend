@@ -172,7 +172,8 @@ public static class ImportPair
         Moonlight();
         Poolside();
         Mistlight();
-        return Sunroof();
+        Sunroof();
+        return Starlight();
     }
 
     // Extend the saved gallery in place. Never rebuild or replace the approved day instances.
@@ -189,6 +190,10 @@ public static class ImportPair
     public static string Sunroof() => ExtendGallery("Sunroof","Orchard",DaylightReview.RoofStart,
         DaylightReview.RoofCenter,DaylightReview.RoofPlants,
         "Rowan","ResinPine","Houseleek","Thistle","Firepoppy","Roofer","Sweep","Stovemaker");
+
+    public static string Starlight() => ExtendGallery("Starlight","MoonGarden",DaylightReview.StarStart,
+        DaylightReview.StarCenter,DaylightReview.StarPlants,
+        "Sparkcone","Pomegranate","Starleaf","Parasol","Lungwort","Riveter","Signalman");
 
     // Reimport the approved exhibition rigs only when the shared Death clip changes.
     public static string RefreshFalls()
@@ -233,7 +238,8 @@ public static class ImportPair
                 bool flower=i<plants;
                 float mid=flower?(plants-1)*.5f:(plants+names.Length-1)*.5f;
                 var instance=(GameObject)PrefabUtility.InstantiatePrefab(actors[i],scene);
-                float spacing=start==DaylightReview.RoofStart && !flower?DaylightReview.RoofStep:DaylightReview.Spacing;
+                bool rooftop=start==DaylightReview.RoofStart || start==DaylightReview.StarStart;
+                float spacing=rooftop && !flower?DaylightReview.RoofStep:DaylightReview.Spacing;
                 float x=center+(i-mid)*spacing;
                 instance.transform.SetPositionAndRotation(new Vector3(x,0,flower?DaylightReview.Aisle:-DaylightReview.Aisle),
                     Quaternion.Euler(0,flower?180:0,0));
@@ -241,7 +247,8 @@ public static class ImportPair
                 room.cast[i+start]=instance.GetComponent<ActorSkin>();
                 if(names[i]=="Lamplighter")room.lamplighter=room.cast[i+start];
             }
-            if(start==DaylightReview.RoofStart)room.Roof();
+            if(start==DaylightReview.StarStart)room.Stars();
+            else if(start==DaylightReview.RoofStart)room.Roof();
             else if(start==DaylightReview.MistStart)room.Mist();
             else if(start==DaylightReview.PoolStart)room.Pool();
             else room.Night();
