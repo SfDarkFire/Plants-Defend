@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Hilltop.unity
+    guid: 7d97fc0884e253d4789236e74bac5406
+  - enabled: 1
     path: Assets/Scenes/FrontYardDay.unity
     guid: b523ca2ad7ab9444bb500da1f3d9be0c
   - enabled: 1

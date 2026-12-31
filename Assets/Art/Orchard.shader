@@ -6,6 +6,7 @@ Shader "Daybreak/Orchard"
         _Cull("Cull",Float)=2
         _Harvest("Stored sunlight",Range(0,1))=0
         _Landscape("Outdoor haze",Range(0,1))=0
+        _Stone("Stone grain",Range(0,1))=0
         _Grass("Grass texture",Range(0,1))=0
         _Arrival("Emergence from mist",Range(0,1))=1
     }
@@ -30,6 +31,7 @@ Shader "Daybreak/Orchard"
             float _Harvest;
             float _Landscape;
             float _Grass;
+            float _Stone;
             float _Arrival;
             CBUFFER_END
             Data vert(App v)
@@ -61,6 +63,14 @@ Shader "Daybreak/Orchard"
                 color += pow(1-facing,3)*saturate(.31+.62*n.y-.67*ndl)*(.11+c*.66)*float3(.94,1,1.1);
                 float gold = saturate((c.r-c.b)*1.4) * smoothstep(.16,.56,c.g);
                 color += gold * _Harvest * float3(.75,.49,.075);
+                if (_Stone>0)
+                {
+                    float2 p=float2(i.ws.x+.63*i.ws.z,i.ws.y-.39*i.ws.z);
+                    float fleck=gardenNoise(p*97);
+                    float grain=.711+.45*wisp(p*4.4)+.132*fleck;
+                    grain-=.23*smoothstep(.78,.89,fleck);
+                    color*=lerp(1,grain,_Stone);
+                }
                 if (_Grass>.5)
                 {
                     float2 p=i.ws.xz;

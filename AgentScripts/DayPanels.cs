@@ -106,7 +106,8 @@ public static class DayPanels
             d.levelMarks[i]=Pic(a.transform,"State",27,14,17,"Lock",Soft);
         }
         h.start=d.levels[0];
-        d.helpButton=Action(card,"Instructions","Управление",0,-192,490,Pine);
+        d.helpButton=Action(card,"Instructions","Управление",-125,-192,240,Pine);
+        d.hilltop=Action(card,"Hilltop","Главное меню",125,-192,240,Pine);
         var guide=Sheet(canvas,"Help",343,570,488,Left);
         d.controls=guide.gameObject;
         Text(guide,"Как играть",0,185,470,36,Mint,true);
@@ -480,7 +481,8 @@ public static class DayPanels
         EditorSceneManager.MarkSceneDirty(scene);
         if(!EditorSceneManager.SaveScene(scene))throw new System.Exception("Save failed");
         var others=EditorBuildSettings.scenes.Where(s=>s.path!=scene.path).ToList();
-        others.Insert(0,new EditorBuildSettingsScene(scene.path,true));
+        int index=others.Count>0 && others[0].path=="Assets/Scenes/Hilltop.unity" ? 1 : 0;
+        others.Insert(index,new EditorBuildSettingsScene(scene.path,true));
         EditorBuildSettings.scenes=others.ToArray();
         AssetDatabase.SaveAssets();
         return scene.path+" • "+h.transform.childCount+" screens";

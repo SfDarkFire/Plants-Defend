@@ -179,6 +179,12 @@ namespace Daybreak
             Cursor.visible = true;
         }
 
+        public void ReturnToHilltop()
+        {
+            if (campaign && State == ScreenState.Title && Application.CanStreamedLevelBeLoaded("Hilltop"))
+                UnityEngine.SceneManagement.SceneManager.LoadScene("Hilltop");
+        }
+
         void Update()
         {
             var k = Keyboard.current;
@@ -187,7 +193,8 @@ namespace Daybreak
                 if (State == ScreenState.Playing) Pause();
                 else if (State == ScreenState.Pause) Resume();
                 else if (State != ScreenState.Title) Menu();
-                else if(hud.day) hud.day.ShowHelp(false);
+                else if (hud.day && hud.day.controls.activeSelf) hud.day.ShowHelp(false);
+                else ReturnToHilltop();
                 return;
             }
             if (State == ScreenState.End) view.FinishDeaths();

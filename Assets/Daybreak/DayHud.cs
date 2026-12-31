@@ -13,7 +13,7 @@ namespace Daybreak
         public Image[] levelMarks, portraits, faces, enemies, flags;
         public TMP_Text cleared, loadTitle, loadInfo, help, caption, reward, imminent, pausedAt;
         public Image track, runner, prize, bearing;
-        public Button next, plan, helpButton, closeHelp;
+        public Button next, plan, helpButton, closeHelp, hilltop;
         public Button dayTab, nightTab, poolTab, mistTab, roofTab, moonTab, clear;
         public Sprite flywheel, stove;
         public Image bossIcon;
@@ -57,6 +57,7 @@ namespace Daybreak
             ui.home.onClick.AddListener(game.Menu);
             plan.onClick.AddListener(()=>game.PickLevel(game.LevelIndex));
             next.onClick.AddListener(()=>game.PickLevel(game.LevelIndex+1));
+            if (hilltop) hilltop.onClick.AddListener(game.ReturnToHilltop);
             helpButton.onClick.AddListener(()=>ShowHelp(true));
             closeHelp.onClick.AddListener(()=>ShowHelp(false));
         }
