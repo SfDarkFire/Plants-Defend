@@ -30,7 +30,8 @@ namespace Daybreak.Tests
             if(id=="Mooncap")
             {
                 var plant=AssetDatabase.LoadAssetAtPath<PlantType>("Assets/Daybreak/Data/Night/Mooncap.asset");
-                Assert.AreSame(actor.gameObject,plant.prefab);
+                Assert.AreSame(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Moonlight/MooncapActor.prefab"),plant.prefab);
+                Assert.AreEqual("Dew",plant.prefab.GetComponent<ActorSkin>().lantern.name);
                 Assert.AreEqual("Dew",actor.lantern.name);
                 Assert.True(material.HasProperty("_Harvest"));
             }

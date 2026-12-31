@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Sleepwalker
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 3973574277343909979, guid: e19836fb4de4ce24fb74bfd1ffaa7329, type: 3}
+  prefab: {fileID: 9096374913738393900, guid: f28a92890ede0f14092eb9fb3746be0a, type: 3}
   trait: 6
   spawnCost: 4
   title: "\u041B\u0443\u043D\u0430\u0442\u0438\u043A"

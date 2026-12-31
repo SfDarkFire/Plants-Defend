@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Sweep
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 7481132285582691561, guid: 7bd26d715b895734fa15a07dacd8abab, type: 3}
+  prefab: {fileID: 5107735853486974693, guid: 9cbbe0e42ce673f44913686a9e16080d, type: 3}
   trait: 15
   spawnCost: 3
   title: "\u0422\u0440\u0443\u0431\u043E\u0447\u0438\u0441\u0442"

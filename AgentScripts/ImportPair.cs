@@ -104,7 +104,7 @@ public static class ImportPair
         return prefab;
     }
 
-    // Build an isolated gallery. The campaign keeps its own FBXs, controllers and prefabs.
+    // Rebuild the review scene while keeping prefab GUIDs used by the campaign.
     public static string Daylight()
     {
         const string output=Art+"Daylight/";
@@ -284,13 +284,6 @@ public static class ImportPair
             foreach(var name in names)
             {
                 var p=Import(name,paint,sandbox);
-                if(name=="Mooncap")
-                {
-                    var moon=AssetDatabase.LoadAssetAtPath<PlantType>("Assets/Daybreak/Data/Night/Mooncap.asset");
-                    if(!moon || !p.GetComponent<ActorSkin>().lantern) throw new Exception("Missing Mooncap or its dew");
-                    moon.prefab=p;
-                    EditorUtility.SetDirty(moon);
-                }
                 var tris=p.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(r=>r.sharedMesh.triangles.Length/3);
                 if(tris<2000 || tris>6000) throw new Exception(name+" "+tris);
                 summary+=name+" "+tris+" / "+string.Join(",",p.GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips.Select(c=>c.name))+" ";

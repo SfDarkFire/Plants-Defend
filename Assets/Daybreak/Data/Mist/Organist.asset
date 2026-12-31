@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Organist
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 4623393758286413057, guid: 3c5a431005e29b84ca29d9bab4d741de, type: 3}
+  prefab: {fileID: 5379986404317832004, guid: 70c74d7548259b544a5977d0d320a964, type: 3}
   trait: 13
   spawnCost: 5
   title: "\u0428\u0430\u0440\u043C\u0430\u043D\u0449\u0438\u043A"

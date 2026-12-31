@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Roofer
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 6189401444906653518, guid: ac5a5c680509ccb44b30a0e26c92ef41, type: 3}
+  prefab: {fileID: 3592545624901697578, guid: 427c80f2c845ef04b8dc74b1f6546588, type: 3}
   trait: 14
   spawnCost: 5
   title: "\u041A\u0440\u043E\u0432\u0435\u043B\u044C\u0449\u0438\u043A"

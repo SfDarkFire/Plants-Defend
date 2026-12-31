@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Lamplighter
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 3207558841106215904, guid: 6a9355045b4b0954bada35df18eeee23, type: 3}
+  prefab: {fileID: 5049875727955809821, guid: 504d8a9165839df42856fabb313ae1d5, type: 3}
   trait: 5
   spawnCost: 3
   title: "\u0424\u043E\u043D\u0430\u0440\u0449\u0438\u043A"

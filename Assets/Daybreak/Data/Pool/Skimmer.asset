@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Skimmer
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 4719687040008796667, guid: 09397424457161d4e9049baf88e069d1, type: 3}
+  prefab: {fileID: 8931439065390401883, guid: ca972089e020d0b4396f7d197647d834, type: 3}
   trait: 10
   spawnCost: 4
   title: "\u0427\u0438\u0441\u0442\u0438\u043B\u044C\u0449\u0438\u043A"

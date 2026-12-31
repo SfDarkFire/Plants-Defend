@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Courier
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 476878499020077345, guid: 8539554272edb79479be9acda4bc3b4f, type: 3}
+  prefab: {fileID: 3000648955031223909, guid: c5e4d71538b959e409b6681e54d914ae, type: 3}
   trait: 2
   spawnCost: 2
   title: "\u041F\u043E\u0447\u0442\u0430\u043B\u044C\u043E\u043D"

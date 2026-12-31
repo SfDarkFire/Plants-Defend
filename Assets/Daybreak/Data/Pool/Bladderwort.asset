@@ -22,10 +22,13 @@ MonoBehaviour:
   factor: 1
   secondDelay: 0.28
   matureAfter: 0
-  prefab: {fileID: 7242868745252129940, guid: 03aea9b9353d39b4ab87035b4ca71a08, type: 3}
+  prefab: {fileID: 3995187734807356229, guid: 8b86dea166c66914bba97975ca514dd3, type: 3}
   price: 60
   health: 95
   damage: 12
   healing: 0
+  preparation: 0
+  bounceChance: 0
   projectile: {fileID: 1345881808404484042, guid: 197f2a118e6f5274f9ac5bbe3772f1d9, type: 3}
+  releases: []
   interval: 5

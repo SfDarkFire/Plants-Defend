@@ -25,6 +25,31 @@ namespace Daybreak
         public float preparation;
         [Range(0,1)] public float bounceChance;
         public bool Lobbed => ability is Botany.Hazel or Botany.Rowan or Botany.Resin or Botany.Thistle or Botany.Firepoppy or Botany.Starleaf or Botany.Pomegranate;
+        public float ReloadPhase => ability switch
+        {
+            Botany.Rowan or Botany.Lungwort => .83f,
+            _ => .75f
+        };
+
+        // Match the visible release in the new rig to the combat timer. Retiming the
+        // wind-up and recovery independently keeps the interval and the volley intact.
+        public float AttackPhase(float elapsed,float duration)
+        {
+            float release=ability switch
+            {
+                Botany.Hazel => .45f,
+                Botany.Sundew => .48f,
+                Botany.Resin or Botany.Thistle or Botany.Firepoppy => .57f,
+                Botany.Starleaf => .607f,
+                Botany.Pomegranate => .579f,
+                Botany.Lungwort => .732f,
+                _ => 0
+            };
+            if(release==0) return Mathf.Clamp01(elapsed/duration);
+            if(elapsed<secondDelay) return release*Mathf.Clamp01(elapsed/secondDelay);
+            return Mathf.Lerp(release,1,Mathf.InverseLerp(secondDelay,duration,elapsed));
+        }
+
         public bool Support => ability is Botany.Float or Botany.Rootpot;
         public GameObject projectile;
         public Vector3[] releases;

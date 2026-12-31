@@ -16,17 +16,58 @@ namespace Daybreak.Tests
         const string Room="Assets/Scenes/DaylightReview.unity";
 
         [Test]
-        public void GalleryIsIndependentOfCampaign()
+        public void CampaignSharesTheApprovedActorsWithoutLoadingTheStudio()
         {
             Assert.False(EditorBuildSettings.scenes.Any(s=>s.enabled && s.path==Room));
-            Assert.False(EditorBuildSettings.scenes.Where(s=>s.enabled).SelectMany(s=>AssetDatabase.GetDependencies(s.path))
-                .Any(p=>p.StartsWith(Art) || p.StartsWith(Night) || p.StartsWith(Pool) || p.StartsWith(Mist) || p.StartsWith(Roof) || p.StartsWith(Stars) || p==Room));
+            var campaign=AssetDatabase.LoadAssetAtPath<GardenCampaign>("Assets/Daybreak/Data/Campaign/FrontYard.asset");
+            var actors=campaign.catalog.Select(p=>(p.name,p.prefab)).Concat(campaign.enemies.Select(e=>(e.name,e.prefab))).ToArray();
+            Assert.AreEqual(32,campaign.catalog.Length);
+            Assert.AreEqual(19,campaign.enemies.Length);
+            var gallery=AssetDatabase.GetDependencies(Room).Where(p=>p.EndsWith("Actor.prefab")).ToArray();
+            CollectionAssert.AreEquivalent(gallery,actors.Select(a=>AssetDatabase.GetAssetPath(a.prefab)));
+            foreach(var (id,prefab) in actors)Assert.AreEqual(id+"Actor",prefab.name);
+            var build=AssetDatabase.GetDependencies("Assets/Scenes/FrontYardDay.unity");
+            CollectionAssert.IsSubsetOf(gallery,build);
+            Assert.False(build.Any(p=>p==Room || p.EndsWith("/Studio.mat") || p.EndsWith("/DaylightReview.cs")));
+            CollectionAssert.IsEmpty(actors.Select(a=>"Assets/Art/"+a.name+"Actor.prefab").Intersect(build));
             Assert.AreEqual(7,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Stars) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Roof) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Mist) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Pool) && p.EndsWith(".prefab")));
             Assert.AreEqual(8,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Night) && p.EndsWith(".prefab")));
             Assert.AreEqual(12,AssetDatabase.GetDependencies(Room).Count(p=>p.StartsWith(Art) && p.EndsWith(".prefab")));
+        }
+
+        [Test]
+        public void LobbedProjectilesStartAtTheAnimatedJoint()
+        {
+            var campaign=AssetDatabase.LoadAssetAtPath<GardenCampaign>("Assets/Daybreak/Data/Campaign/FrontYard.asset");
+            foreach(var p in campaign.catalog.Where(t=>t.Lobbed))
+            {
+                var skin=Object.Instantiate(p.prefab).GetComponent<ActorSkin>();
+                try
+                {
+                    Assert.True(AssetDatabase.GetAssetPath(p.projectile).StartsWith("Assets/Art/CampaignProps/"),p.name);
+                    var attack=skin.animator.runtimeAnimatorController.animationClips.Single(c=>c.name=="Attack");
+                    var joints=skin.GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                    bool trio=p.ability==Botany.Rowan;
+                    Assert.AreEqual(trio ? 3 : 1,p.releases.Length);
+                    for(int i=0;i<p.releases.Length;i++)
+                    {
+                        var id=trio?"Berry"+i:p.ability==Botany.Hazel?"Nut":"Shot";
+                        var joint=joints.Single(b=>b.name==id);
+                        float time=trio?.4f+p.secondDelay*i:p.secondDelay;
+                        void Pose(float t)=>attack.SampleAnimation(skin.animator.gameObject,p.AttackPhase(t,attack.length)*attack.length);
+                        Pose(time);
+                        Assert.Less(Vector3.Distance(joint.position,p.releases[i]),.002f,p.name);
+                        Assert.Greater(joint.localScale.x,.8f,p.name);
+                        // By the end of the follow-through the clip itself takes over hiding the fruit.
+                        attack.SampleAnimation(skin.animator.gameObject,p.ReloadPhase*attack.length);
+                        Assert.Less(joint.localScale.x,.06f,p.name);
+                    }
+                }
+                finally { Object.DestroyImmediate(skin.gameObject); }
+            }
         }
 
         [TestCase("Halo",false),TestCase("Pod",false),TestCase("Bastion",false),TestCase("Chime",false)]
@@ -62,6 +103,7 @@ namespace Daybreak.Tests
             Assert.AreEqual(id=="Rivets" || id=="Potter" || id=="Sleepwalker" || id=="Skimmer",skin.plates!=null);
             Assert.AreEqual(Vector3.zero,obj.transform.localPosition);
             var expected=walks ? new[]{"Idle","Walk","Attack","Death"} : new[]{"Idle","Attack","Death"};
+            if(folder==Art && walks)expected=expected.Concat(new[]{"Climb","Descend"}).ToArray();
             if(id=="Sparkcone")expected=expected.Append("Burst").ToArray();
             if(id=="Starleaf")expected=expected.Append("Charge").ToArray();
             if(id=="Parasol")expected=expected.Append("Open").ToArray();
@@ -84,7 +126,8 @@ namespace Daybreak.Tests
             var model=folder+"Models/"+id+".fbx";
             foreach(var clip in clips)
             {
-                Assert.AreEqual(model,AssetDatabase.GetAssetPath(clip));
+                bool shared=folder==Art && clip.name is "Climb" or "Descend";
+                Assert.AreEqual(shared ? Art+clip.name+".anim" : model,AssetDatabase.GetAssetPath(clip));
                 Assert.Greater(clip.length,.5f);
                 Assert.AreEqual(clip.name is "Idle" or "Walk" or "Dash" or "Row" or "Swim" or "Climb" or "Descend" or "Heal" or "Slide",clip.isLooping);
             }

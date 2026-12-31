@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: MistBrewer
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 6386957247453892185, guid: bf9135856bd66be489e2b65bbb24fe50, type: 3}
+  prefab: {fileID: 7145092607549765099, guid: 70638edd08ad00d4182b3773a1b046d6, type: 3}
   trait: 11
   spawnCost: 4
   title: "\u0422\u0443\u043C\u0430\u043D\u043E\u0432\u0430\u0440"

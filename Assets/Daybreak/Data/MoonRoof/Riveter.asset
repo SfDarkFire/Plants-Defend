@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Riveter
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 2729620647846083419, guid: 399ec24ed9d8b294d98a92a40c7409eb, type: 3}
+  prefab: {fileID: 2523457589220657618, guid: 53455403c7cdf494f955b5e590ce35e9, type: 3}
   trait: 17
   spawnCost: 4
   title: "\u041A\u043B\u0435\u043F\u0430\u043B\u044C\u0449\u0438\u043A"
@@ -29,7 +29,7 @@ MonoBehaviour:
   openAt: 0
   closeAt: 0
   tileHealth: 90
-  plate: {fileID: 3526907146188347902, guid: d9b5c4821ca62724798b58d58869b9c2, type: 3}
+  plate: {fileID: 7684516797939345508, guid: ae1750d52e1925242b7128d684f9cfcf, type: 3}
   waterPeriod: 0
   firstDive: 0
   health: 195

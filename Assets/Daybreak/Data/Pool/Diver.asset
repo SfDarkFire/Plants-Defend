@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Diver
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 5546001262542271768, guid: bc1ca9bf82cb7ea40bd56d4d9b041311, type: 3}
+  prefab: {fileID: 4022998881800489001, guid: a42ff5944d0e3934a95977dee1a213c6, type: 3}
   trait: 9
   spawnCost: 4
   title: "\u0412\u043E\u0434\u043E\u043B\u0430\u0437"

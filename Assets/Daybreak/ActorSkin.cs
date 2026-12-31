@@ -64,9 +64,36 @@ namespace Daybreak
             flame.enabled=burning && visibility>=.9f;
         }
 
+        Transform[] payload;
+        int released;
+
+        public void Throw(Plant plant)
+        {
+            // In the studio the fruit travels with its joint until it shrinks away.
+            // In combat the separate projectile takes over on the actual release tick.
+            if(payload==null)
+            {
+                var bones=GetComponentInChildren<SkinnedMeshRenderer>().bones;
+                string[] names=plant.type.ability switch
+                {
+                    Botany.Rowan => new[]{"Berry0","Berry1","Berry2"},
+                    Botany.Hazel => new[]{"Nut"},
+                    Botany.Sundew => new[]{"Dew"},
+                    Botany.Lungwort => new[]{"Nectar"},
+                    _ => new[]{"Shot"}
+                };
+                payload=System.Array.ConvertAll(names,name=>System.Array.Find(bones,b=>b.name==name));
+            }
+            float elapsed=plant.type.interval-plant.timer;
+            float phase=plant.type.AttackPhase(elapsed,AttackDuration);
+            Sample(Attack,phase);
+            released=phase<plant.type.ReloadPhase ? payload.Length-plant.remaining : 0;
+        }
+
         void LateUpdate()
         {
             // The animation writes a fresh pose every frame, including after a bite.
+            for(int i=0;i<released;i++)payload[i].localScale=Vector3.one*.001f;
             for(int i=0;i<usedPlates;i++)stock[i].localScale=Vector3.one*.001f;
             for(int i=0;i<missing;i++)tiles[i].localScale=Vector3.one*.002f;
             if(flame && flame.enabled) flame.transform.position=glass.bounds.center;
@@ -147,9 +174,12 @@ namespace Daybreak
         {
             if(w.addedArmor>0 && !extra)
             {
-                extra=Instantiate(w.plating.plate,transform);
-                extra.transform.localPosition=new Vector3(0,1.09f,-.243f);
-                extra.transform.localRotation=Quaternion.identity;
+                // Use the rest pose so the initial stride or bite cannot shift the mounting point.
+                const string spine="Rig/Root/Pelvis/Back";
+                var rest=w.type.prefab.GetComponent<ActorSkin>().animator.transform.Find(spine);
+                extra=Instantiate(w.plating.plate,animator.transform.Find(spine));
+                extra.transform.localPosition=rest.InverseTransformPoint(new Vector3(0,1.09f,-.243f));
+                extra.transform.localRotation=Quaternion.Inverse(rest.rotation);
             }
             if(extra)extra.SetActive(w.addedArmor>0);
         }
@@ -179,6 +209,28 @@ namespace Daybreak
 
         public float deathDuration;
         public float AttackDuration { get; private set; }
+        float walkLength, dashLength;
+
+        // Both gaits cover the same distance per cycle, including on the shorter courier clip.
+        public void Stride(float metresPerSecond,bool dash)
+        {
+            animator.speed=metresPerSecond*(dash ? dashLength : walkLength)/1.232f;
+            Play(dash ? Dash : Walk);
+        }
+
+        public void Bite(float remaining,float interval)
+        {
+            // Some attack clips last longer than the interval. Each new bite starts at zero
+            // even when there was no idle frame between the two hits.
+            float duration=Mathf.Min(interval,AttackDuration);
+            float elapsed=interval-remaining;
+            if(elapsed<duration) Sample(Attack,elapsed/duration);
+            else
+            {
+                animator.speed=1;
+                Play(Idle);
+            }
+        }
         int current;
         public static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
         public static readonly int Attack = Animator.StringToHash("Base Layer.Attack");
@@ -189,13 +241,18 @@ namespace Daybreak
         void Awake()
         {
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
+            {
                 if (clip.name == "Attack") AttackDuration = clip.length;
+                if (clip.name == "Walk") walkLength = clip.length;
+                if (clip.name == "Dash") dashLength = clip.length;
+            }
         }
 
         void OnEnable()
         {
-            missing=usedPlates=0;
+            missing=usedPlates=released=0;
             if(extra)extra.SetActive(false);
+            if(payload!=null)foreach(var joint in payload)joint.localScale=Vector3.one;
             if(stock!=null)foreach(var plate in stock)plate.localScale=Vector3.one;
             if(tiles!=null)foreach(var tile in tiles)tile.localScale=Vector3.one;
             current = 0;
@@ -210,6 +267,7 @@ namespace Daybreak
 
         public void Sample(int state,float phase)
         {
+            released=0;
             current=state;
             animator.speed=0;
             animator.Play(state,0,Mathf.Clamp01(phase));
@@ -218,6 +276,7 @@ namespace Daybreak
 
         public void Play(int state, bool restart = false)
         {
+            released=0;
             if (state == current && !restart) return;
             current = state;
             animator.Play(state, 0, 0);

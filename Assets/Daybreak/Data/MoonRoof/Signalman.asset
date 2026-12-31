@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Signalman
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 224681125591046313, guid: 12bd8ac27ada04848860b2bbbd2f3924, type: 3}
+  prefab: {fileID: 2144452293194373007, guid: ed4652351f5f061448cdd9600e8035fe, type: 3}
   trait: 18
   spawnCost: 5
   title: "\u0421\u0438\u0433\u043D\u0430\u043B\u044C\u0449\u0438\u043A"

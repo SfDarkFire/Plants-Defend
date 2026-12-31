@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Gardener
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 5336549141329484367, guid: 5c4453a1a0f22c54199184ed41b8f69c, type: 3}
+  prefab: {fileID: 3350105961953801878, guid: ff59632494a8fea4c868c89c6a59a921, type: 3}
   trait: 0
   spawnCost: 2
   title: "\u0421\u0430\u0434\u043E\u0432\u043D\u0438\u043A"

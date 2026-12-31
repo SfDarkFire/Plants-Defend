@@ -169,10 +169,13 @@ namespace Daybreak
                     }
                     if(level.roof && RoofPose(skin,e))continue;
                     if(level.backyard && PoolPose(skin,e)) continue;
-                    skin.animator.speed=e.biting || toll ? 1 : e.type.speed*e.stride/(e.dash>0 ? 2.31f : 1.32f);
-                    bool attacking = e.cooldown > e.type.biteDelay - skin.AttackDuration;
-                    skin.Play(toll ? ActorSkin.Attack : !e.biting ? (e.dash>0 ? ActorSkin.Dash : ActorSkin.Walk)
-                        : attacking ? ActorSkin.Attack : ActorSkin.Idle);
+                    if(toll)
+                    {
+                        skin.animator.speed=1;
+                        skin.Play(ActorSkin.Attack);
+                    }
+                    else if(e.biting)skin.Bite(e.cooldown,e.type.biteDelay);
+                    else skin.Stride(e.type.speed*e.stride,e.dash>0);
                     continue;
                 }
                 float swing = Mathf.Sin(e.age * 7.5f);
@@ -234,10 +237,10 @@ namespace Daybreak
                         skin.Sample(Recover,1-p.recovery/p.type.duration);
                         continue;
                     }
-                    if(p.type.Lobbed && p.type.ability!=Botany.Hazel && p.silenced<=0 &&
-                        p.timer>p.type.interval-skin.AttackDuration)
+                    if((p.type.Lobbed || p.type.ability is Botany.Sundew or Botany.Lungwort) &&
+                        p.silenced<=0 && p.timer>p.type.interval-skin.AttackDuration)
                     {
-                        skin.Sample(ActorSkin.Attack,(p.type.interval-p.timer)/skin.AttackDuration);
+                        skin.Throw(p);
                         continue;
                     }
                     bool action=p.type.Support || p.type.ability is Botany.Guard or Botany.Houseleek or Botany.Parasol ? p.recoil>0 :

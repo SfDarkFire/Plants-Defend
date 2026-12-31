@@ -46,6 +46,10 @@ namespace Daybreak.Tests
                 Assert.IsTrue(actor.plates.enabled);
                 Assert.IsTrue(actor.plates.HasPropertyBlock());
             }
+            var smith=System.Array.Find(game.campaign.enemies,e=>e.trait==Trait.Riveter);
+            row[0].plated=true;
+            row[0].plating=smith;
+            row[0].addedArmor=smith.tileHealth;
             foreach(var e in row) { e.armor=0; e.z=20; }
             yield return null;
             foreach(var actor in actors)
@@ -54,19 +58,62 @@ namespace Daybreak.Tests
                 Assert.IsFalse(actor.plates.HasPropertyBlock());
                 Assert.AreEqual(ActorSkin.Walk,actor.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
             }
+            var plate=System.Array.Find(game.GetComponentsInChildren<Transform>(),t=>t.name==smith.plate.name+"(Clone)");
+            Assert.True(plate);
+            Assert.AreEqual("Back",plate.parent.name);
+            float start=plate.position.z;
             game.Round.enemies.Clear();
             yield return new WaitForSeconds(1.38f);
+            foreach(var actor in actors)
+            {
+                Assert.True(actor.isActiveAndEnabled);
+                Assert.AreEqual(ActorSkin.Death,actor.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+            }
+            Assert.Less(plate.position.z,start-.1f);
+            yield return new WaitForSeconds(actors[0].deathDuration-1.38f+.1f);
             Assert.IsEmpty(game.GetComponentsInChildren<ActorSkin>());
             for(int i=0;i<row.Length;i++) Add(i,12);
             // The test resumes after Update. Wait for the Animator's first evaluation as well.
             yield return null;
             yield return null;
+            Assert.IsFalse(plate.gameObject.activeSelf);
             foreach(var actor in actors)
             {
                 Assert.IsTrue(actor.gameObject.activeSelf);
                 Assert.IsTrue(actor.plates.enabled);
                 Assert.AreEqual(ActorSkin.Walk,actor.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator LongBiteClipRestartsOnTheNextHit()
+        {
+            float speed=Time.timeScale;
+            try
+            {
+                Time.timeScale=0;
+                var battle=game.Round;
+                Assert.True(battle.Sow(level.plants[0],1,1));
+                var target=battle.grid[1,1];
+                var walker=Add(1,target.z+1);
+                void Advance(int ticks)
+                {
+                    for(int i=0;i<ticks;i++)battle.Step(1f/60,Vector3.one*100);
+                }
+                Advance(47);
+                yield return null;
+                var skin=game.transform.Find(walker.type.prefab.name+"(Clone)").GetComponent<ActorSkin>();
+                Assert.Greater(skin.AttackDuration,walker.type.biteDelay);
+                Assert.AreEqual(ActorSkin.Attack,skin.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+                Assert.Greater(skin.animator.GetCurrentAnimatorStateInfo(0).normalizedTime,.75f);
+                int hp=target.hp;
+                Advance(17);
+                yield return null;
+                Assert.AreEqual(hp-walker.type.bite,target.hp);
+                Assert.AreEqual(ActorSkin.Attack,skin.animator.GetCurrentAnimatorStateInfo(0).fullPathHash);
+                Assert.Less(skin.animator.GetCurrentAnimatorStateInfo(0).normalizedTime,.2f);
+            }
+            finally { Time.timeScale=speed; }
         }
 
         [UnityTest]

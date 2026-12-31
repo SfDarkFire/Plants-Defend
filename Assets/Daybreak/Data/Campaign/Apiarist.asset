@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Apiarist
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 6784891498163127123, guid: 7cce1b8f42618c14da0fb0b983e9224e, type: 3}
+  prefab: {fileID: 2440656942820731602, guid: 057a4e8c3715c2c4eb75a042dd3525ab, type: 3}
   trait: 3
   spawnCost: 3
   title: "\u041F\u0430\u0441\u0435\u0447\u043D\u0438\u043A"

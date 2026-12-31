@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Stovemaker
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 627927731972459129, guid: 5f5fa4deab9e9c4428c066c8f948c0a0, type: 3}
+  prefab: {fileID: 3666947920652067653, guid: 16488c40bf5f3be45bf56ecb86319fba, type: 3}
   trait: 16
   spawnCost: 18
   title: "\u041F\u0435\u0447\u043D\u0438\u043A"

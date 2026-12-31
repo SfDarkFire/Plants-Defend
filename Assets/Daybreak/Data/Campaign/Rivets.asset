@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55d9d7d87b4d51469c65040cb49f8d0, type: 3}
   m_Name: Rivets
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
-  prefab: {fileID: 6415430967739080935, guid: 4aa841103c329704ba3abca95bc9c6be, type: 3}
+  prefab: {fileID: 5117088902414534535, guid: c62b258f052f772419bb25fa1400ce5a, type: 3}
   trait: 1
   spawnCost: 3
   title: "\u041B\u0430\u0442\u043D\u0438\u043A"

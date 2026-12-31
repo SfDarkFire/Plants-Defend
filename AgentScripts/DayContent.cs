@@ -15,6 +15,60 @@ public static class DayContent
     static string folder=Data;
     const string Icons="Assets/Art/Portraits/";
     const string Art="Assets/Art/";
+    // Use the prefabs referenced by the approved room. Resolve once in the editor,
+    // never load the review scene or search for assets on the player's machine.
+    static readonly Lazy<Dictionary<string,GameObject>> cast=new(()=>AssetDatabase
+        .GetDependencies("Assets/Scenes/DaylightReview.unity")
+        .Where(p=>p.EndsWith("Actor.prefab")).Select(p=>Asset<GameObject>(p))
+        .ToDictionary(g=>g.name));
+    static GameObject Actor(string id)=>cast.Value[id+"Actor"];
+    const string Props=Art+"CampaignProps/";
+
+    public static string AdoptGallery()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        var c=Asset<GardenCampaign>(Data+"FrontYard.asset");
+        var kinds=c.catalog.Cast<ScriptableObject>().Concat(c.enemies).ToArray();
+        if(kinds.Length!=cast.Value.Count || kinds.Distinct().Count()!=kinds.Length ||
+            kinds.Any(k=>EditorUtility.IsDirty(k) || !Actor(k.name).GetComponent<ActorSkin>().animator))
+            throw new Exception("Check campaign, gallery and unsaved asset changes");
+        if(!AssetDatabase.IsValidFolder(Props.TrimEnd('/')))AssetDatabase.CreateFolder("Assets/Art","CampaignProps");
+        CrossingClips(c.enemies.Take(5));
+        foreach(var p in c.catalog)
+        {
+            p.prefab=Actor(p.name);
+            if(p.Lobbed)
+            {
+                string joint=p.ability switch {Botany.Rowan=>"Berry0",Botany.Hazel=>"Nut",_=>"Shot"};
+                p.projectile=Payload(p.prefab,p.name,joint,"Shot",Props);
+                ReleasePoints(p);
+            }
+            if(p.ability==Botany.Sundew)p.projectile=Payload(p.prefab,p.name,"Dew","Shot",Props);
+            if(p.ability==Botany.Lungwort)p.projectile=Payload(p.prefab,p.name,"Nectar","Drop",Props);
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssetIfDirty(p);
+        }
+        foreach(var e in c.enemies)
+        {
+            e.prefab=Actor(e.name);
+            if(e.trait==Trait.Riveter)e.plate=Payload(e.prefab,e.name,"Plate2","Plate",Props);
+            EditorUtility.SetDirty(e);
+            AssetDatabase.SaveAssetIfDirty(e);
+        }
+        return $"{c.catalog.Length} plants, {c.enemies.Length} enemies, {c.levels.Length} levels";
+    }
+
+    public static void GalleryPortraits()
+    {
+        if(EditorApplication.isPlaying || SceneManager.GetActiveScene().isDirty)throw new Exception("Clean editor required");
+        Portraits(charactersOnly:true);
+        Portraits(night:true);
+        Portraits(pool:true);
+        Portraits(mist:true);
+        Portraits(roof:true);
+        Portraits(moon:true);
+    }
+
     static T Asset<T>(string path) where T:Object
     {
         var a=AssetDatabase.LoadAssetAtPath<T>(path);
@@ -61,7 +115,7 @@ public static class DayContent
         Write(tex,name);
     }
     static bool Ring(float x,float y,float a,float b,float r) => (x-a)*(x-a)+(y-b)*(y-b)<r*r;
-    static void Portraits(bool night=false,bool pool=false,bool mist=false,bool roof=false,bool moon=false)
+    static void Portraits(bool night=false,bool pool=false,bool mist=false,bool roof=false,bool moon=false,bool charactersOnly=false)
     {
         if(!AssetDatabase.IsValidFolder("Assets/Art/Portraits"))AssetDatabase.CreateFolder("Assets/Art","Portraits");
         var tmp=EditorSceneManager.NewPreviewScene();
@@ -83,7 +137,7 @@ public static class DayContent
             key.transform.eulerAngles=new Vector3(42,27,0);
             void Draw(string id,float center,float size,float yaw)
             {
-                var asset=Asset<GameObject>(Art+id+"Actor.prefab");
+                var asset=Actor(id);
                 var actor=(GameObject)PrefabUtility.InstantiatePrefab(asset,tmp);
                 actor.transform.rotation=Quaternion.Euler(0,yaw,0);
                 cam.orthographicSize=size;
@@ -99,27 +153,27 @@ public static class DayContent
             }
             if(moon)
             {
-                Draw("Starleaf",.89f,.98f,174);
-                Draw("Sparkcone",.704f,.81f,170);
-                Draw("Pomegranate",.98f,1.12f,167);
-                Draw("Parasol",.763f,.92f,171);
-                Draw("Lungwort",.71f,.91f,178);
+                Draw("Starleaf",.922f,1.022f,174);
+                Draw("Sparkcone",.79f,.908f,170);
+                Draw("Pomegranate",.939f,1.05f,167);
+                Draw("Parasol",.77f,.947f,171);
+                Draw("Lungwort",.762f,.904f,178);
                 Draw("Riveter",1.56f,.89f,159);
                 Draw("Signalman",1.52f,.83f,162);
-                Draw("Flywheel",13.15f,8.35f,180);
+                // The boss keeps his original portrait.
                 cam.targetTexture=null;
                 return;
             }
             if(roof)
             {
-                Draw("Rowan",.87f,.95f,171);
-                Draw("ResinPine",.81f,.864f,168);
+                Draw("Rowan",.81f,.902f,171);
+                Draw("ResinPine",.886f,.981f,168);
                 Draw("Houseleek",.336f,.82f,169);
-                Draw("Thistle",.887f,.974f,176);
-                Draw("Firepoppy",.787f,.898f,168);
+                Draw("Thistle",1.015f,1.125f,176);
+                Draw("Firepoppy",.843f,.964f,168);
                 Draw("Roofer",1.56f,.76f,159);
                 Draw("Sweep",1.585f,.808f,191);
-                Draw("Stovemaker",2.84f,1.43f,165);
+                Draw("Stovemaker",2.91f,1.577f,165);
                 cam.targetTexture=null;
                 return;
             }
@@ -127,9 +181,9 @@ public static class DayContent
             {
                 Draw("Sundew",.759f,.886f,170);
                 Draw("Cattail",.733f,.958f,176);
-                Draw("Windflower",.91f,.93f,172);
-                Draw("Hazel",.698f,.773f,161);
-                Draw("Rootpot",.256f,.883f,178);
+                Draw("Windflower",.974f,1.052f,172);
+                Draw("Hazel",.764f,.842f,161);
+                Draw("Rootpot",.324f,.953f,178);
                 Draw("MistBrewer",1.56f,.793f,145);
                 Draw("Bobber",1.54f,.838f,191);
                 Draw("Organist",1.486f,.812f,158);
@@ -138,42 +192,42 @@ public static class DayContent
             }
             if(pool)
             {
-                Draw("Arrowleaf",.826f,.94f,155);
-                Draw("Bladderwort",.776f,.89f,166);
+                Draw("Arrowleaf",.83f,1.03f,155);
+                Draw("Bladderwort",.796f,.937f,166);
                 Draw("Pitcher",.75f,.89f,195);
-                Draw("Thunderpear",.82f,.891f,176);
+                Draw("Thunderpear",.907f,1.021f,176);
                 Draw("Physalis",.858f,.95f,160);
-                Draw("Oarsman",1.56f,.835f,197);
-                Draw("Diver",1.594f,.84f,198);
-                Draw("Skimmer",1.56f,.868f,163);
+                Draw("Oarsman",1.635f,.873f,197);
+                Draw("Diver",1.631f,.88f,198);
+                Draw("Skimmer",1.61f,.929f,163);
                 cam.targetTexture=null;
                 return;
             }
             if(night)
             {
                 Draw("Mooncap",.78f,.828f,172);
-                Draw("Spore",.723f,.744f,162);
-                Draw("Inkcap",.751f,.781f,169);
-                Draw("Shieldcap",.693f,.77f,167);
-                Draw("Floatbud",.313f,.79f,166);
-                Draw("Lamplighter",1.635f,.729f,198);
-                Draw("Sleepwalker",1.598f,.776f,195);
-                Draw("Bellringer",1.578f,.832f,206);
+                Draw("Spore",.822f,.988f,162);
+                Draw("Inkcap",.79f,.89f,169);
+                Draw("Shieldcap",.746f,.836f,167);
+                Draw("Floatbud",.313f,.841f,166);
+                Draw("Lamplighter",1.676f,.79f,198);
+                Draw("Sleepwalker",1.657f,.864f,195);
+                Draw("Bellringer",1.612f,.935f,206);
                 cam.targetTexture=null;
                 return;
             }
-            Draw("Halo",1.17f,.8f,164);
-            Draw("Pod",.83f,.79f,145);
-            Draw("Bastion",.717f,.76f,168);
-            Draw("Chime",.934f,.719f,166);
-            Draw("Ember",1.01f,.78f,167);
-            Draw("Thorn",.51f,.769f,163);
-            Draw("Duet",.973f,.78f,172);
-            Draw("Gardener",1.67f,.65f,202);
-            Draw("Rivets",1.593f,.712f,202);
+            Draw("Halo",1.04f,1.092f,164);
+            Draw("Pod",.80f,.92f,145);
+            Draw("Bastion",.75f,.82f,168);
+            Draw("Chime",.85f,.935f,166);
+            Draw("Ember",.928f,1.018f,167);
+            Draw("Thorn",.53f,.928f,163);
+            Draw("Duet",.925f,.89f,172);
+            Draw("Gardener",1.72f,.731f,202);
+            Draw("Rivets",1.649f,.767f,202);
             Draw("Courier",1.667f,.687f,202);
-            Draw("Apiarist",1.61f,.765f,202);
-            Draw("Potter",1.807f,.82f,202);
+            Draw("Apiarist",1.65f,.786f,202);
+            Draw("Potter",1.87f,.9f,202);
             cam.targetTexture=null;
         }
         finally
@@ -182,6 +236,7 @@ public static class DayContent
             RenderTexture.ReleaseTemporary(rt);
             EditorSceneManager.ClosePreviewScene(tmp);
         }
+        if(charactersOnly)return;
         Icon("Pennant",(x,y)=>x>.164f && ((x<.277f && y<.95f) || (x<.927f && Math.Abs(y-.674f)<.303f*(.93f-x)/.68f)));
         Icon("Lock",(x,y)=> (x>.183f && x<.817f && y>.084f && y<.552f) ||
             y>=.49f && Ring(x,y,.5f,.63f,.253f) && !Ring(x,y,.5f,.63f,.132f));
@@ -196,7 +251,7 @@ public static class DayContent
     {
         var p=Config<PlantType>(id);
         p.title=name;p.description=desc;p.ability=ability;
-        p.prefab=Asset<GameObject>(Art+id+"Actor.prefab");
+        p.prefab=Actor(id);
         p.portrait=Asset<Sprite>(Icons+id+".png");
         p.price=cost;p.health=hp;p.damage=power;p.interval=rate;
         p.radius=radius;p.duration=duration;p.factor=factor;p.firstProduction=12;
@@ -207,7 +262,7 @@ public static class DayContent
     {
         var e=Config<EnemyType>(id);
         e.title=name;e.description=desc;e.trait=trait;
-        e.prefab=Asset<GameObject>(Art+id+"Actor.prefab");
+        e.prefab=Actor(id);
         e.portrait=Asset<Sprite>(Icons+id+".png");
         e.health=hp;e.armor=armour;e.speed=speed;e.bite=bite;e.biteDelay=.95f;e.reach=1.62f;
         e.boost=boost;e.radius=range;e.splash=splash;
@@ -423,34 +478,74 @@ public static class DayContent
         return prefab;
     }
 
+    // The oar reaches the floor before a boot on part of the climb. Bake the vertical
+    // correction once using the common boots of the five walkers, without the oar.
+    static void GroundSteps(Animator source,AnimationClip clip)
+    {
+        var scene=EditorSceneManager.NewPreviewScene();
+        var mesh=new Mesh();
+        try
+        {
+            var obj=(GameObject)PrefabUtility.InstantiatePrefab(source.transform.root.gameObject,scene);
+            var body=obj.GetComponentsInChildren<SkinnedMeshRenderer>().Single(r=>r.name!="Plates");
+            var animator=obj.GetComponent<ActorSkin>().animator;
+            var root=animator.transform.Find("Rig/Root");
+            int frames=Mathf.RoundToInt(clip.length*clip.frameRate);
+            var keys=new Keyframe[frames+1];
+            for(int i=0;i<=frames;i++)
+            {
+                float t=i/clip.frameRate;
+                clip.SampleAnimation(animator.gameObject,t);
+                body.BakeMesh(mesh);
+                var matrix=body.transform.localToWorldMatrix;
+                float floor=mesh.vertices.Min(v=>matrix.MultiplyPoint3x4(v).y);
+                float rise=root.parent.InverseTransformVector(Vector3.up*floor).z;
+                keys[i]=new Keyframe(t,root.localPosition.z-rise);
+            }
+            var curve=new AnimationCurve(keys);
+            for(int i=0;i<keys.Length;i++)
+            {
+                AnimationUtility.SetKeyLeftTangentMode(curve,i,AnimationUtility.TangentMode.ClampedAuto);
+                AnimationUtility.SetKeyRightTangentMode(curve,i,AnimationUtility.TangentMode.ClampedAuto);
+            }
+            AnimationUtility.SetEditorCurve(clip,EditorCurveBinding.FloatCurve("Rig/Root",typeof(Transform),"m_LocalPosition.z"),curve);
+        }
+        finally { Object.DestroyImmediate(mesh);EditorSceneManager.ClosePreviewScene(scene); }
+    }
+
     // The daylight crew has the same lower-body rig. Only copy shared bones, never
     // the oarsman's arm/prop translations. Keep these clips on the five controllers.
     static void CrossingClips(IEnumerable<EnemyType> enemies)
     {
-        var clips=Asset<GameObject>(Art+"OarsmanActor.prefab").GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips;
+        var clips=Actor("Oarsman").GetComponent<ActorSkin>().animator.runtimeAnimatorController.animationClips;
+        var crew=enemies.Select(e=>Actor(e.name).GetComponent<ActorSkin>().animator).ToArray();
         foreach(var name in new[]{"Climb","Descend"})
         {
             var original=clips.Single(c=>c.name==name);
-            var path=Art+name+".anim";
+            var path=Art+"Daylight/"+name+".anim";
             var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
             if(!clip) AssetDatabase.CreateAsset(clip=new AnimationClip(),path);
             clip.ClearCurves();
             clip.frameRate=original.frameRate;
             var bindings=AnimationUtility.GetCurveBindings(original)
+                .Where(b=>crew.All(a=>a.transform.Find(b.path)))
                 .Where(b=>!b.path.Contains("/Arm_") || b.propertyName.Contains("Rotation")).ToArray();
             AnimationUtility.SetEditorCurves(clip,bindings,bindings.Select(b=>AnimationUtility.GetEditorCurve(original,b)).ToArray());
+            GroundSteps(crew[0],clip);
             var settings=AnimationUtility.GetAnimationClipSettings(clip);
             settings.loopTime=true;
             AnimationUtility.SetAnimationClipSettings(clip,settings);
             EditorUtility.SetDirty(clip);
-            foreach(var e in enemies)
+            AssetDatabase.SaveAssetIfDirty(clip);
+            foreach(var a in crew)
             {
-                var ctrl=(UnityEditor.Animations.AnimatorController)e.prefab.GetComponent<ActorSkin>().animator.runtimeAnimatorController;
+                var ctrl=(UnityEditor.Animations.AnimatorController)a.runtimeAnimatorController;
                 var sm=ctrl.layers[0].stateMachine;
                 var state=sm.states.Select(s=>s.state).FirstOrDefault(s=>s.name==name) ??
                     sm.AddState(name,new Vector3(535,name=="Climb"?50:130,0));
                 state.motion=clip;
                 EditorUtility.SetDirty(ctrl);
+                AssetDatabase.SaveAssetIfDirty(ctrl);
             }
         }
     }
@@ -554,7 +649,7 @@ public static class DayContent
     };
 
     // Preserve the actual painted bead and the ridges of the nut in flight.
-    static GameObject Payload(PlantType kind,string bone) => Payload(kind.prefab,kind.name,bone);
+    static GameObject Payload(PlantType kind,string bone) => Payload(kind.prefab,kind.name,bone,"Shot",Props);
 
     public static string RoofShots()
     {
@@ -598,7 +693,7 @@ public static class DayContent
         return AssetDatabase.GetAssetPath(berry);
     }
 
-    static GameObject Payload(GameObject actor,string species,string bone,string suffix="Shot")
+    static GameObject Payload(GameObject actor,string species,string bone,string suffix="Shot",string folderPath=Art)
     {
         var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
         var source=skin.sharedMesh;
@@ -607,7 +702,7 @@ public static class DayContent
         var weights=source.boneWeights;
         var ids=Enumerable.Range(0,weights.Length).Where(i=>weights[i].boneIndex0==joint).ToArray();
         var lookup=ids.Select((v,i)=>(v,i)).ToDictionary(pair=>pair.v,pair=>pair.i);
-        string name=species+suffix, path=Art+name+".asset";
+        string name=species+suffix, path=folderPath+name+".asset";
         var mesh=AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if(!mesh) {mesh=new Mesh{name=name};AssetDatabase.CreateAsset(mesh,path);}
         mesh.Clear();
@@ -621,6 +716,7 @@ public static class DayContent
         mesh.triangles=source.triangles.Where(lookup.ContainsKey).Select(i=>lookup[i]).ToArray();
         if(mesh.bounds.size.y<.2f || mesh.bounds.size.y>(species=="Pomegranate" ? .8f : species=="Starleaf" ? .69f : .6f)) throw new Exception(name+" "+mesh.bounds);
         EditorUtility.SetDirty(mesh);
+        AssetDatabase.SaveAssetIfDirty(mesh);
         var sandbox=EditorSceneManager.NewPreviewScene();
         try
         {
@@ -628,7 +724,7 @@ public static class DayContent
             SceneManager.MoveGameObjectToScene(item,sandbox);
             item.GetComponent<MeshFilter>().sharedMesh=mesh;
             item.GetComponent<MeshRenderer>().sharedMaterial=skin.sharedMaterial;
-            return PrefabUtility.SaveAsPrefabAsset(item,Art+name+".prefab");
+            return PrefabUtility.SaveAsPrefabAsset(item,folderPath+name+".prefab");
         }
         finally { EditorSceneManager.ClosePreviewScene(sandbox); }
     }
@@ -656,6 +752,7 @@ public static class DayContent
             nut.secondDelay=.3f;
             nut.bounceChance=.35f;
             nut.projectile=Payload(nut,"Nut");
+            ReleasePoints(nut);
             var pot=Plant("Rootpot","Корневик","Опора на земле. Запас прочности",Botany.Rootpot,45,250,0,1);
             var rewards=new[]{dew,reed,wind,nut,pot};
             c.catalog=c.catalog.Take(17).Concat(rewards).ToArray();
@@ -796,8 +893,9 @@ public static class DayContent
             for(int i=0;i<plant.releases.Length;i++)
             {
                 float t=triple?.4f+plant.secondDelay*i:plant.secondDelay;
-                attack.SampleAnimation(animator.gameObject,t);
-                plant.releases[i]=bones.Single(b=>b.name==(triple?"Berry"+i:"Shot")).position;
+                attack.SampleAnimation(animator.gameObject,plant.AttackPhase(t,attack.length)*attack.length);
+                plant.releases[i]=bones.Single(b=>b.name==(triple?"Berry"+i:
+                    plant.ability==Botany.Hazel?"Nut":"Shot")).position;
             }
         }
         finally {EditorSceneManager.ClosePreviewScene(scene);}
@@ -837,13 +935,13 @@ public static class DayContent
             var cover=Plant("Parasol","Зонтичник","Спасает соседей от машины",Botany.Parasol,85,710,0,1.5f);
             var dew=Plant("Lungwort","Медуница","20 энергии за 3 врагов",Botany.Lungwort,65,90,0,1.6f);
             dew.secondDelay=25f/30;dew.healing=20;
-            dew.projectile=Asset<GameObject>(Art+"LungwortDrop.prefab");
+            dew.projectile=Asset<GameObject>(Props+"LungwortDrop.prefab");
             var rewards=new[]{star,cone,heavy,cover,dew};
             foreach(var p in rewards)
             {
                 if(p.Lobbed)
                 {
-                    p.projectile=Asset<GameObject>(Art+p.name+"Shot.prefab");
+                    p.projectile=Asset<GameObject>(Props+p.name+"Shot.prefab");
                     ReleasePoints(p);
                 }
                 AssetDatabase.SaveAssetIfDirty(p);
@@ -851,7 +949,7 @@ public static class DayContent
             c.catalog=c.catalog.Take(27).Concat(rewards).ToArray();
             var smith=Enemy("Riveter","Клепальщик","Раздаёт 3 пластины брони",Trait.Riveter,195,0,1.19f,28,1,2);
             smith.tileHealth=90;smith.catches=3;smith.ringInterval=3;smith.preparation=.99f;
-            smith.plate=Asset<GameObject>(Art+"RiveterPlate.prefab");
+            smith.plate=Asset<GameObject>(Props+"RiveterPlate.prefab");
             var signal=Enemy("Signalman","Сигнальщик","Все линии быстрее на 30%",Trait.Signalman,162,0,1.21f,25,1.3f);
             signal.preparation=.86f;signal.ringInterval=11;signal.duration=4;
             AssetDatabase.SaveAssetIfDirty(smith);AssetDatabase.SaveAssetIfDirty(signal);
@@ -930,7 +1028,7 @@ public static class DayContent
             var rewards=new[]{rowan,resin,guard,burr,poppy};
             foreach(var p in rewards.Where(p=>p.Lobbed))
             {
-                p.projectile=Asset<GameObject>(Art+p.name+"Shot.prefab");
+                p.projectile=Asset<GameObject>(Props+p.name+"Shot.prefab");
                 if(p!=rowan)p.secondDelay=.6f;
                 ReleasePoints(p);
             }
