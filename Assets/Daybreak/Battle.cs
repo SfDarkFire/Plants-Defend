@@ -93,19 +93,20 @@ namespace Daybreak
         public IReadOnlyList<int> LaneOrder { get; }
         readonly Arrival[] timed;
         Arrival[] Queue => timed ?? level.waves[WaveIndex].arrivals;
-        public int NextLane => arrival < Queue.Length ? Queue[arrival].lane : -1;
-        public float NextAt => arrival < Queue.Length ? Queue[arrival].delay : float.PositiveInfinity;
-        public int Sent => level.finale ? Deployed : arrival;
-        public int Total => level.finale ? Sent : Queue.Length;
-        public float EndAt => Queue.Length>0 ? Queue[Queue.Length-1].delay : 0;
+        public SpawnDirector Spawner { get; }
+        public int NextLane => Spawner?.Lane ?? (arrival < Queue.Length ? Queue[arrival].lane : -1);
+        public float NextAt => Spawner?.NextAt ?? (arrival < Queue.Length ? Queue[arrival].delay : float.PositiveInfinity);
+        public int Sent => level.finale ? Deployed : Spawner?.Sent ?? arrival;
+        public int Total => level.finale || Spawner!=null ? Sent : Queue.Length;
+        public float EndAt => Spawner!=null ? level.schedule.flags[^1] : Queue.Length>0 ? Queue[^1].delay : 0;
         public int FlagsPassed { get; private set; }
-        public float Progress => level.finale ? 1-(float)BossHP/level.finale.health : arrival==Queue.Length ? 1 :
-            Mathf.Clamp01(TimeInWave / Mathf.Max(.001f,Queue[Queue.Length-1].delay));
+        public float Progress => level.finale ? 1-(float)BossHP/level.finale.health :
+            Spawner!=null ? Mathf.Clamp01(TimeInWave/EndAt) : arrival==Queue.Length ? 1 :
+            Mathf.Clamp01(TimeInWave / Mathf.Max(.001f,EndAt));
         int arrival, skyIndex;
         float skyTimer = 1;
 
-        // Keep simultaneous groups spread across distinct lanes. On a retry, a single
-        // random cycle of the last layout moves every formation to a different lane.
+        // Randomize the opening lane and tie order. The finale uses the full rotation.
         static int[] ShuffleLanes(int count, IReadOnlyList<int> previous)
         {
             bool retry = previous != null && previous.Count == count;
@@ -119,7 +120,7 @@ namespace Daybreak
             return lanes;
         }
 
-        public Battle(YardLevel level, IReadOnlyList<int> previousLanes = null)
+        public Battle(YardLevel level, IReadOnlyList<int> previousLanes = null, Difficulty difficulty = Difficulty.Normal)
         {
             this.level = level;
             Energy = level.startEnergy;
@@ -129,9 +130,15 @@ namespace Daybreak
             mowerTime = new float[level.lanes];
             if (level.schedule)
             {
-                LaneOrder = level.backyard ? TerrainOrder(level,previousLanes) : ShuffleLanes(level.lanes,previousLanes);
-                timed = level.schedule.Timeline();
-                for (int i = 0; i < timed.Length; i++) timed[i].lane = LaneOrder[timed[i].lane];
+                var order = level.backyard ? TerrainOrder(level,previousLanes) : ShuffleLanes(level.lanes,previousLanes);
+                LaneOrder = order;
+                if (!level.finale && level.schedule.UsesBudget)
+                    Spawner=new SpawnDirector(level,order,difficulty,Random.Range(0,int.MaxValue),Spawn);
+                else
+                {
+                    timed = level.schedule.Timeline();
+                    for (int i = 0; i < timed.Length; i++) timed[i].lane = LaneOrder[timed[i].lane];
+                }
             }
             else TimeInWave=-level.waves[0].preparation;
             skyTimer=level.firstSky;
@@ -193,6 +200,14 @@ namespace Daybreak
             plants.Remove(plant);
         }
 
+        void Spawn(Arrival a)
+        {
+            enemies.Add(new Walker { lane = a.lane, z = level.spawn, type = a.type,
+                hp = a.type.health, armor = a.type.armor, crossing=level.backyard || level.roof,
+                tiles=a.type.trait==Trait.Roofer ? 3 : 0,
+                nets=a.type.catches,diveWait=a.type.firstDive });
+        }
+
         public void Step(float dt, Vector3 player)
         {
             if (Outcome != Result.Playing) return;
@@ -200,20 +215,23 @@ namespace Daybreak
             for (int i = 0; i < mowerTime.Length; i++)
                 mowerTime[i] = Mathf.Max(0, mowerTime[i] - dt);
 
-            if (timed!=null)
+            if(Spawner!=null)
             {
-                var flags=level.schedule.flags;
-                while(FlagsPassed<flags.Length && TimeInWave>=flags[FlagsPassed]) FlagsPassed++;
+                Spawner.Advance(TimeInWave);
+                FlagsPassed=Spawner.Flags;
                 WaveIndex=Mathf.Max(0,FlagsPassed-1);
             }
-            if(level.finale)TickRobot(dt);
-            while (!level.finale && arrival < Queue.Length && TimeInWave >= Queue[arrival].delay)
+            else
             {
-                Arrival a = Queue[arrival++];
-                enemies.Add(new Walker { lane = a.lane, z = level.spawn, type = a.type,
-                    hp = a.type.health, armor = a.type.armor, crossing=level.backyard || level.roof,
-                    tiles=a.type.trait==Trait.Roofer ? 3 : 0,
-                    nets=a.type.catches,diveWait=a.type.firstDive });
+                if(timed!=null)
+                {
+                    var flags=level.schedule.flags;
+                    while(FlagsPassed<flags.Length && TimeInWave>=flags[FlagsPassed]) FlagsPassed++;
+                    WaveIndex=Mathf.Max(0,FlagsPassed-1);
+                }
+                if(level.finale)TickRobot(dt);
+                while (!level.finale && arrival < Queue.Length && TimeInWave >= Queue[arrival].delay)
+                    Spawn(Queue[arrival++]);
             }
 
             for(int i=links.Count-1;i>=0;i--)
@@ -229,9 +247,9 @@ namespace Daybreak
             Produce(dt, player);
             Fire(dt);
             Advance(dt);
-            if (Outcome != Result.Playing || enemies.Count != 0 || arrival < Queue.Length ||
+            if (Outcome != Result.Playing || enemies.Count != 0 || (Spawner!=null ? !Spawner.Finished : arrival < Queue.Length) ||
                 (level.finale && !ShutdownComplete)) return;
-            if (timed!=null || WaveIndex + 1 == level.waves.Length)
+            if (level.schedule || WaveIndex + 1 == level.waves.Length)
             {
                 shots.Clear();
                 Outcome = Result.Victory;
@@ -261,7 +279,7 @@ namespace Daybreak
                 s.age += dt;
                 float ready=s.falling ? 1.2f : 0;
                 if (s.age < ready) continue;
-                if (s.age >= (timed==null ? 24 : level.lifetime+ready))
+                if (s.age >= (!level.schedule ? 24 : level.lifetime+ready))
                 {
                     drops.RemoveAt(i);
                     continue;

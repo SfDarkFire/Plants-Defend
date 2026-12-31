@@ -119,7 +119,7 @@ namespace Daybreak
             conditions.color=l.night ? new Color32(138,216,255,255) : amber;
             clear.interactable=game.hand.Count>0;
             loadTitle.text=$"{game.LevelIndex+1:00}   {l.title}";
-            loadInfo.text=l.finale?$"Энергия {l.startEnergy}   •   Финальный бой":$"Энергия {l.startEnergy}  •  Флагов {l.schedule.flags.Length}  •  Врагов {l.schedule.Timeline().Length}";
+            loadInfo.text=l.finale?$"Энергия {l.startEnergy}   •   Финальный бой":$"Энергия {l.startEnergy}  •  Флагов {l.schedule.flags.Length}  •  {GameDifficulty.Name(game.Mode)}";
             for(int i=0;i<ui.options.Length;i++)
             {
                 var plant=game.Roster[i];
@@ -144,7 +144,7 @@ namespace Daybreak
             }
             foreach(var kind in game.campaign.enemies)
             {
-                if(l.finale?System.Array.IndexOf(l.finale.crew,kind)<0:!System.Array.Exists(l.schedule.arrivals,a=>a.type==kind)) continue;
+                if(l.finale?System.Array.IndexOf(l.finale.crew,kind)<0:!l.schedule.budget.Contains(kind)) continue;
                 enemies[slot].sprite=kind.portrait;
                 risks[slot++].text=$"<b>{kind.title}</b>\n<color=#BCDAD6>{kind.description}</color>";
             }
@@ -290,9 +290,10 @@ namespace Daybreak
                 return;
             }
             float remaining=b.NextAt-b.TimeInWave;
-            bool warning=remaining<=4 && b.NextLane>=0 &&
-                (!game.level.Foggy || (b.FlagsPassed<game.level.schedule.flags.Length &&
-                 Mathf.Abs(game.level.schedule.flags[b.FlagsPassed]-b.NextAt)<.01f));
+            var flagsAt=game.level.schedule.flags;
+            float untilFlag=b.FlagsPassed<flagsAt.Length ? flagsAt[b.FlagsPassed]-b.TimeInWave : float.PositiveInfinity;
+            bool waveSoon=untilFlag<=4;
+            bool warning=waveSoon || (remaining<=4 && b.NextLane>=0 && !game.level.Foggy);
             alert.SetActive(danger>=0 || warning);
             bearing.gameObject.SetActive(danger>=0);
             if(danger>=0)
@@ -305,9 +306,8 @@ namespace Daybreak
             }
             else if(warning)
             {
-                var f=game.level.schedule.flags;
-                if(b.FlagsPassed<f.Length && Mathf.Abs(f[b.FlagsPassed]-b.NextAt)<.01f)
-                    imminent.SetText("Волна через {0} с",Mathf.Ceil(remaining));
+                if(waveSoon)
+                    imminent.SetText("Волна через {0} с",Mathf.Ceil(untilFlag));
                 else imminent.SetText("Линия {0}   •   {1} с",b.NextLane+1,Mathf.Ceil(remaining));
             }
             imminent.color=danger>=0?coral:amber;

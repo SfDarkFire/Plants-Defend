@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
   prefab: {fileID: 3973574277343909979, guid: e19836fb4de4ce24fb74bfd1ffaa7329, type: 3}
   trait: 6
+  spawnCost: 4
   title: "\u041B\u0443\u043D\u0430\u0442\u0438\u043A"
   description: "\u0420\u044B\u0432\u043E\u043A \u0431\u0435\u0437 \u043F\u043E\u0434\u0443\u0448\u043A\u0438"
   portrait: {fileID: 21300000, guid: bdd962fdb7cf35941b3567f1c826c6d6, type: 3}
@@ -22,6 +23,15 @@ MonoBehaviour:
   duration: 2.2
   ringInterval: 0
   splash: 0
+  catches: 0
+  healing: 0
+  preparation: 0
+  openAt: 0
+  closeAt: 0
+  tileHealth: 0
+  plate: {fileID: 0}
+  waterPeriod: 0
+  firstDive: 0
   health: 90
   armor: 60
   bite: 22

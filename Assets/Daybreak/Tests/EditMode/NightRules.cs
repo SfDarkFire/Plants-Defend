@@ -64,6 +64,7 @@ namespace Daybreak.Tests
             try
             {
                 // Isolate plant production without granting the player extra energy.
+                wave.budget=null;
                 wave.arrivals=new[]{new Arrival { delay=120,lane=2,count=1,type=wave.arrivals[0].type }};
                 level.schedule=wave;
                 if(night) level.skyPeriod=0;

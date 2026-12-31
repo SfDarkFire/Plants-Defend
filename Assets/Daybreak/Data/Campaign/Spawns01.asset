@@ -82,3 +82,16 @@ MonoBehaviour:
   flags:
   - 75
   - 123
+  budget:
+    firstAt: 24
+    income:
+    - 0.07875117
+    - 0.12757689
+    grants:
+    - 4.6493998
+    - 10.1105995
+    roster:
+    - enemy: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+      weight: 13
+      afterFlags: 0
+    finalGuest: {fileID: 0}

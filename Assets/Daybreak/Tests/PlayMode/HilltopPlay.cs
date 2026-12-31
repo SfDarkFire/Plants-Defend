@@ -74,6 +74,56 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
+        public IEnumerator VaseSupportsCancelSaveAndCampaignDifficulty()
+        {
+            bool had=PlayerPrefs.HasKey(GameDifficulty.Key);
+            int old=PlayerPrefs.GetInt(GameDifficulty.Key);
+            try
+            {
+                GameDifficulty.Save(Difficulty.Normal);
+                menu.eye.transform.LookAt(menu.plaque.bounds.center);
+                yield return null;
+                Assert.AreSame(menu.plaque,menu.Hovered);
+                Assert.AreEqual("Настройки",menu.action.text);
+                yield return Tap(Key.E);
+                var panel=menu.settings;
+                Assert.True(panel.gameObject.activeSelf);
+                var from=menu.eye.transform.position;
+                yield return Tap(Key.S);
+                Assert.AreEqual(from,menu.eye.transform.position);
+                Assert.AreEqual(Difficulty.Increased,panel.Draft);
+                yield return Tap(Key.Escape);
+                Assert.AreEqual(Difficulty.Normal,GameDifficulty.Selected);
+                yield return Tap(Key.E);
+                panel.choices[2].onClick.Invoke();
+                Assert.AreEqual(Difficulty.Hard,panel.Draft);
+                yield return Tap(Key.DownArrow);
+                Assert.AreEqual(Difficulty.HardMod,panel.Draft);
+                yield return Tap(Key.E);
+                Assert.False(panel.gameObject.activeSelf);
+                Assert.AreEqual(Difficulty.HardMod,GameDifficulty.Selected);
+                yield return Tap(Key.E);
+                Assert.AreEqual(Difficulty.HardMod,panel.Draft);
+                panel.cancel.onClick.Invoke();
+                menu.eye.transform.LookAt(menu.adventure.bounds.center);
+                yield return null;
+                yield return Tap(Key.E);
+                for(int i=0;i<600 && menu;i++)yield return null;
+                var game=Object.FindAnyObjectByType<YardGame>();
+                Assert.AreEqual(Difficulty.HardMod,game.Mode);
+                game.PickLevel(0);
+                game.Begin();
+                Assert.AreEqual(game.level.schedule.budget.income[0]*2,game.Round.Spawner.Rate);
+            }
+            finally
+            {
+                if(had)PlayerPrefs.SetInt(GameDifficulty.Key,old);
+                else PlayerPrefs.DeleteKey(GameDifficulty.Key);
+                PlayerPrefs.Save();
+            }
+        }
+
+        [UnityTest]
         public IEnumerator PlayFromStoneThenReturnThroughMap()
         {
             menu.eye.transform.LookAt(menu.adventure.bounds.center);

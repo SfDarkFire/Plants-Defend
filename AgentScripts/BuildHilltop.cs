@@ -308,6 +308,132 @@ public static class BuildHilltop
         events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
     }
 
+    static void DifficultyPanel(HilltopMenu menu)
+    {
+        menu.vase=menu.stone.Find("Porcelain").GetComponent<Renderer>();
+        menu.plaque=menu.stone.Find("Preferences").GetComponent<Renderer>();
+        var corner=Asset<Sprite>("Assets/Daybreak/Paint/Corner.png");
+        var canvas=menu.hint.transform.parent;
+        var font=Asset<TMP_FontAsset>("Assets/Daybreak/Paint/YardSans.asset");
+        var cream=new Color32(255,244,214,255);
+        var amber=new Color32(255,201,97,255);
+        RectTransform Box(Transform root,string name,int w,int h,int x,int y,Color color,float anchor=.5f)
+        {
+            var obj=new GameObject(name,typeof(RectTransform),typeof(UnityEngine.UI.Image));
+            var tr=(RectTransform)obj.transform;
+            tr.SetParent(root,false);
+            tr.anchorMin=tr.anchorMax=new Vector2(.5f,anchor);
+            tr.sizeDelta=new Vector2(w,h);
+            tr.anchoredPosition=new Vector2(x,y);
+            var img=obj.GetComponent<UnityEngine.UI.Image>();
+            if(w>32 && h>32)
+            {
+                img.sprite=corner;
+                img.type=UnityEngine.UI.Image.Type.Sliced;
+            }
+            img.color=color;
+            img.raycastTarget=false;
+            return tr;
+        }
+        TMP_Text Text(RectTransform parent,string name,string caption,int size,int x,int y,int width,Color color)
+        {
+            var go=new GameObject(name,typeof(RectTransform));
+            go.transform.SetParent(parent,false);
+            var tmp=go.AddComponent<TextMeshProUGUI>();
+            tmp.rectTransform.sizeDelta=new Vector2(width,size+13);
+            tmp.rectTransform.anchoredPosition=new Vector2(x,y);
+            tmp.font=font;
+            tmp.text=caption;
+            tmp.fontSize=size;
+            tmp.color=color;
+            tmp.raycastTarget=false;
+            tmp.alignment=TextAlignmentOptions.Center;
+            return tmp;
+        }
+
+        UnityEngine.UI.Button Click(RectTransform tr)
+        {
+            tr.GetComponent<UnityEngine.UI.Image>().raycastTarget=true;
+            var button=tr.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic=tr.GetComponent<UnityEngine.UI.Image>();
+            button.navigation=new Navigation { mode=Navigation.Mode.None };
+            var palette=button.colors;
+            palette.highlightedColor=new Color(1.3f,1.3f,1.3f);
+            palette.pressedColor=new Color(.81f,.86f,.86f);
+            palette.fadeDuration=.075f;
+            button.colors=palette;
+            return button;
+        }
+        var shade=Box(canvas,"Settings overlay",0,0,0,0,new Color32(5,24,31,176));
+        shade.anchorMin=Vector2.zero;
+        shade.anchorMax=Vector2.one;
+        shade.GetComponent<UnityEngine.UI.Image>().raycastTarget=true;
+        var panel=shade.gameObject.AddComponent<HilltopSettings>();
+        panel.menu=menu;
+        menu.settings=panel;
+        var ink=new Color32(13,44,47,255);
+        var secondary=new Color32(188,218,214,255);
+        var pineLight=new Color32(32,70,72,255);
+        Box(shade,"Shadow",588,562,0,-6,new Color32(5,27,29,158));
+        var card=Box(shade,"Settings",582,552,0,0,ink);
+        Box(card,"Rule",516,2,0,190,new Color32(56,100,92,255));
+        var title=Text(card,"Title","Настройки",35,-82,231,350,cream);
+        title.fontStyle=FontStyles.Bold;
+        title.alignment=TextAlignmentOptions.MidlineLeft;
+        void Portrait(string name,int x,int y,int size)
+        {
+            var icon=Box(card,name,size,size,x,y,Color.white).GetComponent<UnityEngine.UI.Image>();
+            icon.type=UnityEngine.UI.Image.Type.Simple;
+            icon.sprite=Asset<Sprite>("Assets/Art/Portraits/"+name+".png");
+        }
+        Portrait("Gardener",221,233,72);
+        Portrait("Pod",163,232,63);
+        Text(card,"Difficulty","Сложность",20,-196,167,124,secondary).alignment=TextAlignmentOptions.MidlineLeft;
+        Text(card,"Navigation","W / S   Выбор",17,-53,167,124,new Color32(153,196,184,255));
+        Text(card,"Points","Очки спавнера",20,151,167,211,secondary).alignment=TextAlignmentOptions.MidlineRight;
+        panel.choices=new UnityEngine.UI.Button[4];
+        panel.labels=new TMP_Text[4];
+        panel.percentages=new TMP_Text[4];
+        panel.markers=new UnityEngine.UI.Image[4];
+        for(int i=0;i<4;i++)
+        {
+            var choice=(Difficulty)i;
+            var row=Box(card,choice.ToString(),516,58,0,113-68*i,pineLight);
+            panel.choices[i]=Click(row);
+            var label=Text(row,"Mode",GameDifficulty.Name(choice),24,-68,0,263,cream);
+            label.alignment=TextAlignmentOptions.MidlineLeft;
+            label.fontStyle=FontStyles.Bold;
+            panel.labels[i]=label;
+            var amount=Text(row,"Percent",GameDifficulty.Percent(choice)+"%",24,176,0,116,amber);
+            amount.alignment=TextAlignmentOptions.MidlineRight;
+            panel.percentages[i]=amount;
+            var check=Box(row,"Selected",26,26,-227,0,ink).GetComponent<UnityEngine.UI.Image>();
+            check.sprite=Asset<Sprite>("Assets/Art/Portraits/Check.png");
+            panel.markers[i]=check;
+        }
+        Text(card,"Exception","На бой с Маховиком сложность не влияет",19,0,-152,540,secondary);
+        var cancel=Box(card,"Back",210,54,-153,-215,pineLight);
+        panel.cancel=Click(cancel);
+        Text(cancel,"Cancel","Esc   Отмена",21,0,0,197,cream);
+        var save=Box(card,"Save",294,54,111,-215,amber);
+        panel.save=Click(save);
+        Text(save,"Apply","E   Сохранить",22,0,0,260,ink).fontStyle=FontStyles.Bold;
+        shade.gameObject.SetActive(false);
+    }
+
+    public static string UpdateSettings()
+    {
+        var scene=SceneManager.GetActiveScene();
+        if (EditorApplication.isPlaying || scene.path!=ScenePath || scene.isDirty)
+            throw new InvalidOperationException("Open a saved Hilltop scene first");
+        var menu=Object.FindAnyObjectByType<HilltopMenu>();
+        if (menu.settings) Object.DestroyImmediate(menu.settings.gameObject);
+        DifficultyPanel(menu);
+        EditorSceneManager.MarkSceneDirty(scene);
+        if (!EditorSceneManager.SaveScene(scene)) throw new Exception(ScenePath);
+        return "Settings saved";
+    }
+
     public static string Create()
     {
         if(EditorApplication.isPlaying || SceneManager.sceneCount!=1 || SceneManager.GetActiveScene().isDirty)
@@ -344,6 +470,7 @@ public static class BuildHilltop
         Churchyard();
         Valley();
         Overlay(menu);
+        DifficultyPanel(menu);
         if (!EditorSceneManager.SaveScene(scene,ScenePath)) throw new Exception(ScenePath);
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)}
             .Concat(EditorBuildSettings.scenes.Where(s=>s.path!=ScenePath)).ToArray();

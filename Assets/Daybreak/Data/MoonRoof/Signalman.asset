@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Daybreak::Daybreak.EnemyType
   prefab: {fileID: 224681125591046313, guid: 12bd8ac27ada04848860b2bbbd2f3924, type: 3}
   trait: 18
+  spawnCost: 5
   title: "\u0421\u0438\u0433\u043D\u0430\u043B\u044C\u0449\u0438\u043A"
   description: "\u0412\u0441\u0435 \u043B\u0438\u043D\u0438\u0438 \u0431\u044B\u0441\u0442\u0440\u0435\u0435 \u043D\u0430 30%"
   portrait: {fileID: 21300000, guid: 9002d3ed21e60454d999c6073ec3fd5f, type: 3}

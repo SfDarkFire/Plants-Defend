@@ -18,6 +18,7 @@ namespace Daybreak.Tests
             yield return SceneManager.LoadSceneAsync("FrontYardDay");
             yield return null;
             game=Object.FindAnyObjectByType<YardGame>();
+            game.Mode=Difficulty.Normal;
             map=game.hud.day;
             var progress=new GardenProgress(game.campaign);
             for(int i=0;i<10;i++) progress.Complete(i);
@@ -147,6 +148,7 @@ namespace Daybreak.Tests
                 foreach(int i in new[]{0,1,7,8,9,10,2,6})
                     if(game.hud.options[i].interactable) game.hud.options[i].onClick.Invoke();
                 Assert.True(game.hud.deploy.interactable);
+                UnityEngine.Random.InitState(100*id+1);
                 game.hud.deploy.onClick.Invoke();
                 var b=game.Round;
                 var plan=new NightTactics(b,game.Roster,game.hand,id+1);

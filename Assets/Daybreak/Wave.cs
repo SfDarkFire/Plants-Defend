@@ -19,6 +19,9 @@ namespace Daybreak
         public float preparation;
         public Arrival[] arrivals;
         public float[] flags = new float[0];
+        // Campaign levels use this budget. Authored arrivals remain a reference for tuning.
+        public SpawnBudget budget;
+        public bool UsesBudget => budget?.roster is {Length:>0};
 
         // Timed formations may overlap. Expand a copy, never mutate the shared asset.
         public Arrival[] Timeline()

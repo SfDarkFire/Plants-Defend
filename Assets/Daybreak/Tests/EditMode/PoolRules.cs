@@ -105,6 +105,7 @@ namespace Daybreak.Tests
         public void ClimbIsProtectedAndLandsOnTheSameLane()
         {
             var lane=round.NextLane;
+            if(level.IsWater(lane))Assert.True(round.Sow(plants[11],lane,0));
             Assert.True(round.Sow(plants[1],lane,0));
             Step(24*60+2);
             var e=round.enemies.Single();

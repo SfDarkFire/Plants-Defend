@@ -329,3 +329,38 @@ MonoBehaviour:
   - 104
   - 145
   - 196
+  budget:
+    firstAt: 24
+    income:
+    - 0.17772381
+    - 0.32072312
+    - 0.46372244
+    - 0.60672176
+    grants:
+    - 18.39822
+    - 25.601755
+    - 32.80529
+    - 40.008827
+    roster:
+    - enemy: {fileID: 11400000, guid: 1ec9b4d458afe1e4986ff98ab5e344cf, type: 2}
+      weight: 11
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: a5f80df07c9deeb46a3280a6c6032693, type: 2}
+      weight: 11
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: a2e0a00bb10a5e14fa2f91bd30427b30, type: 2}
+      weight: 13
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: 8b462537ca0257e40a2d824860e72f29, type: 2}
+      weight: 9
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: 67ab647ff47f5654a9cccd5781a11dd3, type: 2}
+      weight: 7
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: d17e3f8a239134c45b499f3f5300efdf, type: 2}
+      weight: 6
+      afterFlags: 0
+    - enemy: {fileID: 11400000, guid: a4e3145ce54525c449f8497644fa58fa, type: 2}
+      weight: 5
+      afterFlags: 2
+    finalGuest: {fileID: 0}

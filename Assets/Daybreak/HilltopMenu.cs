@@ -9,7 +9,8 @@ namespace Daybreak
     {
         public Camera eye;
         public Transform stone;
-        public Renderer adventure, exit;
+        public Renderer adventure, exit, vase, plaque;
+        public HilltopSettings settings;
         public GameObject hint, confirmation, reticle;
         public TMP_Text action;
         public Renderer Hovered { get; private set; }
@@ -39,7 +40,7 @@ namespace Daybreak
 
         void OnApplicationFocus(bool focused)
         {
-            if (focused && !loading && isActiveAndEnabled) Lock(true);
+            if (focused && !loading && isActiveAndEnabled) Lock(!settings.gameObject.activeSelf);
         }
 
         public void Walk(Vector2 motion, float distance)
@@ -73,6 +74,9 @@ namespace Daybreak
                 Vector3 p = ray.GetPoint(distance)-bounds.center;
                 return Mathf.Abs(p.x)+Mathf.Abs(p.y) < bounds.extents.x+bounds.extents.y-.15f;
             }
+            var vaseArea=vase.localBounds;
+            vaseArea.Encapsulate(plaque.localBounds);
+            if(vaseArea.IntersectRay(ray,out float distance) && distance<=Reach)return plaque;
             return Hit(adventure) ? adventure : Hit(exit) ? exit : null;
         }
 
@@ -83,14 +87,35 @@ namespace Daybreak
             Hovered = button;
             hint.SetActive(button);
             if (!button) return;
-            action.text = button == adventure ? "Выбрать уровень" : "Выйти из игры";
+            action.text = button == adventure ? "Выбрать уровень" :
+                button == plaque ? "Настройки" : "Выйти из игры";
             button.SetPropertyBlock(highlight);
+        }
+
+        public void OpenSettings()
+        {
+            Focus(null);
+            reticle.SetActive(false);
+            Lock(false);
+            settings.Open();
+        }
+
+        public void CloseSettings()
+        {
+            settings.gameObject.SetActive(false);
+            reticle.SetActive(true);
+            Lock(true);
         }
 
         void Update()
         {
             if (loading) return;
             var keys = Keyboard.current;
+            if(settings.gameObject.activeSelf)
+            {
+                settings.Input(keys);
+                return;
+            }
             bool use = keys != null && keys.eKey.wasPressedThisFrame;
             if (confirmation.activeSelf)
             {
@@ -133,6 +158,11 @@ namespace Daybreak
             }
             Focus(Target());
             if (!use || !Hovered) return;
+            if(Hovered==plaque)
+            {
+                OpenSettings();
+                return;
+            }
             bool play = Hovered == adventure;
             Focus(null);
             reticle.SetActive(false);

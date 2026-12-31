@@ -8,6 +8,14 @@ namespace Daybreak
     {
         public GameObject prefab;
         public Trait trait;
+        [Min(1)] public int spawnCost=2;
+
+        public bool CanEnter(YardLevel level,int lane)
+        {
+            if (!level.backyard) return true;
+            if (trait==Trait.Row || trait==Trait.Gardener) return true;
+            return level.IsWater(lane)==(trait==Trait.Diver || trait==Trait.Bobber);
+        }
         public string title, description;
         public Sprite portrait;
         public float boost=1, radius;

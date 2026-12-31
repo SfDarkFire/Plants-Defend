@@ -8,6 +8,7 @@ namespace Daybreak
 
     public sealed class YardGame : MonoBehaviour
     {
+        public Difficulty Mode {get; set;}
         public YardLevel level;
         public GardenCampaign campaign;
         public YardLighting lighting;
@@ -32,6 +33,7 @@ namespace Daybreak
 
         void Awake()
         {
+            Mode=GameDifficulty.Selected;
             panorama = eye.transform.position;
             lookAt = eye.transform.rotation;
             view = new YardView(level, transform);
@@ -131,7 +133,7 @@ namespace Daybreak
             if (!ValidHand()) return;
             view.Reset(level);
             lastLanes.TryGetValue(level, out var previous);
-            Round = new Battle(level, previous);
+            Round = new Battle(level, previous, level.finale || !campaign ? Difficulty.Normal : Mode);
             if(level.finale)view.BeginRobot(eye);
             if (level.schedule) lastLanes[level] = Round.LaneOrder;
             Earned=null;

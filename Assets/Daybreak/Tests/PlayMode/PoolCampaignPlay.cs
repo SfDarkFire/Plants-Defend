@@ -22,6 +22,7 @@ namespace Daybreak.Tests
             yield return SceneManager.LoadSceneAsync("FrontYardDay");
             yield return null;
             game=Object.FindAnyObjectByType<YardGame>();
+            game.Mode=Difficulty.Normal;
             map=game.hud.day;
             var progress=new GardenProgress(game.campaign);
             for(int i=0;i<20;i++) progress.Complete(i);
@@ -217,7 +218,13 @@ namespace Daybreak.Tests
                 foreach(var e in b.enemies) if(e.age>2 && !lanes.Contains(e.lane)) lanes.Add(e.lane);
                 foreach(int lane in lanes)
                     if(Buy(b.level.IsWater(lane)&&cards[12]?12:cards[13]?6:1,lane,1)) return;
-                foreach(int lane in new[]{1,4,0,5,2,3})
+                foreach(int lane in new[]{1,4,0,5})
+                    if(Buy(0,lane,0)) return;
+                // Reinforce the pool before spending on floating generators.
+                if(cards[13] && cards[12])
+                    foreach(int lane in b.level.waterLanes)
+                        if(Buy(12,lane,2))return;
+                foreach(int lane in b.level.waterLanes)
                     if(Buy(0,lane,0)) return;
                 if(lanes.Count<6 && b.Energy<160) return;
                 foreach(int row in new[]{2,3,5,4,6})

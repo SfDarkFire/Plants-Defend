@@ -19,6 +19,7 @@ namespace Daybreak.Tests
             yield return SceneManager.LoadSceneAsync("FrontYardDay");
             yield return null;
             game=Object.FindAnyObjectByType<YardGame>();
+            game.Mode=Difficulty.Normal;
             var save=new GardenProgress(game.campaign);
             for(int i=0;i<50;i++)save.Complete(i);
             game.OpenProfile(save);

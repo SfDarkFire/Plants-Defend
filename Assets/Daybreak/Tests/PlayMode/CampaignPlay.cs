@@ -17,6 +17,7 @@ namespace Daybreak.Tests
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("FrontYardDay");
             yield return null;
             game=Object.FindAnyObjectByType<YardGame>();
+            game.Mode=Difficulty.Normal;
             game.OpenProfile(new GardenProgress(game.campaign));
             game.Menu();
         }
@@ -74,32 +75,29 @@ namespace Daybreak.Tests
         }
 
         [UnityTest]
-        public IEnumerator RetryChangesFirstCourierAndMatchesLaneWarning()
+        public IEnumerator RetryChangesOpeningLaneAndMatchesReservedEnemy()
         {
             Time.timeScale=0;
             for(int i=0;i<3;i++) game.Progress.Complete(i);
             game.PickLevel(3);
-            game.Begin();
             int previous=-1;
             for(int attempt=0;attempt<2;attempt++)
             {
+                game.Begin();
                 var b=game.Round;
                 Assert.AreEqual(24,b.NextAt);
                 var lane=b.NextLane;
+                Assert.AreNotEqual(previous,lane);
+                var chosen=b.Spawner.Pending;
                 for(int tick=0;tick<23*60;tick++) b.Step(1f/60,Vector3.zero);
-                Assert.IsEmpty(b.enemies);
-                for(int tick=0;tick<60*11;tick++) b.Step(1f/60,Vector3.zero);
                 yield return null;
-                Assert.AreEqual(lane,b.enemies.Single().lane);
-                int forecast=b.NextLane;
-                Assert.AreNotEqual(previous,forecast);
-                StringAssert.Contains($"Линия {forecast+1}",game.hud.day.imminent.text);
-                for(int tick=0;tick<60*4;tick++) b.Step(1f/60,Vector3.zero);
-                var courier=b.enemies.Single(e=>e.type.trait==Trait.Courier);
-                Assert.AreEqual(forecast,courier.lane);
-                Assert.AreEqual(1.86f*1.49f,(game.level.spawn-courier.z)/(courier.age),.001f);
-                previous=courier.lane;
-                if(attempt==0) game.Begin();
+                Assert.IsEmpty(b.enemies);
+                StringAssert.Contains($"Линия {lane+1}",game.hud.day.imminent.text);
+                for(int tick=0;tick<60*2;tick++) b.Step(1f/60,Vector3.zero);
+                var walker=b.enemies.Single();
+                Assert.AreSame(chosen,walker.type);
+                Assert.AreEqual(lane,walker.lane);
+                previous=lane;
             }
         }
 
@@ -134,11 +132,12 @@ namespace Daybreak.Tests
                 Assert.AreEqual(ScreenState.Loadout,game.State);
                 Assert.AreEqual(id,game.LevelIndex);
                 Assert.AreEqual(2+id/2,game.hand.Count);
+                UnityEngine.Random.InitState(100*id+1);
                 game.hud.deploy.onClick.Invoke();
                 var b=game.Round;
                 var l=game.level;
                 Vector3 player=new Vector3(0,1.82f,-.55f);
-                var order=l.schedule.Timeline().Select(a=>b.LaneOrder[a.lane]).Distinct().ToArray();
+                var order=Enumerable.Range(0,l.lanes).OrderBy(lane=>lane==b.NextLane ? 0 : 1).ToArray();
                 var plan=new Queue<(int plant,int lane,int row)>();
                 plan.Enqueue((0,2,0));
                 plan.Enqueue((1,order[0],1));
@@ -157,8 +156,17 @@ namespace Daybreak.Tests
                 {
                     if(tick%30==0 && plan.Count>0)
                     {
-                        var buy=plan.Peek();
-                        if(b.Sow(game.hand[buy.plant],buy.lane,buy.row)) plan.Dequeue();
+                        // Cover newly announced lanes before spending more on the economy.
+                        var threatened=b.enemies.Select(e=>e.lane)
+                            .Prepend(b.NextAt-b.TimeInWave<=4 ? b.NextLane : -1)
+                            .Where(lane=>lane>=0 && b.grid[lane,1]==null).DefaultIfEmpty(-1).First();
+                        if(threatened>=0 && b.Sow(game.hand[1],threatened,1))
+                            plan=new Queue<(int plant,int lane,int row)>(plan.Where(p=>p.row!=1 || p.lane!=threatened));
+                        if(plan.Count>0)
+                        {
+                            var buy=plan.Peek();
+                            if(b.Sow(game.hand[buy.plant],buy.lane,buy.row)) plan.Dequeue();
+                        }
                     }
                     Vector3 target=l.Position(2,0);
                     float best=float.PositiveInfinity;
